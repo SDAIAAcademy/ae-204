@@ -1,0 +1,3 @@
+# Runtime dependencies, pinned. Keep in step with pyproject.toml.
+jinja2==3.1.2
+markupsafe==2.1.5

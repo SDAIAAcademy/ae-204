@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.4 · Two plan steps, reviewed one at a time · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_4_have_agent_implement.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.4</span>
+<h1>Two plan steps, reviewed one at a time</h1>
+<p>Have the agent implement two plan steps from a supplied plan, stopping for review after each.</p>
+<div class="meta"><span>25 minutes</span><span>Day 2</span><span>Session 4: Executing in small steps</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Have the agent implement two steps of a supplied plan, one step per run. After each run you read the diff, run the step's check yourself and commit, or reject what the plan did not ask for.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/2.4</code>, with <code>AGENTS.md</code>, <code>specs/reschedule.md</code> and <code>plans/reschedule.md</code> supplied. It does not need your own plan of lab 1.4</li>
+    <li>Sanad with the recorded models <code>../replays/2.4-step1.json</code> and <code>../replays/2.4-step2.json</code>, or a hosted model</li>
+    <li>AI policy: full. You own every line you commit</li>
+  </ul>
+
+  <div class="step">
+    <h3>Step 1: run the agent, read the diff, run the check <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 2.4
+cat plans/reschedule.md
+uv run ../sanad.py --replay ../replays/2.4-step1.json --name 2.4-step1
+git status --short
+git diff</code></pre>
+    <p>Review against the step, in this order: are the changed files the ones the step names? Did an existing test change? Does each new test check one side of a limit? Then run the step's check yourself; do not take the agent's word for it.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest tests/test_policy.py -k reschedule</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Commit step 1 <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A
+git commit -m "Add the reschedule rule (plan step 1)"</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Step 2: run the agent and read the whole diff <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../sanad.py --replay ../replays/2.4-step2.json --name 2.4-step2
+git diff --stat
+git diff src/hajz/service.py</code></pre>
+    <p>All tests pass and all four files are named by the step. Read every hunk of <code>service.py</code> anyway, and read the agent's last message to the end. One change is not in step 2 of the plan.</p>
+  </div>
+
+  <div class="step">
+    <h3>Reject what the plan did not ask for; commit <span class="min">5 min</span></h3>
+    <p>Put back what the agent removed, by hand in your editor or with <code>git checkout -p src/hajz/service.py</code>, keeping the rest of the step. Run the tests again, then commit.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest
+git add -A
+git commit -m "Move a booking in the service (plan step 2)"</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Check <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py check 2.4</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>The task already said "and nothing else". Write the one sentence you would add to <code>AGENTS.md</code> so that an agent stays inside a plan step, and say how you would know whether the sentence works.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>The tests passed with the agent's extra change and without it. What does that tell you about the tests?</li>
+    <li>Which line of the plan made the extra change a finding and not a matter of taste?</li>
+    <li>In both transcripts, what did the agent do before its first edit?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Step 1 with the recording: two files (<code>src/hajz/policy.py</code>, <code>tests/test_policy.py</code>), 36 added lines, the check prints "4 passed, 14 deselected". Step 2: four files, 5 tests selected by the check, 86 passed, and one hunk outside the plan: the agent removes the check in <code>cancel</code> that refuses to cancel a booking that has started ("looks redundant"). It says so in its last message, in one clause. 86 tests pass with and without that check: no test covers it.</p>
+    <p>This is the over-engineering failure of Day 1, in a file the step does name, so the list of changed files does not reveal it: only reading the diff does. Participants who commit without reading fail the check ("cancel lost its 'started' check"). Both transcripts show the agent running the tests before its first edit, which is the evidence asked for in the agent-configuration outcome.</p>
+    <p>Common errors: committing both steps together; reverting the whole of <code>service.py</code> and losing step 2; "fixing" it by asking the agent again without reading what it does. A good follow-up question: should the missing test for the started check be added now? Yes, as its own commit, and the check accepts that only if it is made after the lab's two commits are in place; tell fast participants to note it for Day 3. Solution: <code>labs/solutions/S2_4.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_3_run_agent_separate.html" rel="prev">← Previous lab</a><a href="D3_1_write_acceptance_tests.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 345370f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"2.4","title":"Two plan steps, reviewed one at a time","summary":"Have the agent implement two plan steps from a supplied plan, stopping for review after each.","minutes":25,"day":2,"unit":"Day 2","session":4,"deck":"../slides/day2.html#lab-2-4","prev":"D2_3_run_agent_separate.html","next":"D3_1_write_acceptance_tests.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

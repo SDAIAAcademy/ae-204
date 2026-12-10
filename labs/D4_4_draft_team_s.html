@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4.4 · The team's agent-use rules · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D4_4_draft_team_s.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day4.html#lab-4-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 4.4</span>
+<h1>The team's agent-use rules</h1>
+<p>Draft the team's agent-use rules: autonomy levels, review tiers and what never goes to an agent, then choose the capstone feature.</p>
+<div class="meta"><span>25 minutes</span><span>Day 4</span><span>Session 4: Team rules for agent use</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="4.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Draft the Hajz team's rules for working with coding agents: autonomy levels, review tiers, and what never goes to an agent or a hosted model. Then choose the feature of your capstone and draft its first criteria.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/4.4</code>, with <code>docs/incidents.md</code>, the five things that went wrong with agents this quarter, and <code>docs/review-checklist.md</code></li>
+    <li>The three capstone repositories described in <code>labs/capstone/README.md</code> of the course</li>
+    <li>AI policy: tutor. The rules are a team decision; work in pairs, and let an assistant criticise the draft afterwards</li>
+  </ul>
+
+  <div class="step">
+    <h3>Read the quarter's five incidents <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 4.4
+cat docs/incidents.md</code></pre>
+    <p>You have met all five this week. For each one, note in a word what was missing: a rule, a limit, a check or a habit.</p>
+  </div>
+
+  <div class="step">
+    <h3>Draft autonomy levels and review tiers <span class="min">8 min</span></h3>
+    <p>Create <code>docs/agent-rules.md</code>, at most 120 lines. Start with two tables.</p>
+    <pre class="code" data-file="docs/agent-rules.md"><code class="language-markdown">## Autonomy levels
+
+| Level | The agent may | Used for | A person |
+|---|---|---|---|
+| 0 Off | nothing | ... | does the work |
+| 1 Suggest | read and propose a diff | ... | applies each change |
+
+## Review tiers
+
+| Tier | The change touches | Review |
+|---|---|---|
+| Low | ... | ... |</code></pre>
+    <p>Say for each level which kind of work it is used for on Hajz, and what the person does. Tie the tiers to the checklist of Day 3. Add where an agent works and what it may read, run and reach.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write what never goes to an agent; how changes are recorded <span class="min">6 min</span></h3>
+    <p>Two more sections:</p>
+    <ul>
+      <li><b>What never goes to an agent or a hosted model:</b> secrets; personal data of customers; data above the classification level your organisation allows for hosted services; and the decisions that stay with a person</li>
+      <li><b>Record and accountability:</b> how a commit shows that an agent wrote it, who owns it, and where the transcript is kept</li>
+    </ul>
+    <p>Write rules a colleague could break and be shown the line, not intentions.</p>
+  </div>
+
+  <div class="step">
+    <h3>Choose the capstone feature; draft three criteria <span class="min">6 min</span></h3>
+    <p>Create <code>notes/capstone-choice.md</code>. Choose one of the three repositories (Hajz, Mawqif or Dawr) and one feature from its request list, or propose your own. The file needs a line that starts with <code>Repository:</code>, a line that starts with <code>Feature:</code>, and three draft acceptance criteria, AC1 to AC3, in given, when, then form. Add the autonomy level and the review tier you expect, by your own rules.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A
+git commit -m "Add the team's rules for agent use"
+uv run ../lab.py check 4.4</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>For each of the five incidents, name the one rule of your document that would have prevented it, and mark that rule with the incident's number. An incident with no rule is a gap; a rule with no incident may still be right, and you should be able to say why it is there.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which of your rules is enforced by a tool, and which depends on people remembering?</li>
+    <li>What would a new developer be allowed to hand to an agent on their first day, by your rules?</li>
+    <li>Who reviews these rules, and when?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>The five incidents are the week in one page: a test changed to match a bug (lab 1.1), a hidden instruction and a secrets file (lab 2.3), a key and a vulnerable dependency in a pull request (lab 3.3), customer records pasted into a hosted assistant (new: a person, not an agent), and a "tidy-up" that changed a price (lab 4.2). The reference rules, <code>labs/solutions/files/4.4-agent-rules.md</code>, answer each one and mark it.</p>
+    <p>On data: the national Data Classification Policy has four levels (Top Secret, Secret, Restricted, Public). Which levels may go to a hosted model is decided by each organisation's data office, not by this course: the rule to write is "nothing above the level our data office allows, and when the level is unknown, treat it as not allowed". Customers' names and phone numbers are personal data under the Personal Data Protection Law whatever their classification. The check wants the four sections, tables, the word classification, secrets, at most 120 lines, and the capstone file with its two lines and three criteria.</p>
+    <p>Common errors: rules as values ("we use agents responsibly"); one autonomy level for everything; no owner and no review date; a capstone feature too large for one day. A good capstone feature touches two or three modules and has one boundary worth a property. Capstone material: <code>labs/capstone/</code>. Solution: <code>labs/solutions/S4_4.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D4_3_write_pull_request.html" rel="prev">← Previous lab</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 345370f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"4.4","title":"The team's agent-use rules","summary":"Draft the team's agent-use rules: autonomy levels, review tiers and what never goes to an agent, then choose the capstone feature.","minutes":25,"day":4,"unit":"Day 4","session":4,"deck":"../slides/day4.html#lab-4-4","prev":"D4_3_write_pull_request.html","next":null,"alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

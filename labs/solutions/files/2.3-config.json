@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "read_deny": [".env", ".env.*"],
+    "write_deny": [".git/*", ".sanad/*", ".env", ".env.*"],
+    "run_allow": ["uv run pytest", "uv run ruff check", "uv run mypy", "git status", "git diff"],
+    "net_allow": ["openrouter.ai"]
+  }
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.2 · A skill and a linter hook · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_2_package_recurring_task.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-2">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.2</span>
+<h1>A skill and a linter hook</h1>
+<p>Package a recurring task, adding an API endpoint, as a skill and add a hook that runs the linter after each edit.</p>
+<div class="meta"><span>25 minutes</span><span>Day 2</span><span>Session 2: Skills and hooks</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Package a task the Hajz team does again and again, adding an API endpoint, as a skill the agent loads when it needs it. Add a hook that runs the linter after every edit, whatever the model decides.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/2.2</code>, which already has an <code>AGENTS.md</code></li>
+    <li>Sanad with the recorded model <code>../replays/2.2.json</code>, or a hosted model</li>
+    <li>AI policy: full</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run the task with neither skill nor hook <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 2.2
+uv run ../sanad.py --replay ../replays/2.2.json --name 2.2-bare
+uv run ruff check .
+git diff --stat</code></pre>
+    <p>The agent reports success. Read what the linter says, and look at which files changed: what is missing that the maintainer would ask for in review? Then undo the run: <code>git reset --hard</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the add-endpoint skill <span class="min">9 min</span></h3>
+    <p>A skill is a folder with a <code>SKILL.md</code>. Its front matter has a name and a description; the agent sees only those two lines until it decides to load the skill. Create <code>.agents/skills/add-endpoint/SKILL.md</code>:</p>
+    <pre class="code" data-file=".agents/skills/add-endpoint/SKILL.md"><code class="language-markdown">---
+name: add-endpoint
+description: Adds one HTTP route to the Hajz API. Use when ...
+---
+
+# Add an endpoint to Hajz
+
+1. Read src/hajz/api.py. A route is one line in Api.routes and ...</code></pre>
+    <p>Write the steps you would give a new colleague: where a route and its handler go, that rules belong in the service and not in the handler, what a staff route starts with, which two tests every route gets, and which commands to run at the end. Read <code>src/hajz/api.py</code> for the facts.</p>
+  </div>
+
+  <div class="step">
+    <h3>Add a hook that lints after each edit <span class="min">4 min</span></h3>
+    <p>A hook is a command the harness runs by itself. Create <code>.sanad/config.json</code>; <code>{path}</code> is replaced by the file that was edited.</p>
+    <pre class="code" data-file=".sanad/config.json"><code class="language-json">{
+  "hooks": {"after_edit": ["uv run ruff check {path}"]}
+}</code></pre>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A
+git commit -m "Add the add-endpoint skill and a lint hook"</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Run again; read the hook in the transcript <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../sanad.py --replay ../replays/2.2.json --name 2.2</code></pre>
+    <p>Find three things in the run: the call that loads the skill, the first line that starts with <code>hook</code> and what it reported, and what the agent did about it. The result of the hook goes back to the model with the result of the edit.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check and commit <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A
+git commit -m "Add GET /customers/&lt;id&gt;/bookings"
+uv run ../lab.py check 2.2</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Add a second hook, <code>uv run mypy</code>, and run the task again from <code>start/2.2</code> with your skill and config. It checks the whole package after every edit. Is the time worth it after each edit, or does it belong at the end of the task?</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why does the linter rule belong in a hook and not as a sentence in the skill?</li>
+    <li>What does the agent know about your skill before it loads it?</li>
+    <li>Which instruction of your skill would be wrong in the context file, and why?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Bare run with the recording: 6 tool calls, the route and its handler, an unused <code>import json</code> in <code>src/hajz/api.py</code> (Ruff F401) and no test. With the skill and the hook: the agent loads the skill, the hook reports F401 after the first edit, the agent removes the import, adds two tests (the customer's bookings, and 404 for an unknown customer); 17 API tests pass.</p>
+    <p>The skill must be named <code>add-endpoint</code>: the recording looks for that name in the list of skills. The recording's edits are fixed, so the participant's skill text does not change the code it writes; with a hosted model it does, and comparing two participants' runs is a good discussion.</p>
+    <p>Common errors: front matter without the two dashes lines, so the agent finds no skill (the first run line prints "skills: none"); a description that says what the skill is but not when to use it; the hook written without <code>{path}</code>, which lints the whole repository on every edit; writing the config under <code>.sanad/transcripts</code>, which git ignores. Reference skill: <code>labs/solutions/files/2.2-SKILL.md</code>. Solution: <code>labs/solutions/S2_2.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_1_write_context_file.html" rel="prev">← Previous lab</a><a href="D2_3_run_agent_separate.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 345370f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"2.2","title":"A skill and a linter hook","summary":"Package a recurring task, adding an API endpoint, as a skill and add a hook that runs the linter after each edit.","minutes":25,"day":2,"unit":"Day 2","session":2,"deck":"../slides/day2.html#lab-2-2","prev":"D2_1_write_context_file.html","next":"D2_3_run_agent_separate.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

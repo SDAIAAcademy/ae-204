@@ -1,0 +1,2 @@
+Booking {{ booking.id }} is cancelled.
+Refund of the deposit: SAR {{ refund }}

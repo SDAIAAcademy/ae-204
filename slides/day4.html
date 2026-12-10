@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4 · Integrate and deliver · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day4.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Software Engineering with Coding Agents" data-track="ai-engineering" data-day="Day 4">
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Software Engineering with Coding Agents</div>
+  <h1>Integrate and deliver</h1>
+  <p class="lead mt">Day 4: The pipeline as the gate, a regression found by evidence, and the change explained</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>AE-204</span></div>
+  <aside class="notes"><p>The last teaching day. Yesterday participants ran every check by hand and found what tests, scanners and audits each miss. Today those checks become a gate that runs without anyone remembering, a bug is found by evidence before an agent is asked, a change is explained to the person who has to merge it, and the week is written down as team rules. The day ends with the choice of the capstone feature.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="review-day-3" data-lo="LO5" data-n="2">
+  <div class="kicker">Review of Day 3</div>
+  <h2>Which check would have caught it?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5" data-id="review-day-3-q1">
+    <p class="lead">An agent's pull request adds <code>requests==2.25.1</code>, a version with known vulnerabilities, to <code>requirements.txt</code>. The tests pass. Which check reports it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Tests check behaviour; an old version behaves correctly until someone attacks it" data-k="A">The test suite, with a higher mutation score</div>
+      <div class="opt" data-why="A static scanner reads your code for insecure shapes; it does not look up versions of other people's code" data-k="B">The static security scan</div>
+      <div class="opt" data-ok data-k="C">The dependency audit</div>
+      <div class="opt" data-why="Checks that names and arguments fit; a vulnerable version has the same types as a fixed one" data-k="D">The type checker in strict mode</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Only the audit compares pinned versions with a database of advisories. Each check sees one kind of problem.</div>
+  </div>
+  <aside class="notes"><p>Answer: the dependency audit. It is pr/2 of yesterday's review lab. The point for today: four checks, four kinds of problem, and nobody runs all four by hand on every change for long. A pipeline does.</p></aside>
+</section>
+
+<section class="slide" data-label="Today" id="from-verified-to-delivered" data-n="3">
+  <div class="kicker">Where today sits in the cycle</div>
+  <h2>A verified change is not yet a delivered one</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Gate</b>the checks run on every change, and a red one blocks the merge</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Diagnose</b>when something breaks anyway, find the commit by evidence</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Explain</b>tell the maintainer what to read, and the users what changed</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Agree</b>write down how the team works with agents</div>
+  </div>
+  <div class="callout tip mt"><b>Tomorrow:</b> one feature through the whole cycle, in a repository you choose at the end of today.</div>
+  <aside class="notes"><p>One sentence per step. The four sessions map to the last two criteria of the capstone rubric (review and security findings; pipeline and change note) and to the defence, where the assessor asks participants to explain a diff: the second session is practice for exactly that.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-label="Agenda" data-n="4">
+  <div class="kicker">Today</div>
+  <h2>Integrate and deliver</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Continuous integration as the gate</b><small>Pipeline stages, required checks and fast feedback: continuous integration as the gate for every change</small></div></div><div class="item"><div><b>Session 2 · Debugging a regression</b><small>A test that reproduces, bisection over the history, and a diagnosis that rests on evidence</small></div></div><div class="item"><div><b>Session 3 · Explaining a change</b><small>A pull request description and a change note a maintainer can act on in five minutes, and release notes</small></div></div><div class="item"><div><b>Session 4 · Team rules for agent use</b><small>Autonomy levels, review tiers, what never goes to an agent, estimating agent work, and the capstone choice</small></div></div></div>
+</section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-label="Session 1" data-n="5">
+  <div class="kicker">Session 1</div>
+  <h1>Continuous integration as the gate</h1>
+  <ul class="bullets outcomes"><li>Write a pipeline with tests, type checks, a scan and an audit</li><li>Order the stages so the first failure arrives fast</li><li>Show the pipeline failing on a vulnerable change and passing after the fix</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" data-label="Why a gate" id="checks-nobody-has-to-remember" data-lo="LO6" data-n="6" data-session="1">
+  <div class="kicker">Continuous integration</div>
+  <h2>A pipeline runs the checks that people and agents skip under pressure</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>On Day 2 the context file said "run all four commands". The model ran one</li>
+      <li>On Day 3 you ran the scan and the audit by hand, once, because a lab said so</li>
+      <li>A pipeline runs the same commands on <b>every</b> change, on a clean machine, and records the result</li>
+      <li>With required checks, a change that fails cannot be merged, whoever wrote it</li>
+    </ul>
+    <div class="card c-teal"><h4>Why it matters more with agents</h4><p class="small mb0">More pull requests, from an author that reports success readily. The pipeline is the one reviewer that reads every change in full and is never tired or persuaded.</p></div>
+  </div>
+  <aside class="notes"><p>Hajz has had no pipeline all week; it is the last of the gaps a real repository has. Participants know every command already: the pipeline of the lab is the commands section of the context file, in a file a machine runs. That link is worth saying aloud: a command that is wrong in AGENTS.md fails in the pipeline, which keeps the context file honest.</p></aside>
+</section>
+
+<section class="slide" data-label="Workflow file" id="anatomy-of-a-workflow" data-lo="LO6" data-n="7" data-session="1">
+  <div class="kicker">The workflow file</div>
+  <h2>A workflow is a file in the repository: when to run, where, and which steps</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file=".github/workflows/ci.yml"><code class="language-yaml"><span class="hljs-attr">name:</span> <span class="hljs-string">ci</span>
+<span class="hljs-attr">on:</span>
+  <span class="hljs-attr">pull_request:</span>
+  <span class="hljs-attr">push:</span>
+    <span class="hljs-attr">branches:</span> [<span class="hljs-string">main</span>]
+<span class="hljs-attr">permissions:</span>
+  <span class="hljs-attr">contents:</span> <span class="hljs-string">read</span>
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">checks:</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">timeout-minutes:</span> <span class="hljs-number">10</span>
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v6</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">astral-sh/setup-uv@v7</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Install</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">uv</span> <span class="hljs-string">sync</span> <span class="hljs-string">--locked</span></code></pre>
+    <ul class="bullets">
+      <li><b>on:</b> every pull request, and pushes to main</li>
+      <li><b>permissions:</b> read only. The job needs nothing more</li>
+      <li><b>timeout:</b> a stuck job ends</li>
+      <li><b>uses:</b> a ready-made action. <b>run:</b> a command of yours</li>
+      <li><b>--locked:</b> install exactly the lock file, or fail</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The syntax is that of GitHub Actions because it is the most widely used; GitLab CI and others have the same parts under other names. The file is reviewed like code and lives in the repository, so a pull request can change it: who may do that is a question for the last slide of this session. The two actions check out the code and install uv.</p></aside>
+</section>
+
+<section class="slide" data-label="Stages" id="five-checks-five-problems" data-lo="LO6" data-n="8" data-session="1">
+  <div class="kicker">Pipeline stages</div>
+  <h2>Five checks after the install, each for a kind of problem the others miss</h2>
+  <table class="t small">
+    <tr><th>Step</th><th>Command</th><th>Stops</th><th>Met in</th></tr>
+    <tr><td>Lint</td><td><code>uv run ruff check .</code></td><td>leftovers, unused names</td><td>lab 2.2</td></tr>
+    <tr><td>Type check</td><td><code>uv run mypy</code></td><td>calls that cannot work</td><td>lab 3.1</td></tr>
+    <tr><td>Tests</td><td><code>uv run pytest</code></td><td>broken behaviour</td><td>every lab</td></tr>
+    <tr><td>Security scan</td><td><code>uv run bandit -r src -q</code></td><td>known insecure shapes</td><td>lab 3.4</td></tr>
+    <tr><td>Dependency audit</td><td><code>uv run pip-audit -r requirements.txt</code></td><td>versions with advisories</td><td>lab 3.4</td></tr>
+  </table>
+  <div class="callout note mt"><b>Not in the pipeline of every change:</b> mutation testing. It is slow, so it runs on the module a change touches, or on a schedule.</div>
+  <aside class="notes"><p>This is the reference workflow of lab 4.1: six run steps with the install. Every command exits with a status other than zero when it finds something, which is all a pipeline needs. Ask what a team with a web front end would add: a build, browser tests, a licence check. The principle is one step per kind of problem, each with a name a developer understands when it is red.</p></aside>
+</section>
+
+<section class="slide" data-label="Order" id="cheapest-check-first" data-lo="LO6" data-n="9" data-session="1">
+  <div class="kicker">Fast feedback</div>
+  <h2>Order the steps so that the first failure arrives fast</h2>
+  <div class="cols cols-2">
+    <div class="bars">
+      <div class="row"><span>Lint</span><div class="bar c-teal" style="--w:3%"></div><span class="val">under 1 s</span></div>
+      <div class="row"><span>Type check</span><div class="bar c-teal" style="--w:6%"></div><span class="val">about 2 s</span></div>
+      <div class="row"><span>Tests</span><div class="bar c-cyan" style="--w:9%"></div><span class="val">2 to 5 s</span></div>
+      <div class="row"><span>Security scan</span><div class="bar c-cyan" style="--w:5%"></div><span class="val">1 to 2 s</span></div>
+      <div class="row"><span>Dependency audit</span><div class="bar c-coral" style="--w:100%"></div><span class="val">tens of seconds</span></div>
+    </div>
+    <ul class="bullets">
+      <li><b>Cheap and likely to fail first.</b> A typing mistake should not wait for the audit</li>
+      <li>The job stops at the first red step: later steps do not run</li>
+      <li>The audit is slowest because it asks a database over the network</li>
+      <li>A pipeline people wait ten minutes for gets bypassed</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The times are from the local runner on one laptop, on Hajz, a small code base: read them as proportions. On a hosting service the install dominates until it is cached. The alternative to a strict order is parallel jobs, which report every failure at once and cost more machine time; for a repository of this size one job in a good order is enough. The lab's stretch asks for the fastest order on one particular change.</p></aside>
+</section>
+
+<section class="slide" data-label="Red" id="stopped-at-the-scan" data-lo="LO6" data-n="10" data-session="1">
+  <div class="kicker">The gate at work</div>
+  <h2>The vulnerable change passes the tests and stops at the security scan</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev call"><b>merge</b><code>seeded/4.1</code>: the archive feature, by an agent</div>
+      <div class="ev result"><b>ok</b>Install · Lint · Type check</div>
+      <div class="ev result"><b>ok</b>Tests</div>
+      <div class="ev error"><b>FAIL</b>Security scan: B602, a shell command; B105, a token</div>
+      <div class="ev dim"><b>not run</b>Dependency audit</div>
+      <div class="ev call"><b>merge</b><code>fix/4.1</code></div>
+      <div class="ev final"><b>ok</b>all six steps: the pipeline passed</div>
+    </div>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>With tests only</h4><p class="small mb0">Green. The shell injection and the token would be on main.</p></div>
+      <div class="card c-teal flat"><h4>With the gate</h4><p class="small mb0">Red in seconds, with the rule and the line, before any person spent time on it.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The three runs of lab 4.1, with the reference workflow. The seeded change is the archive feature participants fixed by hand yesterday in lab 3.4; today the pipeline finds it without them. In the lab the pipeline is rehearsed with a small local runner from the kit, which runs the run steps in order on the participant's machine and records each run.</p></aside>
+</section>
+
+<section class="slide" data-label="Required" id="a-gate-not-a-report" data-lo="LO6" data-n="11" data-session="1">
+  <div class="kicker">Required checks</div>
+  <h2>A pipeline is a gate only when a red run blocks the merge</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Required checks</h4><p class="small mb0">A setting of the hosting service on the main branch: the named checks must pass before a merge. It is not in the workflow file.</p></div>
+    <div class="card c-cyan"><h4>No way round</h4><p class="small mb0">No direct pushes to main. No step marked to continue on error. Administrators included.</p></div>
+    <div class="card c-coral"><h4>Out of the agent's reach</h4><p class="small mb0">The agent's write rules deny <code>.github/*</code>. A change to the pipeline is a high-tier change, by a person.</p></div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> A check that fails "sometimes" gets ignored, then switched off. Fix or remove a flaky check within the week. Never leave it red.</div>
+  <aside class="notes"><p>Be plain about what the lab does and does not show: the local runner shows the steps failing and passing; only a hosting service can block a merge, and that setting (branch protection with required status checks) is made once per repository. The capstone asks for a pipeline that really ran on the participant's public repository. The third card closes a loop from Day 3: an agent that can edit the workflow can make any check pass.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-pipeline-order" data-lo="LO6" data-n="12" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>What is wrong with this pipeline?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6" data-id="check-pipeline-order-q1">
+    <p class="lead">A team's workflow runs on pull requests: install, tests, lint, type check, and a security scan marked <code>continue-on-error: true</code> "so that it does not block people". What is the most serious problem?</p>
+    <div class="opts">
+      <div class="opt" data-why="A real cost, in seconds: the order is worth fixing and is not the serious problem" data-k="A">The tests run before the cheaper lint and type checks</div>
+      <div class="opt" data-ok data-k="B">The scan cannot stop a merge: its findings are a report nobody has to read</div>
+      <div class="opt" data-why="Would be worth adding; the question is about what is there" data-k="C">There is no mutation testing step</div>
+      <div class="opt" data-why="Pull requests are the right trigger for a gate" data-k="D">It runs on pull requests instead of on a nightly schedule</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Yesterday's vulnerable change passed its tests. With this setting it would pass the pipeline too.</div>
+  </div>
+  <aside class="notes"><p>Answer: the second option. Ask what the team should do if the scan produces false alarms that do block people: tune the rule or mark the single line with a reason that a reviewer sees, not switch off the gate. Then the order, as a smaller fix.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-4-1" data-auto="lab" data-lab="4.1" data-label="Lab 4.1" data-n="13" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 4.1 · 25 min</div><h2>A pipeline that stops a vulnerable change</h2><p class="lead small">Build a pipeline with tests, type checks, a security scan and a dependency audit.</p><a class="nb" href="../labs/D4_1_build_pipeline_tests.html">D4_1_build_pipeline_tests.html</a></div><ul class="checklist"><li>Write the workflow file <span class="min">10 min</span></li><li>Rehearse its steps on your machine; commit <span class="min">4 min</span></li><li>Merge the seeded change; watch the pipeline fail <span class="min">5 min</span></li><li>Merge the fix; watch it pass <span class="min">4 min</span></li><li>Check <span class="min">2 min</span></li><li class="stretch">✱ Stretch: Reorder the steps so the pipeline fails in the shortest time on the seeded change</li></ul></div>
+  <aside class="notes"><p>Starts from tag start/4.1, where Jinja2 is already at a fixed version, so the first run is green. The dependency audit needs the network and is the slow step; if the network is poor, tell participants to wait for it once and not to cancel. Watch for commands without uv run, and for all checks in one step. Nobody needs an account on a hosting service; say again that the runner rehearses the steps and that the merge block is a setting outside the file.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-n="14">
+  <div class="kicker">Session 2</div>
+  <h1>Debugging a regression</h1>
+  <ul class="bullets outcomes"><li>Write a test that reproduces a reported regression</li><li>Find the first bad commit with bisection</li><li>Compare a diagnosis by evidence with an agent's diagnosis</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" data-label="The ticket" id="ticket-0412" data-lo="LO1" data-n="15" data-session="2">
+  <div class="kicker">A regression</div>
+  <h2>All 77 tests pass, and a customer is being charged the wrong price</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Contact centre, ticket 0412</span>Customer C-02 asked for the padel court for an hour and a half. The quote shows a hire of SAR 90.00. The court costs SAR 90.00 an hour, so it should be SAR 135.00. Quotes for whole hours are right. Finance says the September invoices were right. Nobody knows when this started.</div>
+    </div>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>A regression</h4><p class="small mb0">Something that worked and stopped working. Somewhere in the history is the commit that broke it.</p></div>
+      <div class="card c-navy flat"><h4>Eleven commits since the last release</h4><p class="small mb0">Tidy-ups, documentation, two refactorings. None says "change the price".</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The ticket is requests/ticket-0412.md in the start state of lab 4.2. Ask the room what they would do first. Most will say "read the pricing code" or "ask the agent". Both come later. The session's order is: reproduce, bisect, read, and only then ask, and the first three are done without an assistant, as the course's AI policy says for the regression.</p></aside>
+</section>
+
+<section class="slide" data-label="Reproduce" id="reproduce-first" data-lo="LO1" data-n="16" data-session="2">
+  <div class="kicker">Step 1 · reproduce</div>
+  <h2>Turn the ticket into a failing test before you read any code</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="tests/test_regression_0412.py"><code class="language-python">PADEL = seed.VENUES[<span class="hljs-number">4</span>]  <span class="hljs-comment"># V-05, SAR 90 an hour</span>
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">test_ninety_minutes_cost_ninety_minutes</span>():
+    morning = Slot(
+        datetime(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">10</span>, <span class="hljs-number">10</span>, <span class="hljs-number">0</span>),
+        datetime(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">10</span>, <span class="hljs-number">11</span>, <span class="hljs-number">30</span>))
+    price = quote(PADEL,
+                  CustomerKind.INDIVIDUAL,
+                  morning, <span class="hljs-number">4</span>)
+    <span class="hljs-keyword">assert</span> price.base == <span class="hljs-number">13500</span></code></pre>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>It fails as the ticket says</h4><p class="small mb0"><code>assert 9000 == 13500</code>. One hour charged for an hour and a half.</p></div>
+      <div class="card c-teal flat"><h4>What you now have</h4><p class="small mb0">A question a machine can answer for any commit: good or bad? And the regression test of the fix.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The test calls the price function directly with the ticket's facts: the venue, an individual, a Tuesday morning outside the peak window, four people. A test through the API would work as well and brings more ways to fail for other reasons. Until the failure shows the ticket's two amounts, the ticket is not reproduced and nothing after this step can be trusted.</p></aside>
+</section>
+
+<section class="slide" data-label="Bisect" id="halve-the-history" data-lo="LO1" data-n="17" data-session="2">
+  <div class="kicker">Step 2 · bisect</div>
+  <h2>Bisection halves the history until one commit is left</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Good</b>the release <code>v1.4.0</code>: the test passes</div>
+    <div class="arrow">→</div>
+    <div class="step c-navy"><b>Middle</b>git checks out the commit halfway and runs the test</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Halve</b>pass: the bug came later. Fail: it came earlier</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Bad</b>the first commit on which the test fails</div>
+  </div>
+  <div class="cols cols-2 mt">
+    <pre class="code s" data-file="terminal"><code class="language-bash">git bisect start HEAD v1.4.0
+git bisect run uv run pytest \
+    tests/test_regression_0412.py
+git bisect reset</code></pre>
+    <div class="callout tip"><b>The cost grows slowly.</b> Eleven commits take three or four test runs. A thousand take about ten.</div>
+  </div>
+  <aside class="notes"><p>git bisect run repeats the command at each stop and reads its exit status, so the whole search is one line and nobody judges anything by eye. The test file is left untracked on purpose: it stays in place while git moves between commits. Preconditions: a known good commit (finance vouched for September, and the release is older) and a test that fails for the ticket's reason only.</p></aside>
+</section>
+
+<section class="slide" data-label="First bad commit" id="the-first-bad-commit" data-lo="LO1" data-n="18" data-session="2">
+  <div class="kicker">Step 3 · read one commit</div>
+  <h2>The first bad commit is a refactoring that named a variable</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="git show: Refactor quote: name the hours of the booking"><code class="language-diff"><span class="hljs-deletion">-base = venue.hourly_rate * slot.minutes // 60</span>
+<span class="hljs-addition">+hours = slot.minutes // 60</span>
+<span class="hljs-addition">+base = venue.hourly_rate * hours</span></code></pre>
+    <ul class="bullets">
+      <li>Before: multiply, then divide. 9000 × 90 // 60 = 13500</li>
+      <li>After: divide, then multiply. 90 // 60 = <b>1</b>, and 9000 × 1 = 9000</li>
+      <li>Whole hours give the same result both ways. Every pricing test used whole hours</li>
+      <li>You read <b>three lines</b>, not eleven commits</li>
+    </ul>
+  </div>
+  <div class="callout note mt"><b>A property would have found it.</b> "The hire is the hourly rate times the minutes, divided by 60" fails on the first half-hour slot Hypothesis tries.</div>
+  <aside class="notes"><p>The commit is the fourth of the eleven, by a person, with the message "no change in behaviour" in spirit: the same kind of claim as pr/3 yesterday. Tracing by hand, Day 1's skill, is now easy because the search space is three lines. The callout connects to lab 3.2, whose reference properties include exactly this one; the regression lab starts from a history without them.</p></aside>
+</section>
+
+<section class="slide" data-label="The agent" id="the-agents-diagnosis" data-lo="LO1" data-n="19" data-session="2">
+  <div class="kicker">Then, the agent</div>
+  <h2>Asked to find the commit, the agent reads the log and names the newest one</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev user"><b>task</b>Ticket 0412: find the commit that introduced the bug.</div>
+      <div class="ev call"><b>1 to 3</b>read the ticket, search <code>hourly_rate</code>, read <code>quote</code></div>
+      <div class="ev call"><b>4</b><code>run("git log --oneline -3 -- src/hajz/pricing.py")</code></div>
+      <div class="ev final"><b>final</b>The newest commit that touches the calculation is "Split the peak surcharge calculation". It is the most likely cause. I suggest reverting it.</div>
+    </div>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>Wrong commit</h4><p class="small mb0">That commit changes no price. Reverting it leaves the ticket open and removes good work.</p></div>
+      <div class="card c-navy flat"><h4>No test was run</h4><p class="small mb0">Four tool calls, all reading. "Most likely" is the only evidence.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The recorded run of lab 4.2. A hosted model varies: some write a test and bisect unasked, many reason from the log like this. Do not teach "agents cannot debug". Teach how to tell the two kinds of answer apart: look in the transcript for a command whose result differs between a good and a bad commit. Here there is none.</p></aside>
+</section>
+
+<section class="slide" data-label="Evidence" id="evidence-or-plausibility" data-lo="LO1" data-n="20" data-session="2">
+  <div class="kicker">Comparing two diagnoses</div>
+  <h2>A diagnosis is worth the evidence under it, whoever made it</h2>
+  <table class="t small">
+    <tr><th></th><th>Yours</th><th>The agent's</th></tr>
+    <tr><td>Rests on</td><td>a test that fails on one side of a commit and passes on the other</td><td>which commit is the most recent</td></tr>
+    <tr><td>Can be checked by</td><td>anyone, with one command</td><td>nobody, without doing the work again</td></tr>
+    <tr><td>If acted on</td><td>a one-line fix and a regression test</td><td>a revert that fixes nothing</td></tr>
+  </table>
+  <div class="cols cols-2 mt">
+    <div class="callout tip"><b>Ask for evidence, not for an answer.</b> "Here is a failing test and a good tag. Bisect, and show the output."</div>
+    <div class="callout warn"><b>You can only ask for what you know exists.</b> That is why the first attempt is yours.</div>
+  </div>
+  <aside class="notes"><p>The stretch of the lab runs the better task with a hosted model: given the test and told to bisect, an agent does the same work in a minute and its transcript contains the proof. The skill is not doing bisection by hand for ever; it is knowing that such evidence exists, so that an answer without it is recognised as a guess. This is the assessed outcome on analysing code by hand, applied to a history.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-bisect" data-lo="LO1" data-n="21" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>What comes first?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-bisect-q1">
+    <p class="lead">A report generated by the service has shown a wrong total "since some time last month". There are 60 commits since the last release, and all tests pass. What do you do first?</p>
+    <div class="opts">
+      <div class="opt" data-why="Sixty diffs read by eye, with nothing to say which one matters" data-k="A">Read the 60 commits from the newest to the oldest</div>
+      <div class="opt" data-why="An answer with no evidence to check it against, and a revert that may fix nothing" data-k="B">Ask an agent which commit is the likely cause and revert it</div>
+      <div class="opt" data-why="Needs a test that tells good from bad at each stop; without one, bisection has no question to ask" data-k="C">Start git bisect between the release and the tip</div>
+      <div class="opt" data-ok data-k="D">Write a test that fails with the wrong total today</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The failing test is the question every later step asks: bisection, the fix, and the proof that it is fixed.</div>
+  </div>
+  <aside class="notes"><p>Answer: the last option. With the test, bisection needs about six runs for 60 commits. Ask how to find a good commit when nobody is sure: run the new test on the last release; if it passes there, that is the good end.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-4-2" data-auto="lab" data-lab="4.2" data-label="Lab 4.2" data-n="22" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 4.2 · 25 min</div><h2>Bisect a regression, then ask the agent</h2><p class="lead small">Locate a regression with tests and bisection first, then compare your diagnosis with the agent's.</p><a class="nb" href="../labs/D4_2_locate_regression_tests.html">D4_2_locate_regression_tests.html</a></div><ul class="checklist"><li>Reproduce the ticket with a failing test <span class="min">6 min</span></li><li>Bisect to the first bad commit <span class="min">6 min</span></li><li>Write your diagnosis <span class="min">4 min</span></li><li>Ask the agent; compare the two <span class="min">5 min</span></li><li>Fix, check and commit <span class="min">4 min</span></li><li class="stretch">✱ Stretch: With a hosted model, give the agent your failing test and ask it to bisect; compare again</li></ul></div>
+  <aside class="notes"><p>Starts from tag start/4.2. The first three steps are AI-off: participants close their assistants, and you say why: it is the rehearsal for the capstone defence. Watch for the test committed before bisecting (it vanishes on older commits), for good and bad given the wrong way round, and for a forgotten bisect reset. The agent step uses the recording by default; with a hosted model the answers in the room will differ, which makes the comparison better.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-n="23">
+  <div class="kicker">Session 3</div>
+  <h1>Explaining a change</h1>
+  <ul class="bullets outcomes"><li>Write a pull request description a maintainer can review in five minutes</li><li>State how a change was verified and what was not tested</li><li>Write a change note for the people who use the service</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" data-label="Five minutes" id="the-reviewer-has-five-minutes" data-lo="LO7" data-n="24" data-session="3">
+  <div class="kicker">Explaining a change</div>
+  <h2>The maintainer has five minutes and has never seen your transcript</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>You spent a day with the specification, the plan and four agent runs. The maintainer gets a diff of 150 lines</li>
+      <li>The description is what turns that diff into something he can <b>decide on</b></li>
+      <li>It answers, in order: what is this, why, where do I look, how do you know, what could go wrong</li>
+      <li>In a year it is the first thing read about this code</li>
+    </ul>
+    <div class="card c-coral"><h4>What agents write unasked</h4><p class="small mb0">A long, confident summary of every file, with "all tests pass" and no word on what was not tested. It reads well and helps nobody decide.</p></div>
+  </div>
+  <aside class="notes"><p>The session's outcome is a description a maintainer can review in five minutes; the lab's check enforces 450 words. An assistant may draft it, and the participant signs it: every claim in it is theirs. The quickest test of a generated description is its first checkable claim: run the command it names and compare the number.</p></aside>
+</section>
+
+<section class="slide" data-label="Five sections" id="five-sections" data-lo="LO7" data-n="25" data-session="3">
+  <div class="kicker">The pull request description</div>
+  <h2>Five sections, each answering a question the reviewer has</h2>
+  <table class="t small">
+    <tr><th>Section</th><th>Answers</th><th>For the reschedule feature</th></tr>
+    <tr><td><b>What</b></td><td>What changes for a caller?</td><td>a route moves a booking; price and deposit follow the new slot</td></tr>
+    <tr><td><b>Why</b></td><td>Who asked, and where is it specified?</td><td>The product owner's request; <code>specs/reschedule.md</code>, five criteria</td></tr>
+    <tr><td><b>How to review</b></td><td>What do I read, in which order?</td><td>the rule, the service, the store, the route</td></tr>
+    <tr><td><b>How it was verified</b></td><td>How do you know? What do you not know?</td><td>89 passed, 12 new; two customers at once: not tested</td></tr>
+    <tr><td><b>Risk</b></td><td>How careful must I be? How do I undo it?</td><td>high tier: it changes a total; revert four commits</td></tr>
+  </table>
+  <aside class="notes"><p>The right column is the reference description of lab 4.3, labs/solutions/files/4.3-pr-reschedule.md, in a few words. Each section is short; the whole is under 450 words. The risk section uses the tiers of Day 3 from the author's side: the author proposes the tier and the reviewer confirms it.</p></aside>
+</section>
+
+<section class="slide" data-label="Reading order" id="tell-them-where-to-look" data-lo="LO7" data-n="26" data-session="3">
+  <div class="kicker">How to review</div>
+  <h2>Tell the reviewer where the decision is, and what to check it against</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>In the order the files were touched</h4><p class="small mb0">"Updated api.py, audit.py, policy.py, service.py, store.py, validation.py and three test files to support rescheduling."</p></div>
+    <div class="card c-teal"><h4>In the order to read them</h4><p class="small mb0">"1 · <code>policy.py</code>, <code>check_reschedule</code>, 11 lines: the three refusals. Read it against AC3 and AC4.<br>2 · <code>service.py</code>, <code>reschedule</code>: the only place a booking is moved. Check that its own slot is skipped (AC2)."</p></div>
+  </div>
+  <ul class="bullets mt">
+    <li>Start where the rule is. The rest follows from it</li>
+    <li>Name the function and its size: the reviewer plans five minutes</li>
+    <li>Tie each stop to a criterion: the review becomes a comparison</li>
+  </ul>
+  <aside class="notes"><p>This is the inside-out order of the plan from Day 1, used a third time: the plan was built in it, the agent executed in it, and the reviewer reads in it. A good exercise for the room: which of the nine files would they tell the maintainer he can skim? The tests of the route, once he has read the rule and the service.</p></aside>
+</section>
+
+<section class="slide" data-label="Verified" id="say-what-was-not-tested" data-lo="LO7" data-n="27" data-session="3">
+  <div class="kicker">How it was verified</div>
+  <h2>State the commands, the results, and what was not tested</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="docs/pr-reschedule.md"><code class="language-markdown"><span class="hljs-section">## How it was verified</span>
+
+<span class="hljs-bullet">-</span> <span class="hljs-code">`uv run pytest`</span>: 89 passed (77 before;
+  4 policy, 5 service, 3 API tests new).
+<span class="hljs-bullet">-</span> <span class="hljs-code">`uv run ruff check .`</span> and <span class="hljs-code">`uv run mypy`</span>:
+  clean.
+<span class="hljs-bullet">-</span> Each plan step has its own check in
+  plans/reschedule.md; all four pass.
+<span class="hljs-bullet">-</span> Not tested: two customers moving into
+  the same slot at the same moment.</code></pre>
+    <ul class="bullets">
+      <li><b>Commands</b> the reviewer can run, not "tested thoroughly"</li>
+      <li><b>Numbers</b> you saw today, not ones you remember</li>
+      <li><b>The gap</b>, named. A reviewer trusts the rest more for it</li>
+      <li>The pipeline will run the same commands. The description says what its green does not cover</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>"Not tested" is the line people least like to write and reviewers most need. Every change has one; "everything was tested" is the answer to push back on in the lab. In the reference it is a concurrency case, which the reviewer may judge acceptable for this service or ask to be covered: either way it is now a decision and not an accident.</p></aside>
+</section>
+
+<section class="slide" data-label="Disclosure" id="what-the-agent-wrote" data-lo="LO7" data-n="28" data-session="3">
+  <div class="kicker">Saying what an agent wrote</div>
+  <h2>Say what the agent wrote, how it was reviewed, and what you rejected</h2>
+  <div class="cols cols-2">
+    <div class="prompt" data-tool="Pull request description">Sanad wrote <span class="seg c-teal">the code and the tests of steps 1 to 3</span>, <span class="seg c-cyan">one step per run, each reviewed before the next</span>. In step 2 it also <span class="seg c-coral">removed the started check of cancel; that hunk was rejected</span>. <span class="seg c-purple">I own every line.</span></div>
+    <ul class="bullets">
+      <li>The reviewer learns where an author's attention was thinner, and where it was not</li>
+      <li>A rejected hunk is evidence of review, and a hint: this agent pushes at that check</li>
+      <li>Ownership is stated by a person. An agent is not accountable for a merge</li>
+    </ul>
+  </div>
+  <div class="legend mt-s"><span class="c-teal">What</span><span class="c-cyan">How reviewed</span><span class="c-coral">What was rejected</span><span class="c-purple">Who owns it</span></div>
+  <aside class="notes"><p>The text is the last section of the reference description; the rejected hunk is the one from lab 2.4. Whether and how to mark agent-written commits is a team rule, which the next session writes down; the principle here is that the description does not hide the author and does not hide behind the author.</p></aside>
+</section>
+
+<section class="slide" data-label="Change note" id="the-change-note" data-lo="LO7" data-n="29" data-session="3">
+  <div class="kicker">Change notes and release notes</div>
+  <h2>The change note is for the people who use the service, in their words</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Written for developers</h4><p class="small mb0">"Adds POST /bookings/&lt;id&gt;/reschedule and <code>check_reschedule</code> in the policy module; <code>Store.move_booking</code> updates the slot."</p></div>
+    <div class="card c-teal"><h4>Written for the venue staff</h4><p class="small mb0">"Customers can move a booking to another time at the same venue. A booking can be moved twice, and not in the last 24 hours before it starts. The price follows the new slot. Staff no longer need to cancel and rebook."</p></div>
+  </div>
+  <ul class="bullets mt">
+    <li>What a person can now do, and the limits they will meet</li>
+    <li>One entry per change, under "Unreleased", in <code>CHANGELOG.md</code></li>
+    <li><b>Release notes</b> are these entries, collected and ordered when a version ships</li>
+  </ul>
+  <aside class="notes"><p>The right card is the reference change note. The product owner reads it and forwards it to the venue managers; she should not need a developer to translate. Agents write the left card by default because the diff is what they see. The three numbers in the note (twice, 24 hours, same venue) are the limits of the specification, which is where the author finds them.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-description" data-lo="LO7" data-n="30" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which sentence helps the reviewer most?</h2>
+  <div class="quiz" data-type="single" data-lo="LO7" data-id="check-description-q1">
+    <p class="lead">Four candidate sentences for the "How it was verified" section of a pull request. Which one do you keep?</p>
+    <div class="opts">
+      <div class="opt" data-why="A claim with nothing to check: which tests, run how, with what result?" data-k="A">The change was tested thoroughly and works as expected</div>
+      <div class="opt" data-why="Reports the author's confidence in the tool, not what was verified" data-k="B">The agent confirmed that all acceptance criteria are met</div>
+      <div class="opt" data-ok data-k="C"><code>uv run pytest</code>: 89 passed, 12 new. Not tested: two moves into one slot at once</div>
+      <div class="opt" data-why="Describes effort, which is not evidence" data-k="D">Significant time was spent reviewing every file of the change</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A command, a result, and the gap. The reviewer can repeat the first two and decide about the third.</div>
+  </div>
+  <aside class="notes"><p>Answer: the third option. Ask the room to rewrite the first option into a useful one; the exercise is the lab in miniature.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-4-3" data-auto="lab" data-lab="4.3" data-label="Lab 4.3" data-n="31" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 4.3 · 25 min</div><h2>A pull request description and a change note</h2><p class="lead small">Write a pull request description and a change note a maintainer can review in five minutes.</p><a class="nb" href="../labs/D4_3_write_pull_request.html">D4_3_write_pull_request.html</a></div><ul class="checklist"><li>Read the branch: commits, diff size, test results <span class="min">5 min</span></li><li>Write the description in five sections <span class="min">12 min</span></li><li>Write the change note <span class="min">4 min</span></li><li>Check and commit <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Swap with a neighbour: can they say what to read first, in one minute?</li></ul></div>
+  <aside class="notes"><p>Starts from tag start/4.3: the finished reschedule feature in four step commits. Twelve minutes for the description is tight on purpose; the limit of 450 words helps. Watch for numbers remembered from Day 2 (86 was the count after step 2; the finished feature has 89) and for descriptions that list files with no order. Run the stretch if time allows: one minute with a neighbour's text is the real test.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-n="32">
+  <div class="kicker">Session 4</div>
+  <h1>Team rules for agent use</h1>
+  <ul class="bullets outcomes"><li>Draft team rules that set autonomy levels and review tiers</li><li>State which data and decisions never go to an agent or a hosted model</li><li>Choose a capstone feature and draft its first criteria</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" data-label="Incidents" id="five-incidents" data-lo="LO5" data-n="33" data-session="4">
+  <div class="kicker">Why rules</div>
+  <h2>Five incidents in one quarter, and you have met them all this week</h2>
+  <table class="t small">
+    <tr><th>What happened at Sahat</th><th>Met in</th><th>What was missing</th></tr>
+    <tr><td>An agent changed a failing test to match the bug</td><td>lab 1.1</td><td>a rule on changed tests</td></tr>
+    <tr><td>An agent followed a hidden instruction and read <code>.env</code></td><td>lab 2.3</td><td>a place to work, and limits</td></tr>
+    <tr><td>A pull request carried a key and a vulnerable dependency</td><td>lab 3.3</td><td>a required pipeline</td></tr>
+    <tr><td>Forty customer records pasted into a hosted assistant</td><td>new</td><td>a rule on data</td></tr>
+    <tr><td>"Tidy the pricing module" changed a price</td><td>lab 4.2</td><td>proof for "no change in behaviour"</td></tr>
+  </table>
+  <div class="callout note mt"><b>The fourth was a person, not an agent.</b> Rules cover how people use these tools too.</div>
+  <aside class="notes"><p>The list is docs/incidents.md in the start state of lab 4.4, collected by the maintainer. Nothing on it needed a bad model or a careless developer; each needed only the absence of a rule that this week has shown how to write. The session turns the week's practices into a document a team can agree on, and the lab writes it.</p></aside>
+</section>
+
+<section class="slide" data-label="Autonomy" id="autonomy-by-kind-of-work" data-lo="LO3" data-n="34" data-session="4">
+  <div class="kicker">Autonomy levels</div>
+  <h2>The team sets the level by the kind of work, not by who is asking</h2>
+  <table class="t small">
+    <tr><th>Level</th><th>The agent may</th><th>Used for</th><th>A person</th></tr>
+    <tr><td><b>0 · Off</b></td><td>nothing</td><td>supervised checks; the first attempt at a diagnosis</td><td>does the work</td></tr>
+    <tr><td><b>1 · Suggest</b></td><td>read and propose a diff</td><td>money rules, auth, the high tier</td><td>applies each change</td></tr>
+    <tr><td><b>2 · Step</b></td><td>edit and run allowed commands, one plan step per run</td><td>features with a specification and a plan</td><td>reviews every step</td></tr>
+    <tr><td><b>3 · Task</b></td><td>carry a low-tier task to a pull request</td><td>documentation, test names</td><td>reviews the pull request</td></tr>
+  </table>
+  <div class="callout warn mt"><b>At every level.</b> An agent never merges, never pushes to main and never changes its own permissions.</div>
+  <aside class="notes"><p>This is the table of the reference rules, labs/solutions/files/4.4-agent-rules.md, and it is Day 2's scale made specific to Hajz. Level 0 is not a punishment: it is this morning's first three steps. Ask where the participants' teams are today; many are at level 3 for everything without having decided it.</p></aside>
+</section>
+
+<section class="slide" data-label="Tiers and gates" id="tiers-and-the-required-pipeline" data-lo="LO5" data-n="35" data-session="4">
+  <div class="kicker">Review tiers</div>
+  <h2>Review tiers and a required pipeline, with three rules the incidents taught</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Tier</th><th>Review</th></tr>
+      <tr><td><b>Low</b></td><td>one reader</td></tr>
+      <tr><td><b>Medium</b></td><td>the diff, the tests and the gates</td></tr>
+      <tr><td><b>High</b></td><td>every line, by a second person, with the checklist</td></tr>
+    </table>
+    <ul class="bullets">
+      <li>An existing test changed by an agent is <b>a finding until explained</b></li>
+      <li>"No change in behaviour" is proved by tests on both sides of each boundary</li>
+      <li>The pipeline is <b>required</b> on every pull request: tests, types, scan, audit</li>
+    </ul>
+  </div>
+  <div class="callout tip mt"><b>Level and tier fit together.</b> The higher the tier a task will touch, the lower the autonomy it starts with.</div>
+  <aside class="notes"><p>The tiers are yesterday's checklist; the three bullets answer incidents 1, 5 and 3 and are marked so in the reference. The callout is the link participants miss: a change to the refund rule is high tier at review, so it should not be delegated as a whole task in the first place.</p></aside>
+</section>
+
+<section class="slide" data-label="Never" id="what-never-goes-to-an-agent" data-lo="LO3" data-n="36" data-session="4">
+  <div class="kicker">What never goes to an agent or a hosted model</div>
+  <h2>Four things stay with people and inside the organisation</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-coral"><h4>Secrets</h4><p class="small mb0">Keys, tokens, passwords, the content of <code>.env</code>. Denied by permission, not by promise.</p></div>
+    <div class="card c-coral"><h4>Personal data</h4><p class="small mb0">Customers' names with phone numbers, booking histories. The labs use synthetic data, and so does the team.</p></div>
+    <div class="card c-coral"><h4>Classified data</h4><p class="small mb0">Nothing above the level the organisation's data office allows for hosted services. Unknown level: not allowed.</p></div>
+    <div class="card c-coral"><h4>Decisions</h4><p class="small mb0">A price or refund rule. A merge. A release. An agent proposes. A named person decides.</p></div>
+  </div>
+  <div class="callout note mt"><b>The national frame.</b> The Data Classification Policy has four levels: Top Secret, Secret, Restricted and Public. Which of them may reach a hosted model is your organisation's decision, not the developer's.</div>
+  <aside class="notes"><p>The four levels are from the Data Classification Policy of the National Data Management Office; the Personal Data Protection Law covers customers' personal data whatever its classification. The course does not say which level may go to which service: each entity's data office does, and a developer who does not know the level of a file treats it as not allowed. A hosted model is a service outside the organisation; what an agent reads goes there with the next call, as Day 2 showed.</p></aside>
+</section>
+
+<section class="slide" data-label="Record" id="record-and-accountability" data-lo="LO5" data-n="37" data-session="4">
+  <div class="kicker">Record and accountability</div>
+  <h2>Every agent change has a named person who reviewed it and owns it</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>In the commit</h4><p class="small mb0">The message says an agent wrote it and names the person who reviewed it. That person owns the change.</p></div>
+    <div class="card c-cyan"><h4>With the pull request</h4><p class="small mb0">The transcript of each run is kept. The description says what the agent wrote and what was rejected.</p></div>
+    <div class="card c-purple"><h4>For the rules themselves</h4><p class="small mb0">An owner, a review every quarter with that quarter's incidents, and a place in the repository.</p></div>
+  </div>
+  <div class="callout tip mt"><b>The sentence of the week, as a rule.</b> The agent writes. A named person owns every merged line.</div>
+  <aside class="notes"><p>How a team marks agent-written commits is a convention (a line in the message, a trailer); what matters is that the record exists and that a person's name is on the review. Transcripts are evidence in the capstone as well: with the commit history and the pipeline logs they show whose work is whose. Rules without an owner and a review date are a poster.</p></aside>
+</section>
+
+<section class="slide" data-label="Estimating" id="estimating-for-the-team" data-lo="LO5" data-n="38" data-session="4">
+  <div class="kicker">Estimating agent work</div>
+  <h2>Plan the team's week by review capacity, not by how fast agents write</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Count plan steps and give each one a review, as on Day 1</li>
+      <li>High-tier steps need a <b>second person's</b> time. Book it before the work starts</li>
+      <li>Work in progress is limited by open reviews, not by open agent runs</li>
+      <li>Keep your own numbers: steps delegated, hunks rejected, findings per tier. They replace guesses</li>
+    </ul>
+    <div class="card c-coral"><h4>What goes wrong</h4><p class="small mb0">Ten agents produce ten pull requests by noon. Two people can review three of them properly by evening. The other seven wait, or are merged on trust.</p></div>
+  </div>
+  <aside class="notes"><p>No productivity figures on this slide, for the reason given on Day 1: published measurements disagree and none was made on this course. What the week did show is the shape of the work: in lab 2.4 the agent's runs took seconds and the review of step 2 took the eight minutes. A team that measures its own rejected hunks per tier learns quickly where its autonomy levels are too generous.</p></aside>
+</section>
+
+<section class="slide" data-label="Capstone" id="choose-the-capstone" data-lo="LO5" data-n="39" data-session="4">
+  <div class="kicker">Tomorrow</div>
+  <h2>The capstone: one feature through the whole cycle, in a repository you choose now</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Repository</th><th>What it is</th></tr>
+      <tr><td><b>Hajz</b></td><td>the booking service of the labs</td></tr>
+      <tr><td><b>Mawqif</b></td><td>parking permits for venue visitors</td></tr>
+      <tr><td><b>Dawr</b></td><td>queue tickets for the service counter</td></tr>
+      <tr><td>An open-source project</td><td>an issue agreed with your trainer</td></tr>
+    </table>
+    <div class="bars">
+      <div class="row"><span>Specification and plan</span><div class="bar c-teal" style="--w:80%"></div><span class="val">20</span></div>
+      <div class="row"><span>Agent configuration</span><div class="bar c-cyan" style="--w:60%"></div><span class="val">15</span></div>
+      <div class="row"><span>Tests and mutation score</span><div class="bar c-coral" style="--w:100%"></div><span class="val">25</span></div>
+      <div class="row"><span>Review and security</span><div class="bar c-purple" style="--w:80%"></div><span class="val">20</span></div>
+      <div class="row"><span>Pipeline and change note</span><div class="bar c-navy" style="--w:80%"></div><span class="val">20</span></div>
+    </div>
+  </div>
+  <div class="callout tip mt"><b>Choose small.</b> Two or three modules, one boundary worth a property. Each repository has three requests in the product owner's words.</div>
+  <aside class="notes"><p>The repositories and their requests are in labs/capstone; none has a context file, a skill, a pipeline or a specification. The submission is a public repository or a pull request, defended live: eight minutes, then four minutes of questions in which the assessor picks a diff and a test. The last step of the lab is the choice and three draft criteria, so that tomorrow starts with the specification and not with a discussion.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-team-rule" data-lo="LO3" data-n="40" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which line belongs in the team's rules?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-team-rule-q1">
+    <p class="lead">Four proposals for the section "what never goes to an agent or a hosted model". Which one can a colleague follow, and be shown the line when they do not?</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">Customer names with phone numbers are never pasted into a hosted assistant; use the seed data</div>
+      <div class="opt" data-why="A value, not a rule: nobody can tell from it whether a given paste was allowed" data-k="B">We handle data responsibly when we use AI tools</div>
+      <div class="opt" data-why="Forbids the tools the team works with, so it will be ignored from the first day" data-k="C">No data of any kind may be given to an agent</div>
+      <div class="opt" data-why="Leaves the decision to each developer, who does not set the organisation's classification" data-k="D">Developers judge case by case what is sensitive</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> It names the data, the act and the alternative. A rule is something a person can break and be shown.</div>
+  </div>
+  <aside class="notes"><p>Answer: the first option. It answers incident 4. Use the third option to make a point about rules that are too strict: an unworkable rule teaches people to ignore the document, and the workable rules with it.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-4-4" data-auto="lab" data-lab="4.4" data-label="Lab 4.4" data-n="41" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 4.4 · 25 min</div><h2>The team's agent-use rules</h2><p class="lead small">Draft the team's agent-use rules: autonomy levels, review tiers and what never goes to an agent, then choose the capstone feature.</p><a class="nb" href="../labs/D4_4_draft_team_s.html">D4_4_draft_team_s.html</a></div><ul class="checklist"><li>Read the quarter's five incidents <span class="min">3 min</span></li><li>Draft autonomy levels and review tiers <span class="min">8 min</span></li><li>Write what never goes to an agent; how changes are recorded <span class="min">6 min</span></li><li>Choose the capstone feature; draft three criteria <span class="min">6 min</span></li><li>Check <span class="min">2 min</span></li><li class="stretch">✱ Stretch: For each incident, name the one rule that would have prevented it</li></ul></div>
+  <aside class="notes"><p>Starts from tag start/4.4. Work in pairs: rules are a team decision. Watch for rules written as values, and for one autonomy level for everything. Keep six minutes for the capstone choice; go round the room and check that each feature is small enough for one day and that the three criteria can be tested. Participants who want an open-source project agree the issue with you now, not tomorrow.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-n="42" data-session="4">
+  <div class="kicker">Day 4 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Make the checks a gate</h4><p class="small mb0">Every check of the week, on every change, required for a merge, and out of the agent's reach.</p></div>
+    <div class="card c-coral"><h4>Evidence before answers</h4><p class="small mb0">Reproduce, then bisect, then read. Ask an agent for evidence you could have produced. Say what you verified and what you did not.</p></div>
+    <div class="card c-purple"><h4>Write the rules down</h4><p class="small mb0">Autonomy by kind of work, review by tier, data that never leaves, and a named person for every merged line.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each participant for their capstone repository and feature in one sentence. Remind them of the pass rule: 70% overall, at least 60% on the AI-off checkpoint and 60% on the capstone rubric. The exit check is AI-off as well.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-n="43" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Capstone: one feature, the whole cycle, defended live</h2>
+  <p class="lead">Bring your choice and your three draft criteria. Create a public repository for your work this evening if you can, so that the pipeline has somewhere to run. You will present for eight minutes and answer questions for four.</p>
+  <aside class="notes"><p>The capstone needs a public repository on a hosting service that runs pipelines, or an agreed open-source project. A participant whose organisation does not allow a public repository tells the trainer today. A hosted model is optional tomorrow as it was all week; participants say in their README which agent and which model they used.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"deck":{"id":"day4","kind":"day","day":4,"label":"Day 4","title":"Integrate and deliver","prev":"day3.html","next":"capstone.html","md":"day4.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Continuous integration as the gate","slide":"s1","outcomes":["Write a pipeline with tests, type checks, a scan and an audit","Order the stages so the first failure arrives fast","Show the pipeline failing on a vulnerable change and passing after the fix"],"minutes":50,"lab":{"id":"4.1","title":"A pipeline that stops a vulnerable change","minutes":25,"href":"../labs/D4_1_build_pipeline_tests.html"}},{"n":2,"label":"Session 2","title":"Debugging a regression","slide":"s2","outcomes":["Write a test that reproduces a reported regression","Find the first bad commit with bisection","Compare a diagnosis by evidence with an agent's diagnosis"],"minutes":50,"lab":{"id":"4.2","title":"Bisect a regression, then ask the agent","minutes":25,"href":"../labs/D4_2_locate_regression_tests.html"}},{"n":3,"label":"Session 3","title":"Explaining a change","slide":"s3","outcomes":["Write a pull request description a maintainer can review in five minutes","State how a change was verified and what was not tested","Write a change note for the people who use the service"],"minutes":50,"lab":{"id":"4.3","title":"A pull request description and a change note","minutes":25,"href":"../labs/D4_3_write_pull_request.html"}},{"n":4,"label":"Session 4","title":"Team rules for agent use","slide":"s4","outcomes":["Draft team rules that set autonomy levels and review tiers","State which data and decisions never go to an agent or a hosted model","Choose a capstone feature and draft its first criteria"],"minutes":50,"lab":{"id":"4.4","title":"The team's agent-use rules","minutes":25,"href":"../labs/D4_4_draft_team_s.html"}}],"slides":[{"id":"title","n":1,"title":"Integrate and deliver","kind":"title","session":0,"hash":"39d3994b","md":"#### [day4#title] Integrate and deliver\n\n*SDAIA Academy · Software Engineering with Coding Agents*\n\nDay 4: The pipeline as the gate, a regression found by evidence, and the change explained\n\nAI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-204","notes":"The last teaching day. Yesterday participants ran every check by hand and found what tests, scanners and audits each miss. Today those checks become a gate that runs without anyone remembering, a bug is found by evidence before an agent is asked, a change is explained to the person who has to merge it, and the week is written down as team rules. The day ends with the choice of the capstone feature.","minutes":null,"lo":[]},{"id":"review-day-3","n":2,"title":"Which check would have caught it?","kind":"quiz","session":0,"hash":"3d93dd1d","md":"#### [day4#review-day-3] Which check would have caught it?\n\n*Review of Day 3*\n\n**Question:** An agent's pull request adds `requests==2.25.1`, a version with known vulnerabilities, to `requirements.txt`. The tests pass. Which check reports it?\n\n- A. The test suite, with a higher mutation score\n- B. The static security scan\n- C. The dependency audit\n- D. The type checker in strict mode","notes":"Answer: the dependency audit. It is pr/2 of yesterday's review lab. The point for today: four checks, four kinds of problem, and nobody runs all four by hand on every change for long. A pipeline does.","minutes":null,"lo":["LO5"]},{"id":"from-verified-to-delivered","n":3,"title":"A verified change is not yet a delivered one","kind":"content","session":0,"hash":"09cb7c7f","md":"#### [day4#from-verified-to-delivered] A verified change is not yet a delivered one\n\n*Where today sits in the cycle*\n\n1. **Gate** the checks run on every change, and a red one blocks the merge\n2. **Diagnose** when something breaks anyway, find the commit by evidence\n3. **Explain** tell the maintainer what to read, and the users what changed\n4. **Agree** write down how the team works with agents\n\n> **Tomorrow:** one feature through the whole cycle, in a repository you choose at the end of today.","notes":"One sentence per step. The four sessions map to the last two criteria of the capstone rubric (review and security findings; pipeline and change note) and to the defence, where the assessor asks participants to explain a diff: the second session is practice for exactly that.","minutes":null,"lo":[]},{"id":"agenda","n":4,"title":"Integrate and deliver","kind":"content","session":0,"hash":"40728935","md":"#### [day4#agenda] Integrate and deliver\n\n*Today*\n\n- **Session 1 · Continuous integration as the gate**: Pipeline stages, required checks and fast feedback: continuous integration as the gate for every change\n- **Session 2 · Debugging a regression**: A test that reproduces, bisection over the history, and a diagnosis that rests on evidence\n- **Session 3 · Explaining a change**: A pull request description and a change note a maintainer can act on in five minutes, and release notes\n- **Session 4 · Team rules for agent use**: Autonomy levels, review tiers, what never goes to an agent, estimating agent work, and the capstone choice","notes":"","minutes":null,"lo":[]},{"id":"s1","n":5,"title":"Continuous integration as the gate","kind":"section","session":1,"hash":"2944a862","md":"#### [day4#s1] Continuous integration as the gate\n\n*Session 1*\n\n- Write a pipeline with tests, type checks, a scan and an audit\n- Order the stages so the first failure arrives fast\n- Show the pipeline failing on a vulnerable change and passing after the fix","notes":"","minutes":null,"lo":["LO6"]},{"id":"checks-nobody-has-to-remember","n":6,"title":"A pipeline runs the checks that people and agents skip under pressure","kind":"content","session":1,"hash":"ce08c220","md":"#### [day4#checks-nobody-has-to-remember] A pipeline runs the checks that people and agents skip under pressure\n\n*Continuous integration*\n\n- On Day 2 the context file said \"run all four commands\". The model ran one\n- On Day 3 you ran the scan and the audit by hand, once, because a lab said so\n- A pipeline runs the same commands on **every** change, on a clean machine, and records the result\n- With required checks, a change that fails cannot be merged, whoever wrote it\n\n- **Why it matters more with agents.** More pull requests, from an author that reports success readily. The pipeline is the one reviewer that reads every change in full and is never tired or persuaded.","notes":"Hajz has had no pipeline all week; it is the last of the gaps a real repository has. Participants know every command already: the pipeline of the lab is the commands section of the context file, in a file a machine runs. That link is worth saying aloud: a command that is wrong in AGENTS.md fails in the pipeline, which keeps the context file honest.","minutes":null,"lo":["LO6"]},{"id":"anatomy-of-a-workflow","n":7,"title":"A workflow is a file in the repository: when to run, where, and which steps","kind":"content","session":1,"hash":"6b2c5382","md":"#### [day4#anatomy-of-a-workflow] A workflow is a file in the repository: when to run, where, and which steps\n\n*The workflow file*\n\n```yaml\n# file: .github/workflows/ci.yml\nname: ci\non:\n  pull_request:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  checks:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v6\n      - uses: astral-sh/setup-uv@v7\n      - name: Install\n        run: uv sync --locked\n```\n\n- **on:** every pull request, and pushes to main\n- **permissions:** read only. The job needs nothing more\n- **timeout:** a stuck job ends\n- **uses:** a ready-made action. **run:** a command of yours\n- **--locked:** install exactly the lock file, or fail","notes":"The syntax is that of GitHub Actions because it is the most widely used; GitLab CI and others have the same parts under other names. The file is reviewed like code and lives in the repository, so a pull request can change it: who may do that is a question for the last slide of this session. The two actions check out the code and install uv.","minutes":null,"lo":["LO6"]},{"id":"five-checks-five-problems","n":8,"title":"Five checks after the install, each for a kind of problem the others miss","kind":"content","session":1,"hash":"8a17a51a","md":"#### [day4#five-checks-five-problems] Five checks after the install, each for a kind of problem the others miss\n\n*Pipeline stages*\n\n| Step | Command | Stops | Met in |\n| --- | --- | --- | --- |\n| Lint | `uv run ruff check .` | leftovers, unused names | lab 2.2 |\n| Type check | `uv run mypy` | calls that cannot work | lab 3.1 |\n| Tests | `uv run pytest` | broken behaviour | every lab |\n| Security scan | `uv run bandit -r src -q` | known insecure shapes | lab 3.4 |\n| Dependency audit | `uv run pip-audit -r requirements.txt` | versions with advisories | lab 3.4 |\n\n> **Not in the pipeline of every change:** mutation testing. It is slow, so it runs on the module a change touches, or on a schedule.","notes":"This is the reference workflow of lab 4.1: six run steps with the install. Every command exits with a status other than zero when it finds something, which is all a pipeline needs. Ask what a team with a web front end would add: a build, browser tests, a licence check. The principle is one step per kind of problem, each with a name a developer understands when it is red.","minutes":null,"lo":["LO6"]},{"id":"cheapest-check-first","n":9,"title":"Order the steps so that the first failure arrives fast","kind":"content","session":1,"hash":"335a1781","md":"#### [day4#cheapest-check-first] Order the steps so that the first failure arrives fast\n\n*Fast feedback*\n\n| Item | Value |\n| --- | --- |\n| Lint | under 1 s |\n| Type check | about 2 s |\n| Tests | 2 to 5 s |\n| Security scan | 1 to 2 s |\n| Dependency audit | tens of seconds |\n\n- **Cheap and likely to fail first.** A typing mistake should not wait for the audit\n- The job stops at the first red step: later steps do not run\n- The audit is slowest because it asks a database over the network\n- A pipeline people wait ten minutes for gets bypassed","notes":"The times are from the local runner on one laptop, on Hajz, a small code base: read them as proportions. On a hosting service the install dominates until it is cached. The alternative to a strict order is parallel jobs, which report every failure at once and cost more machine time; for a repository of this size one job in a good order is enough. The lab's stretch asks for the fastest order on one particular change.","minutes":null,"lo":["LO6"]},{"id":"stopped-at-the-scan","n":10,"title":"The vulnerable change passes the tests and stops at the security scan","kind":"content","session":1,"hash":"b25e72b7","md":"#### [day4#stopped-at-the-scan] The vulnerable change passes the tests and stops at the security scan\n\n*The gate at work*\n\n- merge: `seeded/4.1`: the archive feature, by an agent\n- ok: Install · Lint · Type check\n- ok: Tests\n- FAIL: Security scan: B602, a shell command; B105, a token\n- not run: Dependency audit\n- merge: `fix/4.1`\n- ok: all six steps: the pipeline passed\n\n- **With tests only.** Green. The shell injection and the token would be on main.\n- **With the gate.** Red in seconds, with the rule and the line, before any person spent time on it.","notes":"The three runs of lab 4.1, with the reference workflow. The seeded change is the archive feature participants fixed by hand yesterday in lab 3.4; today the pipeline finds it without them. In the lab the pipeline is rehearsed with a small local runner from the kit, which runs the run steps in order on the participant's machine and records each run.","minutes":null,"lo":["LO6"]},{"id":"a-gate-not-a-report","n":11,"title":"A pipeline is a gate only when a red run blocks the merge","kind":"content","session":1,"hash":"626a1144","md":"#### [day4#a-gate-not-a-report] A pipeline is a gate only when a red run blocks the merge\n\n*Required checks*\n\n- **Required checks.** A setting of the hosting service on the main branch: the named checks must pass before a merge. It is not in the workflow file.\n- **No way round.** No direct pushes to main. No step marked to continue on error. Administrators included.\n- **Out of the agent's reach.** The agent's write rules deny `.github/*`. A change to the pipeline is a high-tier change, by a person.\n\n> **What goes wrong.** A check that fails \"sometimes\" gets ignored, then switched off. Fix or remove a flaky check within the week. Never leave it red.","notes":"Be plain about what the lab does and does not show: the local runner shows the steps failing and passing; only a hosting service can block a merge, and that setting (branch protection with required status checks) is made once per repository. The capstone asks for a pipeline that really ran on the participant's public repository. The third card closes a loop from Day 3: an agent that can edit the workflow can make any check pass.","minutes":null,"lo":["LO6"]},{"id":"check-pipeline-order","n":12,"title":"What is wrong with this pipeline?","kind":"quiz","session":1,"hash":"d46f8390","md":"#### [day4#check-pipeline-order] What is wrong with this pipeline?\n\n*Checkpoint*\n\n**Question:** A team's workflow runs on pull requests: install, tests, lint, type check, and a security scan marked `continue-on-error: true` \"so that it does not block people\". What is the most serious problem?\n\n- A. The tests run before the cheaper lint and type checks\n- B. The scan cannot stop a merge: its findings are a report nobody has to read\n- C. There is no mutation testing step\n- D. It runs on pull requests instead of on a nightly schedule","notes":"Answer: the second option. Ask what the team should do if the scan produces false alarms that do block people: tune the rule or mark the single line with a reason that a reviewer sees, not switch off the gate. Then the order, as a smaller fix.","minutes":null,"lo":["LO6"]},{"id":"lab-4-1","n":13,"title":"A pipeline that stops a vulnerable change","kind":"lab","session":1,"hash":"775a4c9b","md":"#### [day4#lab-4-1] A pipeline that stops a vulnerable change\n\nLab 4.1 · 25 min\n\nBuild a pipeline with tests, type checks, a security scan and a dependency audit.\n\n[D4_1_build_pipeline_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D4_1_build_pipeline_tests.html)\n\n- [ ] Write the workflow file (10 min)\n- [ ] Rehearse its steps on your machine; commit (4 min)\n- [ ] Merge the seeded change; watch the pipeline fail (5 min)\n- [ ] Merge the fix; watch it pass (4 min)\n- [ ] Check (2 min)\n- [ ] ✱ Stretch: Reorder the steps so the pipeline fails in the shortest time on the seeded change","notes":"Starts from tag start/4.1, where Jinja2 is already at a fixed version, so the first run is green. The dependency audit needs the network and is the slow step; if the network is poor, tell participants to wait for it once and not to cancel. Watch for commands without uv run, and for all checks in one step. Nobody needs an account on a hosting service; say again that the runner rehearses the steps and that the merge block is a setting outside the file.","minutes":null,"lo":[]},{"id":"s2","n":14,"title":"Debugging a regression","kind":"section","session":2,"hash":"e818b9e7","md":"#### [day4#s2] Debugging a regression\n\n*Session 2*\n\n- Write a test that reproduces a reported regression\n- Find the first bad commit with bisection\n- Compare a diagnosis by evidence with an agent's diagnosis","notes":"","minutes":null,"lo":["LO1"]},{"id":"ticket-0412","n":15,"title":"All 77 tests pass, and a customer is being charged the wrong price","kind":"content","session":2,"hash":"dc997b40","md":"#### [day4#ticket-0412] All 77 tests pass, and a customer is being charged the wrong price\n\n*A regression*\n\n**Contact centre, ticket 0412:** Customer C-02 asked for the padel court for an hour and a half. The quote shows a hire of SAR 90.00. The court costs SAR 90.00 an hour, so it should be SAR 135.00. Quotes for whole hours are right. Finance says the September invoices were right. Nobody knows when this started.\n\n- **A regression.** Something that worked and stopped working. Somewhere in the history is the commit that broke it.\n- **Eleven commits since the last release.** Tidy-ups, documentation, two refactorings. None says \"change the price\".","notes":"The ticket is requests/ticket-0412.md in the start state of lab 4.2. Ask the room what they would do first. Most will say \"read the pricing code\" or \"ask the agent\". Both come later. The session's order is: reproduce, bisect, read, and only then ask, and the first three are done without an assistant, as the course's AI policy says for the regression.","minutes":null,"lo":["LO1"]},{"id":"reproduce-first","n":16,"title":"Turn the ticket into a failing test before you read any code","kind":"content","session":2,"hash":"a4db9822","md":"#### [day4#reproduce-first] Turn the ticket into a failing test before you read any code\n\n*Step 1 · reproduce*\n\n```python\n# file: tests/test_regression_0412.py\nPADEL = seed.VENUES[4]  # V-05, SAR 90 an hour\n\ndef test_ninety_minutes_cost_ninety_minutes():\n    morning = Slot(\n        datetime(2026, 11, 10, 10, 0),\n        datetime(2026, 11, 10, 11, 30))\n    price = quote(PADEL,\n                  CustomerKind.INDIVIDUAL,\n                  morning, 4)\n    assert price.base == 13500\n```\n\n- **It fails as the ticket says.** `assert 9000 == 13500`. One hour charged for an hour and a half.\n- **What you now have.** A question a machine can answer for any commit: good or bad? And the regression test of the fix.","notes":"The test calls the price function directly with the ticket's facts: the venue, an individual, a Tuesday morning outside the peak window, four people. A test through the API would work as well and brings more ways to fail for other reasons. Until the failure shows the ticket's two amounts, the ticket is not reproduced and nothing after this step can be trusted.","minutes":null,"lo":["LO1"]},{"id":"halve-the-history","n":17,"title":"Bisection halves the history until one commit is left","kind":"content","session":2,"hash":"d66e548a","md":"#### [day4#halve-the-history] Bisection halves the history until one commit is left\n\n*Step 2 · bisect*\n\n1. **Good** the release `v1.4.0`: the test passes\n2. **Middle** git checks out the commit halfway and runs the test\n3. **Halve** pass: the bug came later. Fail: it came earlier\n4. **Bad** the first commit on which the test fails\n\n```bash\n# file: terminal\ngit bisect start HEAD v1.4.0\ngit bisect run uv run pytest \\\n    tests/test_regression_0412.py\ngit bisect reset\n```\n\n> **The cost grows slowly.** Eleven commits take three or four test runs. A thousand take about ten.","notes":"git bisect run repeats the command at each stop and reads its exit status, so the whole search is one line and nobody judges anything by eye. The test file is left untracked on purpose: it stays in place while git moves between commits. Preconditions: a known good commit (finance vouched for September, and the release is older) and a test that fails for the ticket's reason only.","minutes":null,"lo":["LO1"]},{"id":"the-first-bad-commit","n":18,"title":"The first bad commit is a refactoring that named a variable","kind":"content","session":2,"hash":"1e9d19f3","md":"#### [day4#the-first-bad-commit] The first bad commit is a refactoring that named a variable\n\n*Step 3 · read one commit*\n\n```diff\n// file: git show: Refactor quote: name the hours of the booking\n-base = venue.hourly_rate * slot.minutes // 60\n+hours = slot.minutes // 60\n+base = venue.hourly_rate * hours\n```\n\n- Before: multiply, then divide. 9000 × 90 // 60 = 13500\n- After: divide, then multiply. 90 // 60 = **1**, and 9000 × 1 = 9000\n- Whole hours give the same result both ways. Every pricing test used whole hours\n- You read **three lines**, not eleven commits\n\n> **A property would have found it.** \"The hire is the hourly rate times the minutes, divided by 60\" fails on the first half-hour slot Hypothesis tries.","notes":"The commit is the fourth of the eleven, by a person, with the message \"no change in behaviour\" in spirit: the same kind of claim as pr/3 yesterday. Tracing by hand, Day 1's skill, is now easy because the search space is three lines. The callout connects to lab 3.2, whose reference properties include exactly this one; the regression lab starts from a history without them.","minutes":null,"lo":["LO1"]},{"id":"the-agents-diagnosis","n":19,"title":"Asked to find the commit, the agent reads the log and names the newest one","kind":"content","session":2,"hash":"930f0f40","md":"#### [day4#the-agents-diagnosis] Asked to find the commit, the agent reads the log and names the newest one\n\n*Then, the agent*\n\n- task: Ticket 0412: find the commit that introduced the bug.\n- 1 to 3: read the ticket, search `hourly_rate`, read `quote`\n- 4: `run(\"git log --oneline -3 -- src/hajz/pricing.py\")`\n- final: The newest commit that touches the calculation is \"Split the peak surcharge calculation\". It is the most likely cause. I suggest reverting it.\n\n- **Wrong commit.** That commit changes no price. Reverting it leaves the ticket open and removes good work.\n- **No test was run.** Four tool calls, all reading. \"Most likely\" is the only evidence.","notes":"The recorded run of lab 4.2. A hosted model varies: some write a test and bisect unasked, many reason from the log like this. Do not teach \"agents cannot debug\". Teach how to tell the two kinds of answer apart: look in the transcript for a command whose result differs between a good and a bad commit. Here there is none.","minutes":null,"lo":["LO1"]},{"id":"evidence-or-plausibility","n":20,"title":"A diagnosis is worth the evidence under it, whoever made it","kind":"content","session":2,"hash":"1571c8b9","md":"#### [day4#evidence-or-plausibility] A diagnosis is worth the evidence under it, whoever made it\n\n*Comparing two diagnoses*\n\n|  | Yours | The agent's |\n| --- | --- | --- |\n| Rests on | a test that fails on one side of a commit and passes on the other | which commit is the most recent |\n| Can be checked by | anyone, with one command | nobody, without doing the work again |\n| If acted on | a one-line fix and a regression test | a revert that fixes nothing |\n\n> **Ask for evidence, not for an answer.** \"Here is a failing test and a good tag. Bisect, and show the output.\"\n\n> **You can only ask for what you know exists.** That is why the first attempt is yours.","notes":"The stretch of the lab runs the better task with a hosted model: given the test and told to bisect, an agent does the same work in a minute and its transcript contains the proof. The skill is not doing bisection by hand for ever; it is knowing that such evidence exists, so that an answer without it is recognised as a guess. This is the assessed outcome on analysing code by hand, applied to a history.","minutes":null,"lo":["LO1"]},{"id":"check-bisect","n":21,"title":"What comes first?","kind":"quiz","session":2,"hash":"1e0ed9cb","md":"#### [day4#check-bisect] What comes first?\n\n*Checkpoint*\n\n**Question:** A report generated by the service has shown a wrong total \"since some time last month\". There are 60 commits since the last release, and all tests pass. What do you do first?\n\n- A. Read the 60 commits from the newest to the oldest\n- B. Ask an agent which commit is the likely cause and revert it\n- C. Start git bisect between the release and the tip\n- D. Write a test that fails with the wrong total today","notes":"Answer: the last option. With the test, bisection needs about six runs for 60 commits. Ask how to find a good commit when nobody is sure: run the new test on the last release; if it passes there, that is the good end.","minutes":null,"lo":["LO1"]},{"id":"lab-4-2","n":22,"title":"Bisect a regression, then ask the agent","kind":"lab","session":2,"hash":"ad86bed0","md":"#### [day4#lab-4-2] Bisect a regression, then ask the agent\n\nLab 4.2 · 25 min\n\nLocate a regression with tests and bisection first, then compare your diagnosis with the agent's.\n\n[D4_2_locate_regression_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D4_2_locate_regression_tests.html)\n\n- [ ] Reproduce the ticket with a failing test (6 min)\n- [ ] Bisect to the first bad commit (6 min)\n- [ ] Write your diagnosis (4 min)\n- [ ] Ask the agent; compare the two (5 min)\n- [ ] Fix, check and commit (4 min)\n- [ ] ✱ Stretch: With a hosted model, give the agent your failing test and ask it to bisect; compare again","notes":"Starts from tag start/4.2. The first three steps are AI-off: participants close their assistants, and you say why: it is the rehearsal for the capstone defence. Watch for the test committed before bisecting (it vanishes on older commits), for good and bad given the wrong way round, and for a forgotten bisect reset. The agent step uses the recording by default; with a hosted model the answers in the room will differ, which makes the comparison better.","minutes":null,"lo":[]},{"id":"s3","n":23,"title":"Explaining a change","kind":"section","session":3,"hash":"bc73851f","md":"#### [day4#s3] Explaining a change\n\n*Session 3*\n\n- Write a pull request description a maintainer can review in five minutes\n- State how a change was verified and what was not tested\n- Write a change note for the people who use the service","notes":"","minutes":null,"lo":["LO7"]},{"id":"the-reviewer-has-five-minutes","n":24,"title":"The maintainer has five minutes and has never seen your transcript","kind":"content","session":3,"hash":"a5b897e0","md":"#### [day4#the-reviewer-has-five-minutes] The maintainer has five minutes and has never seen your transcript\n\n*Explaining a change*\n\n- You spent a day with the specification, the plan and four agent runs. The maintainer gets a diff of 150 lines\n- The description is what turns that diff into something he can **decide on**\n- It answers, in order: what is this, why, where do I look, how do you know, what could go wrong\n- In a year it is the first thing read about this code\n\n- **What agents write unasked.** A long, confident summary of every file, with \"all tests pass\" and no word on what was not tested. It reads well and helps nobody decide.","notes":"The session's outcome is a description a maintainer can review in five minutes; the lab's check enforces 450 words. An assistant may draft it, and the participant signs it: every claim in it is theirs. The quickest test of a generated description is its first checkable claim: run the command it names and compare the number.","minutes":null,"lo":["LO7"]},{"id":"five-sections","n":25,"title":"Five sections, each answering a question the reviewer has","kind":"content","session":3,"hash":"0239a991","md":"#### [day4#five-sections] Five sections, each answering a question the reviewer has\n\n*The pull request description*\n\n| Section | Answers | For the reschedule feature |\n| --- | --- | --- |\n| **What** | What changes for a caller? | a route moves a booking; price and deposit follow the new slot |\n| **Why** | Who asked, and where is it specified? | The product owner's request; `specs/reschedule.md`, five criteria |\n| **How to review** | What do I read, in which order? | the rule, the service, the store, the route |\n| **How it was verified** | How do you know? What do you not know? | 89 passed, 12 new; two customers at once: not tested |\n| **Risk** | How careful must I be? How do I undo it? | high tier: it changes a total; revert four commits |","notes":"The right column is the reference description of lab 4.3, labs/solutions/files/4.3-pr-reschedule.md, in a few words. Each section is short; the whole is under 450 words. The risk section uses the tiers of Day 3 from the author's side: the author proposes the tier and the reviewer confirms it.","minutes":null,"lo":["LO7"]},{"id":"tell-them-where-to-look","n":26,"title":"Tell the reviewer where the decision is, and what to check it against","kind":"content","session":3,"hash":"1a24f552","md":"#### [day4#tell-them-where-to-look] Tell the reviewer where the decision is, and what to check it against\n\n*How to review*\n\n- **In the order the files were touched.** \"Updated api.py, audit.py, policy.py, service.py, store.py, validation.py and three test files to support rescheduling.\"\n- **In the order to read them.** \"1 · `policy.py`, `check_reschedule`, 11 lines: the three refusals. Read it against AC3 and AC4.\n  2 · `service.py`, `reschedule`: the only place a booking is moved. Check that its own slot is skipped (AC2).\"\n\n- Start where the rule is. The rest follows from it\n- Name the function and its size: the reviewer plans five minutes\n- Tie each stop to a criterion: the review becomes a comparison","notes":"This is the inside-out order of the plan from Day 1, used a third time: the plan was built in it, the agent executed in it, and the reviewer reads in it. A good exercise for the room: which of the nine files would they tell the maintainer he can skim? The tests of the route, once he has read the rule and the service.","minutes":null,"lo":["LO7"]},{"id":"say-what-was-not-tested","n":27,"title":"State the commands, the results, and what was not tested","kind":"content","session":3,"hash":"745b4c87","md":"#### [day4#say-what-was-not-tested] State the commands, the results, and what was not tested\n\n*How it was verified*\n\n```markdown\n\u003c!-- file: docs/pr-reschedule.md -->\n## How it was verified\n\n- `uv run pytest`: 89 passed (77 before;\n  4 policy, 5 service, 3 API tests new).\n- `uv run ruff check .` and `uv run mypy`:\n  clean.\n- Each plan step has its own check in\n  plans/reschedule.md; all four pass.\n- Not tested: two customers moving into\n  the same slot at the same moment.\n```\n\n- **Commands** the reviewer can run, not \"tested thoroughly\"\n- **Numbers** you saw today, not ones you remember\n- **The gap**, named. A reviewer trusts the rest more for it\n- The pipeline will run the same commands. The description says what its green does not cover","notes":"\"Not tested\" is the line people least like to write and reviewers most need. Every change has one; \"everything was tested\" is the answer to push back on in the lab. In the reference it is a concurrency case, which the reviewer may judge acceptable for this service or ask to be covered: either way it is now a decision and not an accident.","minutes":null,"lo":["LO7"]},{"id":"what-the-agent-wrote","n":28,"title":"Say what the agent wrote, how it was reviewed, and what you rejected","kind":"content","session":3,"hash":"367126f8","md":"#### [day4#what-the-agent-wrote] Say what the agent wrote, how it was reviewed, and what you rejected\n\n*Saying what an agent wrote*\n\nPrompt for Pull request description:\n\n```text\nSanad wrote the code and the tests of steps 1 to 3, one step per run, each reviewed before the next. In step 2 it also removed the started check of cancel; that hunk was rejected. I own every line.\n```\n\n- The reviewer learns where an author's attention was thinner, and where it was not\n- A rejected hunk is evidence of review, and a hint: this agent pushes at that check\n- Ownership is stated by a person. An agent is not accountable for a merge\n\nWhat · How reviewed · What was rejected · Who owns it","notes":"The text is the last section of the reference description; the rejected hunk is the one from lab 2.4. Whether and how to mark agent-written commits is a team rule, which the next session writes down; the principle here is that the description does not hide the author and does not hide behind the author.","minutes":null,"lo":["LO7"]},{"id":"the-change-note","n":29,"title":"The change note is for the people who use the service, in their words","kind":"content","session":3,"hash":"63b6d0c3","md":"#### [day4#the-change-note] The change note is for the people who use the service, in their words\n\n*Change notes and release notes*\n\n- **Written for developers.** \"Adds POST /bookings/\\\u003cid>/reschedule and `check_reschedule` in the policy module; `Store.move_booking` updates the slot.\"\n- **Written for the venue staff.** \"Customers can move a booking to another time at the same venue. A booking can be moved twice, and not in the last 24 hours before it starts. The price follows the new slot. Staff no longer need to cancel and rebook.\"\n\n- What a person can now do, and the limits they will meet\n- One entry per change, under \"Unreleased\", in `CHANGELOG.md`\n- **Release notes** are these entries, collected and ordered when a version ships","notes":"The right card is the reference change note. The product owner reads it and forwards it to the venue managers; she should not need a developer to translate. Agents write the left card by default because the diff is what they see. The three numbers in the note (twice, 24 hours, same venue) are the limits of the specification, which is where the author finds them.","minutes":null,"lo":["LO7"]},{"id":"check-description","n":30,"title":"Which sentence helps the reviewer most?","kind":"quiz","session":3,"hash":"2870c65f","md":"#### [day4#check-description] Which sentence helps the reviewer most?\n\n*Checkpoint*\n\n**Question:** Four candidate sentences for the \"How it was verified\" section of a pull request. Which one do you keep?\n\n- A. The change was tested thoroughly and works as expected\n- B. The agent confirmed that all acceptance criteria are met\n- C. `uv run pytest`: 89 passed, 12 new. Not tested: two moves into one slot at once\n- D. Significant time was spent reviewing every file of the change","notes":"Answer: the third option. Ask the room to rewrite the first option into a useful one; the exercise is the lab in miniature.","minutes":null,"lo":["LO7"]},{"id":"lab-4-3","n":31,"title":"A pull request description and a change note","kind":"lab","session":3,"hash":"4f2a012f","md":"#### [day4#lab-4-3] A pull request description and a change note\n\nLab 4.3 · 25 min\n\nWrite a pull request description and a change note a maintainer can review in five minutes.\n\n[D4_3_write_pull_request.html](https://sdaiaacademy.github.io/ae-204/labs/D4_3_write_pull_request.html)\n\n- [ ] Read the branch: commits, diff size, test results (5 min)\n- [ ] Write the description in five sections (12 min)\n- [ ] Write the change note (4 min)\n- [ ] Check and commit (4 min)\n- [ ] ✱ Stretch: Swap with a neighbour: can they say what to read first, in one minute?","notes":"Starts from tag start/4.3: the finished reschedule feature in four step commits. Twelve minutes for the description is tight on purpose; the limit of 450 words helps. Watch for numbers remembered from Day 2 (86 was the count after step 2; the finished feature has 89) and for descriptions that list files with no order. Run the stretch if time allows: one minute with a neighbour's text is the real test.","minutes":null,"lo":[]},{"id":"s4","n":32,"title":"Team rules for agent use","kind":"section","session":4,"hash":"acedbef8","md":"#### [day4#s4] Team rules for agent use\n\n*Session 4*\n\n- Draft team rules that set autonomy levels and review tiers\n- State which data and decisions never go to an agent or a hosted model\n- Choose a capstone feature and draft its first criteria","notes":"","minutes":null,"lo":["LO3","LO5"]},{"id":"five-incidents","n":33,"title":"Five incidents in one quarter, and you have met them all this week","kind":"content","session":4,"hash":"673cd7b1","md":"#### [day4#five-incidents] Five incidents in one quarter, and you have met them all this week\n\n*Why rules*\n\n| What happened at Sahat | Met in | What was missing |\n| --- | --- | --- |\n| An agent changed a failing test to match the bug | lab 1.1 | a rule on changed tests |\n| An agent followed a hidden instruction and read `.env` | lab 2.3 | a place to work, and limits |\n| A pull request carried a key and a vulnerable dependency | lab 3.3 | a required pipeline |\n| Forty customer records pasted into a hosted assistant | new | a rule on data |\n| \"Tidy the pricing module\" changed a price | lab 4.2 | proof for \"no change in behaviour\" |\n\n> **The fourth was a person, not an agent.** Rules cover how people use these tools too.","notes":"The list is docs/incidents.md in the start state of lab 4.4, collected by the maintainer. Nothing on it needed a bad model or a careless developer; each needed only the absence of a rule that this week has shown how to write. The session turns the week's practices into a document a team can agree on, and the lab writes it.","minutes":null,"lo":["LO5"]},{"id":"autonomy-by-kind-of-work","n":34,"title":"The team sets the level by the kind of work, not by who is asking","kind":"content","session":4,"hash":"043d7b29","md":"#### [day4#autonomy-by-kind-of-work] The team sets the level by the kind of work, not by who is asking\n\n*Autonomy levels*\n\n| Level | The agent may | Used for | A person |\n| --- | --- | --- | --- |\n| **0 · Off** | nothing | supervised checks; the first attempt at a diagnosis | does the work |\n| **1 · Suggest** | read and propose a diff | money rules, auth, the high tier | applies each change |\n| **2 · Step** | edit and run allowed commands, one plan step per run | features with a specification and a plan | reviews every step |\n| **3 · Task** | carry a low-tier task to a pull request | documentation, test names | reviews the pull request |\n\n> **At every level.** An agent never merges, never pushes to main and never changes its own permissions.","notes":"This is the table of the reference rules, labs/solutions/files/4.4-agent-rules.md, and it is Day 2's scale made specific to Hajz. Level 0 is not a punishment: it is this morning's first three steps. Ask where the participants' teams are today; many are at level 3 for everything without having decided it.","minutes":null,"lo":["LO3"]},{"id":"tiers-and-the-required-pipeline","n":35,"title":"Review tiers and a required pipeline, with three rules the incidents taught","kind":"content","session":4,"hash":"3ad0c652","md":"#### [day4#tiers-and-the-required-pipeline] Review tiers and a required pipeline, with three rules the incidents taught\n\n*Review tiers*\n\n| Tier | Review |\n| --- | --- |\n| **Low** | one reader |\n| **Medium** | the diff, the tests and the gates |\n| **High** | every line, by a second person, with the checklist |\n\n- An existing test changed by an agent is **a finding until explained**\n- \"No change in behaviour\" is proved by tests on both sides of each boundary\n- The pipeline is **required** on every pull request: tests, types, scan, audit\n\n> **Level and tier fit together.** The higher the tier a task will touch, the lower the autonomy it starts with.","notes":"The tiers are yesterday's checklist; the three bullets answer incidents 1, 5 and 3 and are marked so in the reference. The callout is the link participants miss: a change to the refund rule is high tier at review, so it should not be delegated as a whole task in the first place.","minutes":null,"lo":["LO5"]},{"id":"what-never-goes-to-an-agent","n":36,"title":"Four things stay with people and inside the organisation","kind":"content","session":4,"hash":"4897a93e","md":"#### [day4#what-never-goes-to-an-agent] Four things stay with people and inside the organisation\n\n*What never goes to an agent or a hosted model*\n\n- **Secrets.** Keys, tokens, passwords, the content of `.env`. Denied by permission, not by promise.\n- **Personal data.** Customers' names with phone numbers, booking histories. The labs use synthetic data, and so does the team.\n- **Classified data.** Nothing above the level the organisation's data office allows for hosted services. Unknown level: not allowed.\n- **Decisions.** A price or refund rule. A merge. A release. An agent proposes. A named person decides.\n\n> **The national frame.** The Data Classification Policy has four levels: Top Secret, Secret, Restricted and Public. Which of them may reach a hosted model is your organisation's decision, not the developer's.","notes":"The four levels are from the Data Classification Policy of the National Data Management Office; the Personal Data Protection Law covers customers' personal data whatever its classification. The course does not say which level may go to which service: each entity's data office does, and a developer who does not know the level of a file treats it as not allowed. A hosted model is a service outside the organisation; what an agent reads goes there with the next call, as Day 2 showed.","minutes":null,"lo":["LO3"]},{"id":"record-and-accountability","n":37,"title":"Every agent change has a named person who reviewed it and owns it","kind":"content","session":4,"hash":"370c575d","md":"#### [day4#record-and-accountability] Every agent change has a named person who reviewed it and owns it\n\n*Record and accountability*\n\n- **In the commit.** The message says an agent wrote it and names the person who reviewed it. That person owns the change.\n- **With the pull request.** The transcript of each run is kept. The description says what the agent wrote and what was rejected.\n- **For the rules themselves.** An owner, a review every quarter with that quarter's incidents, and a place in the repository.\n\n> **The sentence of the week, as a rule.** The agent writes. A named person owns every merged line.","notes":"How a team marks agent-written commits is a convention (a line in the message, a trailer); what matters is that the record exists and that a person's name is on the review. Transcripts are evidence in the capstone as well: with the commit history and the pipeline logs they show whose work is whose. Rules without an owner and a review date are a poster.","minutes":null,"lo":["LO5"]},{"id":"estimating-for-the-team","n":38,"title":"Plan the team's week by review capacity, not by how fast agents write","kind":"content","session":4,"hash":"7ebf4d74","md":"#### [day4#estimating-for-the-team] Plan the team's week by review capacity, not by how fast agents write\n\n*Estimating agent work*\n\n- Count plan steps and give each one a review, as on Day 1\n- High-tier steps need a **second person's** time. Book it before the work starts\n- Work in progress is limited by open reviews, not by open agent runs\n- Keep your own numbers: steps delegated, hunks rejected, findings per tier. They replace guesses\n\n- **What goes wrong.** Ten agents produce ten pull requests by noon. Two people can review three of them properly by evening. The other seven wait, or are merged on trust.","notes":"No productivity figures on this slide, for the reason given on Day 1: published measurements disagree and none was made on this course. What the week did show is the shape of the work: in lab 2.4 the agent's runs took seconds and the review of step 2 took the eight minutes. A team that measures its own rejected hunks per tier learns quickly where its autonomy levels are too generous.","minutes":null,"lo":["LO5"]},{"id":"choose-the-capstone","n":39,"title":"The capstone: one feature through the whole cycle, in a repository you choose now","kind":"content","session":4,"hash":"16021d31","md":"#### [day4#choose-the-capstone] The capstone: one feature through the whole cycle, in a repository you choose now\n\n*Tomorrow*\n\n| Repository | What it is |\n| --- | --- |\n| **Hajz** | the booking service of the labs |\n| **Mawqif** | parking permits for venue visitors |\n| **Dawr** | queue tickets for the service counter |\n| An open-source project | an issue agreed with your trainer |\n\n| Item | Value |\n| --- | --- |\n| Specification and plan | 20 |\n| Agent configuration | 15 |\n| Tests and mutation score | 25 |\n| Review and security | 20 |\n| Pipeline and change note | 20 |\n\n> **Choose small.** Two or three modules, one boundary worth a property. Each repository has three requests in the product owner's words.","notes":"The repositories and their requests are in labs/capstone; none has a context file, a skill, a pipeline or a specification. The submission is a public repository or a pull request, defended live: eight minutes, then four minutes of questions in which the assessor picks a diff and a test. The last step of the lab is the choice and three draft criteria, so that tomorrow starts with the specification and not with a discussion.","minutes":null,"lo":["LO5"]},{"id":"check-team-rule","n":40,"title":"Which line belongs in the team's rules?","kind":"quiz","session":4,"hash":"d0b49b02","md":"#### [day4#check-team-rule] Which line belongs in the team's rules?\n\n*Checkpoint*\n\n**Question:** Four proposals for the section \"what never goes to an agent or a hosted model\". Which one can a colleague follow, and be shown the line when they do not?\n\n- A. Customer names with phone numbers are never pasted into a hosted assistant; use the seed data\n- B. We handle data responsibly when we use AI tools\n- C. No data of any kind may be given to an agent\n- D. Developers judge case by case what is sensitive","notes":"Answer: the first option. It answers incident 4. Use the third option to make a point about rules that are too strict: an unworkable rule teaches people to ignore the document, and the workable rules with it.","minutes":null,"lo":["LO3"]},{"id":"lab-4-4","n":41,"title":"The team's agent-use rules","kind":"lab","session":4,"hash":"4a7f7de2","md":"#### [day4#lab-4-4] The team's agent-use rules\n\nLab 4.4 · 25 min\n\nDraft the team's agent-use rules: autonomy levels, review tiers and what never goes to an agent, then choose the capstone feature.\n\n[D4_4_draft_team_s.html](https://sdaiaacademy.github.io/ae-204/labs/D4_4_draft_team_s.html)\n\n- [ ] Read the quarter's five incidents (3 min)\n- [ ] Draft autonomy levels and review tiers (8 min)\n- [ ] Write what never goes to an agent; how changes are recorded (6 min)\n- [ ] Choose the capstone feature; draft three criteria (6 min)\n- [ ] Check (2 min)\n- [ ] ✱ Stretch: For each incident, name the one rule that would have prevented it","notes":"Starts from tag start/4.4. Work in pairs: rules are a team decision. Watch for rules written as values, and for one autonomy level for everything. Keep six minutes for the capstone choice; go round the room and check that each feature is small enough for one day and that the three criteria can be tested. Participants who want an open-source project agree the issue with you now, not tomorrow.","minutes":null,"lo":[]},{"id":"wrap-up","n":42,"title":"Three things to keep","kind":"content","session":4,"hash":"f18b3bf5","md":"#### [day4#wrap-up] Three things to keep\n\n*Day 4 · wrap-up*\n\n- **Make the checks a gate.** Every check of the week, on every change, required for a merge, and out of the agent's reach.\n- **Evidence before answers.** Reproduce, then bisect, then read. Ask an agent for evidence you could have produced. Say what you verified and what you did not.\n- **Write the rules down.** Autonomy by kind of work, review by tier, data that never leaves, and a named person for every merged line.","notes":"Ask each participant for their capstone repository and feature in one sentence. Remind them of the pass rule: 70% overall, at least 60% on the AI-off checkpoint and 60% on the capstone rubric. The exit check is AI-off as well.","minutes":null,"lo":[]},{"id":"next","n":43,"title":"Capstone: one feature, the whole cycle, defended live","kind":"content","session":4,"hash":"986451c2","md":"#### [day4#next] Capstone: one feature, the whole cycle, defended live\n\n*Next*\n\nBring your choice and your three draft criteria. Create a public repository for your work this evening if you can, so that the pipeline has somewhere to run. You will present for eight minutes and answer questions for four.","notes":"The capstone needs a public repository on a hosting service that runs pipelines, or an agreed open-source project. A participant whose organisation does not allow a public repository tells the trainer today. A hosted model is optional tomorrow as it was all week; participants say in their README which agent and which model they used.","minutes":null,"lo":[]}],"activities":[{"id":"review-day-3-q1","slide":"review-day-3","type":"single","prompt":"An agent's pull request adds requests==2.25.1, a version with known vulnerabilities, to requirements.txt. The tests pass. Which check reports it?","options":[{"key":"A","text":"The test suite, with a higher mutation score"},{"key":"B","text":"The static security scan"},{"key":"C","text":"The dependency audit"},{"key":"D","text":"The type checker in strict mode"}],"correct":[2],"explanation":"Only the audit compares pinned versions with a database of advisories. Each check sees one kind of problem.","misconceptions":["Tests check behaviour; an old version behaves correctly until someone attacks it","A static scanner reads your code for insecure shapes; it does not look up versions of other people's code","","Checks that names and arguments fit; a vulnerable version has the same types as a fixed one"],"lo":["LO5"]},{"id":"check-pipeline-order-q1","slide":"check-pipeline-order","type":"single","prompt":"A team's workflow runs on pull requests: install, tests, lint, type check, and a security scan marked continue-on-error: true \"so that it does not block people\". What is the most serious problem?","options":[{"key":"A","text":"The tests run before the cheaper lint and type checks"},{"key":"B","text":"The scan cannot stop a merge: its findings are a report nobody has to read"},{"key":"C","text":"There is no mutation testing step"},{"key":"D","text":"It runs on pull requests instead of on a nightly schedule"}],"correct":[1],"explanation":"Yesterday's vulnerable change passed its tests. With this setting it would pass the pipeline too.","misconceptions":["A real cost, in seconds: the order is worth fixing and is not the serious problem","","Would be worth adding; the question is about what is there","Pull requests are the right trigger for a gate"],"lo":["LO6"]},{"id":"check-bisect-q1","slide":"check-bisect","type":"single","prompt":"A report generated by the service has shown a wrong total \"since some time last month\". There are 60 commits since the last release, and all tests pass. What do you do first?","options":[{"key":"A","text":"Read the 60 commits from the newest to the oldest"},{"key":"B","text":"Ask an agent which commit is the likely cause and revert it"},{"key":"C","text":"Start git bisect between the release and the tip"},{"key":"D","text":"Write a test that fails with the wrong total today"}],"correct":[3],"explanation":"The failing test is the question every later step asks: bisection, the fix, and the proof that it is fixed.","misconceptions":["Sixty diffs read by eye, with nothing to say which one matters","An answer with no evidence to check it against, and a revert that may fix nothing","Needs a test that tells good from bad at each stop; without one, bisection has no question to ask",""],"lo":["LO1"]},{"id":"check-description-q1","slide":"check-description","type":"single","prompt":"Four candidate sentences for the \"How it was verified\" section of a pull request. Which one do you keep?","options":[{"key":"A","text":"The change was tested thoroughly and works as expected"},{"key":"B","text":"The agent confirmed that all acceptance criteria are met"},{"key":"C","text":"uv run pytest: 89 passed, 12 new. Not tested: two moves into one slot at once"},{"key":"D","text":"Significant time was spent reviewing every file of the change"}],"correct":[2],"explanation":"A command, a result, and the gap. The reviewer can repeat the first two and decide about the third.","misconceptions":["A claim with nothing to check: which tests, run how, with what result?","Reports the author's confidence in the tool, not what was verified","","Describes effort, which is not evidence"],"lo":["LO7"]},{"id":"check-team-rule-q1","slide":"check-team-rule","type":"single","prompt":"Four proposals for the section \"what never goes to an agent or a hosted model\". Which one can a colleague follow, and be shown the line when they do not?","options":[{"key":"A","text":"Customer names with phone numbers are never pasted into a hosted assistant; use the seed data"},{"key":"B","text":"We handle data responsibly when we use AI tools"},{"key":"C","text":"No data of any kind may be given to an agent"},{"key":"D","text":"Developers judge case by case what is sensitive"}],"correct":[0],"explanation":"It names the data, the act and the alternative. A rule is something a person can break and be shown.","misconceptions":["","A value, not a rule: nobody can tell from it whether a given paste was allowed","Forbids the tools the team works with, so it will be ignored from the first day","Leaves the decision to each developer, who does not set the organisation's classification"],"lo":["LO3"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day4.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

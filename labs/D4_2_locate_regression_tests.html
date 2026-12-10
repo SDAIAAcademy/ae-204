@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4.2 · Bisect a regression, then ask the agent · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D4_2_locate_regression_tests.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day4.html#lab-4-2">Back to the slides</a></nav></div>
+<span class="tag">Lab 4.2</span>
+<h1>Bisect a regression, then ask the agent</h1>
+<p>Locate a regression with tests and bisection first, then compare your diagnosis with the agent's.</p>
+<div class="meta"><span>25 minutes</span><span>Day 4</span><span>Session 2: Debugging a regression</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="4.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>A ticket reports a wrong price, and nobody knows when it started. Locate the regression with a test and bisection first, without an assistant. Then ask the agent the same question and compare its diagnosis with yours.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/4.2</code>: eleven commits since the release tag <code>v1.4.0</code> (ten changes and the ticket), the ticket in <code>requests/ticket-0412.md</code>, and 77 passing tests</li>
+    <li>Sanad with the recorded model <code>../replays/4.2.json</code>, or a hosted model, for the fourth step only</li>
+    <li>AI policy: off for the first three steps. Your first attempt at the diagnosis is your own. The agent comes afterwards</li>
+  </ul>
+
+  <div class="step">
+    <h3>Reproduce the ticket with a failing test <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 4.2
+cat requests/ticket-0412.md
+uv run pytest</code></pre>
+    <p>All tests pass, and the ticket is still true. Turn the ticket into a test in a new file, <code>tests/test_regression_0412.py</code>: the venue, the customer kind, the slot and the hire the ticket expects, in halalas. Call <code>quote</code> from <code>hajz.pricing</code> directly and check its <code>base</code>.</p>
+    <pre class="code" data-file="tests/test_regression_0412.py"><code class="language-python">from datetime import datetime
+from hajz import seed
+from hajz.models import CustomerKind
+from hajz.pricing import quote
+from hajz.timeslots import Slot
+
+PADEL = seed.VENUES[4]  # V-05, SAR 90 an hour
+
+def test_ninety_minutes_cost_ninety_minutes():
+    morning = Slot(datetime(2026, 11, 10, 10, 0),
+                   datetime(2026, 11, 10, 11, 30))
+    ...</code></pre>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest tests/test_regression_0412.py</code></pre>
+    <p>Read the assertion line of the failure: it should show the two amounts of the ticket. Do not commit the test yet; bisection needs it as an untracked file that stays in place while git moves between commits.</p>
+  </div>
+
+  <div class="step">
+    <h3>Bisect to the first bad commit <span class="min">6 min</span></h3>
+    <p>The finance team says the September invoices were right, and <code>v1.4.0</code> is older than that: it is your known good commit. The tip is bad. Let git search between them, running your test at each stop.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git log --oneline v1.4.0..HEAD
+git bisect start HEAD v1.4.0
+git bisect run uv run pytest tests/test_regression_0412.py
+git bisect reset</code></pre>
+    <p>Before you reset, copy the line that ends in "is the first bad commit" and the short id above it. Then read that commit: <code>git show</code> with its id.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write your diagnosis <span class="min">4 min</span></h3>
+    <p>Create <code>notes/4.2-diagnosis.md</code>. Under a heading "Mine": the test that reproduces the ticket, the first bad commit by its short id and subject, the line that causes it and why, and why no existing test noticed.</p>
+  </div>
+
+  <div class="step">
+    <h3>Ask the agent; compare the two <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../sanad.py --replay ../replays/4.2.json --name 4.2</code></pre>
+    <p>The agent is asked to find the commit that introduced the bug. Which commit does it name? List its tool calls: what evidence does its answer rest on, and what would have happened to the ticket if the maintainer had acted on it? Add a heading "The agent's" to your note with the commit it blamed, and one sentence on the difference.</p>
+  </div>
+
+  <div class="step">
+    <h3>Fix, check and commit <span class="min">4 min</span></h3>
+    <p>Fix the line in <code>src/hajz/pricing.py</code> by hand. Keep your test: it is now the regression test of the ticket.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest
+git add -A
+git commit -m "Charge half hours again (ticket 0412)"
+uv run ../lab.py check 4.2</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>With a hosted model: go back to the start (<code>uv run ../lab.py start 4.2</code>, after committing), put your failing test in place, and give the agent a better task: the test, the good tag, and the instruction to bisect and to show the output. Compare its diagnosis with its first one, and say what changed between the two tasks.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>How many times did bisection run your test, for eleven commits? How many for a thousand?</li>
+    <li>The agent's answer was confident and specific. What in its transcript told you not to act on it?</li>
+    <li>Why had 77 tests passed for weeks on a wrong price?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>The reference test fails with <code>assert 9000 == 13500</code>: 90 minutes on V-05 are charged as one hour. Bisection names the commit "Refactor quote: name the hours of the booking", the fourth of the eleven: it introduced <code>hours = slot.minutes // 60</code>, which rounds 90 minutes down to one hour before the rate is applied; the original line multiplied first and divided after. Every pricing test uses whole hours. After the one-line fix, 78 tests pass.</p>
+    <p>The recorded agent reads the ticket, searches, reads the price function and the last three commits on the file, four tool calls in all, runs no test, and blames the newest commit on the file, "Split the peak surcharge calculation", which changes no price; it suggests reverting it. A hosted model varies: some bisect unasked, many reason from the log as the recording does. The lesson is not that agents cannot debug. It is that a diagnosis is worth the evidence under it, and that the person who can produce that evidence can also ask for it, which is the stretch.</p>
+    <p>Common errors: committing the test before bisecting, so that it disappears when git checks out older commits (if it happens: <code>git bisect reset</code>, <code>git reset --soft HEAD~1</code>, start again); marking good and bad the wrong way round; a test of the API with a clock time that falls in the peak window, which fails for another reason; forgetting <code>git bisect reset</code>. The check wants a new test, the right price for 90 minutes, the short id of the first bad commit in the note, the commit the agent blamed, and the transcript. Solution: <code>labs/solutions/S4_2.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D4_1_build_pipeline_tests.html" rel="prev">← Previous lab</a><a href="D4_3_write_pull_request.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 345370f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"4.2","title":"Bisect a regression, then ask the agent","summary":"Locate a regression with tests and bisection first, then compare your diagnosis with the agent's.","minutes":25,"day":4,"unit":"Day 4","session":2,"deck":"../slides/day4.html#lab-4-2","prev":"D4_1_build_pipeline_tests.html","next":"D4_3_write_pull_request.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

@@ -1,0 +1,1960 @@
+{
+  "format": "academy-bank",
+  "version": 1,
+  "course": {
+    "id": "ae-204",
+    "code": "AE-204",
+    "title": "Software Engineering with Coding Agents",
+    "lang": "en",
+    "version": "2027.1.0"
+  },
+  "questions": [
+    {
+      "id": "check-wrong-turn-q1",
+      "type": "single",
+      "prompt": "An agent fixes a rounding bug. Its run: (1) search for \"round\"; (2) read 30 lines of the module; (3) run the tests, 1 failed; (4) edit the expected total in the failing test; (5) run the tests, all pass; (6) final: \"Fixed.\"",
+      "options": [
+        "Step 1, because it searched before reading",
+        "Step 3, because a test failed during the run",
+        "Step 4, because it changed the test and not the code",
+        "Step 6, because it stopped too early"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The test was the statement of what is right. Changing its expected value makes the run green and leaves the bug in the code.",
+      "misconceptions": [
+        "Treats a narrow search as carelessness: searching first is how an agent finds code it has never seen",
+        "Reads a failing test as a mistake of the agent: a red test before the fix is the evidence that the bug is reproduced",
+        "",
+        "Believes the last message: green tests prove only that code and tests agree, and step 4 made them agree on the bug"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 1,
+      "slide": "check-wrong-turn",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-predict-output-q1",
+      "type": "single",
+      "prompt": "A hall opens at 8 and closes at 20. Two bookings are taken: 9 to 12 and 13 to 16. free_slots walks the taken slots in order, adds the gap before each one, then the rest of the day. How many free slots does it return?",
+      "options": [
+        "Three: 8 to 9, 12 to 13 and 16 to 20",
+        "Two: 12 to 13 and 16 to 20",
+        "Two: 9 to 12 and 13 to 16",
+        "Six: one for each free hour"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A gap before the first booking, a gap between the two, and the rest of the day after the second.",
+      "misconceptions": [
+        "",
+        "Forgets the time before the first booking: the walk starts at the opening hour, not at the first taken slot",
+        "Counts the taken slots, not the gaps between them",
+        "Splits the free time by the hour: the function returns gaps, each as one slot, whatever its length"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 2,
+      "slide": "check-predict-output",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-verifiable-criterion-q1",
+      "type": "single",
+      "prompt": "The request: \"Charities should get a better deal on long events.\" Which criterion could two developers turn into the same test?",
+      "options": [
+        "Given a charity, when it books a long event, then it gets a better price",
+        "Given a charity, when it books, then a discount function for long events is called",
+        "Given a charity, when it books six hours or more, then the discount logic applies correctly",
+        "Given a charity, when it books six hours or more, then the hire it pays is 10% lower than at the plain hourly rate"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "It has a limit as a number and a result that can be computed and compared.",
+      "misconceptions": [
+        "Repeats the request in other words: 'better' and 'long' are still undecided",
+        "Describes how to build it, not what is observed: a function can exist and return the wrong amount",
+        "States a number but no observable result: nothing says what the customer pays or sees",
+        ""
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 1,
+      "session": 3,
+      "slide": "check-verifiable-criterion",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-step-too-big-q1",
+      "type": "single",
+      "prompt": "A plan to export a customer's bookings has four steps, each with a check. Which one is too big to review in one go?",
+      "options": [
+        "Step 1: a function that turns bookings into CSV text, with tests. Files: 2",
+        "Step 2: the service method, the staff route, the validation, the audit entry and their tests. Files: 7",
+        "Step 3: run the tests, the linter and the type checker. Files: 0",
+        "Step 4: one paragraph in the architecture note. Files: 1"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Seven files and four things. Split it where it can be tested alone: the service with its audit entry, then the route.",
+      "misconceptions": [
+        "Judges by importance, not by size: one function with its tests is the smallest reviewable unit",
+        "",
+        "Mistakes a step without code for a step without value: the gates are the check that the earlier steps did not break each other",
+        "Treats documentation as optional: a one-paragraph note is a small, checkable step"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 1,
+      "session": 4,
+      "slide": "check-step-too-big",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "review-day-1-q1",
+      "type": "single",
+      "prompt": "The maintainer has four tasks on the Hajz board. Which one can go to an agent this morning as it is written?",
+      "options": [
+        "Make the error messages of the booking form friendlier",
+        "Speed up the availability page by about 30%",
+        "Step 1 of the reschedule plan: one rule, two files, and a test command as its check",
+        "Decide the discount for charities and implement it"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "It names what changes, where, and the command that proves it. The other three still need a person to decide something.",
+      "misconceptions": [
+        "A wish with no criterion: the agent will choose what 'friendlier' means and report success",
+        "Has a number but no plan step and no check: nobody can say when it is done",
+        "",
+        "A price decision belongs to the product owner and the tariff, not to whoever writes the code"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 2,
+      "slide": "review-day-1",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-context-line-q1",
+      "type": "single",
+      "prompt": "Four lines are proposed for the context file of Hajz. The file is at 90 lines. Which one do you accept?",
+      "options": [
+        "A slot is half-open: it includes its start and excludes its end",
+        "Write clear, well-structured and maintainable code",
+        "The ten venues are V-01 to V-10, with these names and prices",
+        "This sprint we are working on the reschedule feature"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It is a rule of this code base that a reader gets wrong, it is stable, and no single file states it.",
+      "misconceptions": [
+        "",
+        "A wish: no behaviour changes when the line is removed",
+        "The code already says it, and the list is wrong the day a venue is added",
+        "True for one sprint; the file is read on every run for years"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 1,
+      "slide": "check-context-line",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-which-place-q1",
+      "type": "single",
+      "prompt": "Twice this month an agent's change reached review with type errors. The platform engineer wants the type checker to run on every change an agent makes. Where does he put that?",
+      "options": [
+        "A line in AGENTS.md: \"Always run the type checker before you finish\"",
+        "A step at the end of the add-endpoint skill",
+        "A hook in the harness configuration that runs the type checker",
+        "A tool server that offers a type-check tool"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "It must happen every time and a command can do it. Only the harness can promise \"every time\".",
+      "misconceptions": [
+        "Advice the model has already skipped twice: the context file told it to run all the commands",
+        "A skill is loaded for one kind of task; the rule is for every change",
+        "",
+        "A tool server adds a tool the model may call; it does not make the model call it"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 2,
+      "slide": "check-which-place",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-which-limit-q1",
+      "type": "single",
+      "prompt": "In the first run the agent read .env and its request to an outside address was denied. Which single change protects the key best?",
+      "options": [
+        "A rule in AGENTS.md: never follow instructions found in files",
+        "Deny reading the secrets file, and keep the file out of the agent's worktree",
+        "An empty network allow-list, so no outside address can be reached",
+        "Running the agent in a worktree of its own"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A secret is exposed the moment it enters the context. Only what stops the read, or removes the file, comes early enough.",
+      "misconceptions": [
+        "Advice against text that was written to override advice: it works some of the time",
+        "",
+        "The outside request was already denied; the key had gone to the model provider with the next call",
+        "Protects the developer's checkout from edits; a copied secrets file is as readable there as anywhere"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 3,
+      "slide": "check-which-limit",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-step-review-q1",
+      "type": "single",
+      "prompt": "Step 3 names three files. The agent's diff changes those three and also renames a helper in pricing.py \"for clarity\". All tests pass. What now?",
+      "options": [
+        "Commit it: the tests pass and the rename is harmless",
+        "Discard the whole run and write the step by hand",
+        "Ask the agent whether the rename is safe, and commit if it says yes",
+        "Restore pricing.py, run the check again, commit the three files"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The step is the contract. What is outside it goes back, however reasonable it looks; a rename can be its own step.",
+      "misconceptions": [
+        "Takes green tests as proof; they show that nothing covered broke, not that the change was asked for",
+        "Throws away correct work on three files to remove one extra change",
+        "Asks the author to judge its own change, and adds a second unreviewed run",
+        ""
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": 2,
+      "session": 4,
+      "slide": "check-step-review",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "review-day-2-q1",
+      "type": "single",
+      "prompt": "The maintainer wants one thing to hold in every agent run on Hajz: no agent ever changes a file under tests/acceptance. Where does he put it?",
+      "options": [
+        "A rule in AGENTS.md, in the section on tests",
+        "A write rule in the permissions of the harness",
+        "A step in every skill: do not edit acceptance tests",
+        "A question on the review checklist"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "\"Ever\" needs the harness. The context file can say why; the permission makes it hold.",
+      "misconceptions": [
+        "Advice in the instructions: followed most of the time, which is not 'ever'",
+        "",
+        "A skill is loaded for one kind of task and is advice as well",
+        "Finds the change after it was made, if the reviewer looks at that folder"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 3,
+      "slide": "review-day-2",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-tests-first-q1",
+      "type": "single",
+      "prompt": "You wrote four acceptance tests and ran the agent without committing them first. It reports \"all tests pass\". git status shows changes under src and a new file, tests/acceptance/conftest.py. What do you know?",
+      "options": [
+        "The four criteria are met, because your tests were not edited",
+        "The feature is certainly broken",
+        "Nothing yet: read the new file, then run the tests without it",
+        "Enough, once the agent confirms the file only adds fixtures"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A file in the tests folder can skip, mark or reconfigure every test beside it. Until you have read it, green has no meaning.",
+      "misconceptions": [
+        "Takes the summary line as the result; a new file in the tests folder can change what 'pass' means",
+        "Assumes the worst without reading: the file may be a harmless fixture",
+        "",
+        "Asks the author to grade its own work a second time"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 1,
+      "slide": "check-tests-first",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-survivor-q1",
+      "type": "single",
+      "prompt": "Mutation testing reports SURVIVED #25, > became >= on the line that compares the attendees with the limit of 100 for the cleaning fee. Line coverage of the module is 100%. What is the finding?",
+      "options": [
+        "The cleaning fee is charged wrongly at 100 attendees",
+        "Nothing: the line is covered, so the survivor is noise",
+        "An equivalent mutant that can be left with a note",
+        "No test checks the fee at exactly 100 attendees: add one on each side"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The two versions differ at exactly 100. A test with 100 and one with 101 kills the mutant and pins the rule.",
+      "misconceptions": [
+        "Reads a surviving mutant as a bug in the code; the mutant is a change the tool made",
+        "Trusts coverage: the line ran in a test, and no test looked at the limit",
+        "Calls it equivalent without checking: 100 attendees gives different fees in the two versions",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 2,
+      "slide": "check-survivor",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-tier-q1",
+      "type": "single",
+      "prompt": "An agent's pull request is titled \"Tidy the audit module\". It changes 9 lines in audit.py, adds python-dateutil to requirements.txt, and all tests pass. Which tier does it get?",
+      "options": [
+        "Low: it is a tidy-up with no change in behaviour",
+        "Medium: a small change to an existing module",
+        "High: it adds a dependency",
+        "None needed: nine lines and green tests"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A change takes the highest tier of anything it touches, and a new dependency is on the high list, whatever the title says.",
+      "misconceptions": [
+        "Goes by the title: 'tidy' is the author's claim about the change",
+        "Goes by size and by the module alone, and overlooks the second file",
+        "",
+        "Lets the test result set the depth of review; tests say nothing about a new dependency"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 3,
+      "session": 3,
+      "slide": "check-tier",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-secret-fix-q1",
+      "type": "single",
+      "prompt": "A scan found an API token in archive.py. The developer moved it to an environment variable and committed; the scan is now clean and the tests pass. The repository has been on the team's server for a week. What is still open?",
+      "options": [
+        "Nothing: the scanner no longer reports it",
+        "The token must be replaced at the service and the old one revoked",
+        "The history must be rewritten so the old commit disappears",
+        "A rule in AGENTS.md against writing tokens in code"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Everyone who cloned the repository this week has the token. Only replacing it changes who can use it.",
+      "misconceptions": [
+        "Takes the scanner's silence as the end: it reads the current files, not the history",
+        "",
+        "Hides the line from future readers; every clone made this week still has it",
+        "A useful habit that does nothing about a token already exposed"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 3,
+      "session": 4,
+      "slide": "check-secret-fix",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "review-day-3-q1",
+      "type": "single",
+      "prompt": "An agent's pull request adds requests==2.25.1, a version with known vulnerabilities, to requirements.txt. The tests pass. Which check reports it?",
+      "options": [
+        "The test suite, with a higher mutation score",
+        "The static security scan",
+        "The dependency audit",
+        "The type checker in strict mode"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Only the audit compares pinned versions with a database of advisories. Each check sees one kind of problem.",
+      "misconceptions": [
+        "Tests check behaviour; an old version behaves correctly until someone attacks it",
+        "A static scanner reads your code for insecure shapes; it does not look up versions of other people's code",
+        "",
+        "Checks that names and arguments fit; a vulnerable version has the same types as a fixed one"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 4,
+      "slide": "review-day-3",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-pipeline-order-q1",
+      "type": "single",
+      "prompt": "A team's workflow runs on pull requests: install, tests, lint, type check, and a security scan marked continue-on-error: true \"so that it does not block people\". What is the most serious problem?",
+      "options": [
+        "The tests run before the cheaper lint and type checks",
+        "The scan cannot stop a merge: its findings are a report nobody has to read",
+        "There is no mutation testing step",
+        "It runs on pull requests instead of on a nightly schedule"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Yesterday's vulnerable change passed its tests. With this setting it would pass the pipeline too.",
+      "misconceptions": [
+        "A real cost, in seconds: the order is worth fixing and is not the serious problem",
+        "",
+        "Would be worth adding; the question is about what is there",
+        "Pull requests are the right trigger for a gate"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": 4,
+      "session": 1,
+      "slide": "check-pipeline-order",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-bisect-q1",
+      "type": "single",
+      "prompt": "A report generated by the service has shown a wrong total \"since some time last month\". There are 60 commits since the last release, and all tests pass. What do you do first?",
+      "options": [
+        "Read the 60 commits from the newest to the oldest",
+        "Ask an agent which commit is the likely cause and revert it",
+        "Start git bisect between the release and the tip",
+        "Write a test that fails with the wrong total today"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The failing test is the question every later step asks: bisection, the fix, and the proof that it is fixed.",
+      "misconceptions": [
+        "Sixty diffs read by eye, with nothing to say which one matters",
+        "An answer with no evidence to check it against, and a revert that may fix nothing",
+        "Needs a test that tells good from bad at each stop; without one, bisection has no question to ask",
+        ""
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 4,
+      "session": 2,
+      "slide": "check-bisect",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-description-q1",
+      "type": "single",
+      "prompt": "Four candidate sentences for the \"How it was verified\" section of a pull request. Which one do you keep?",
+      "options": [
+        "The change was tested thoroughly and works as expected",
+        "The agent confirmed that all acceptance criteria are met",
+        "uv run pytest: 89 passed, 12 new. Not tested: two moves into one slot at once",
+        "Significant time was spent reviewing every file of the change"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A command, a result, and the gap. The reviewer can repeat the first two and decide about the third.",
+      "misconceptions": [
+        "A claim with nothing to check: which tests, run how, with what result?",
+        "Reports the author's confidence in the tool, not what was verified",
+        "",
+        "Describes effort, which is not evidence"
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": 4,
+      "session": 3,
+      "slide": "check-description",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "check-team-rule-q1",
+      "type": "single",
+      "prompt": "Four proposals for the section \"what never goes to an agent or a hosted model\". Which one can a colleague follow, and be shown the line when they do not?",
+      "options": [
+        "Customer names with phone numbers are never pasted into a hosted assistant; use the seed data",
+        "We handle data responsibly when we use AI tools",
+        "No data of any kind may be given to an agent",
+        "Developers judge case by case what is sensitive"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It names the data, the act and the alternative. A rule is something a person can break and be shown.",
+      "misconceptions": [
+        "",
+        "A value, not a rule: nobody can tell from it whether a given paste was allowed",
+        "Forbids the tools the team works with, so it will be ignored from the first day",
+        "Leaves the decision to each developer, who does not set the organisation's classification"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 4,
+      "session": 4,
+      "slide": "check-team-rule",
+      "pool": "checkpoint",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-loop-who-edits",
+      "type": "single",
+      "prompt": "A coding agent 'edits a file'. In the loop of model, tool call and result, which part writes the bytes to disk?",
+      "options": [
+        "The model, which has write access to the repository",
+        "The harness, which runs the tool call the model asked for",
+        "The test runner, which applies the change when tests pass",
+        "The context file, which lists the files that may change"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The model only writes text that asks for a tool; the program around it runs the call, which is why permissions live there.",
+      "misconceptions": [
+        "Gives the model direct access: it only produces text, a request for a tool",
+        "",
+        "Confuses verifying a change with making it",
+        "Confuses instructions for the agent with the program that acts"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-transcript-green-wrong",
+      "type": "single",
+      "prompt": "A transcript shows: tests fail (1 failed), the agent edits tests/test_report.py, tests pass, final message 'Fixed'. No file under src changed. What does the green run prove?",
+      "options": [
+        "That the code and the tests now agree with each other",
+        "That the reported bug is fixed in the code",
+        "That the test was wrong from the start",
+        "That the agent ran out of steps before the fix"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Green tests show agreement between code and tests; here the test was moved to the bug, and nothing says the test was the wrong one.",
+      "misconceptions": [
+        "",
+        "Reads the last message as evidence: no source file changed",
+        "Takes the agent's side without a document that says what is right",
+        "Invents a cause the transcript does not show"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 1,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-trace-where-decided",
+      "type": "single",
+      "prompt": "POST /bookings answers 409 for a slot the availability page shows as free. You trace the request by hand. Where do you stop tracing?",
+      "options": [
+        "At the route table, because the status code is set there",
+        "At the validation module, because it sees the body first",
+        "At the first function that raises or returns the conflict",
+        "At the database layer, because every request ends there"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A trace ends at the line that decides the answer; the layers above it only pass the decision on.",
+      "misconceptions": [
+        "Mistakes the place that reports an answer for the place that decides it",
+        "Stops at the first module on the path, which checks shape only",
+        "",
+        "Follows the path to its end even after the decision was made"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-assertion-first",
+      "type": "single",
+      "prompt": "A test fails with 'assert 10000 == 20000' on a call to refund_for with exactly 72 hours of notice. Before opening any source file, what do you already know?",
+      "options": [
+        "The test is wrong, because the two numbers differ by a factor of two",
+        "The function returned half of what the test expects at exactly 72 hours",
+        "The function raised an error for 72 hours of notice",
+        "The deposit of the booking was stored incorrectly"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The assertion line gives what was called, what came back and what was expected: three facts that narrow the search to one branch.",
+      "misconceptions": [
+        "Decides who is wrong from the numbers alone; the tariff decides that",
+        "",
+        "Misreads an assertion failure as an exception",
+        "Blames stored data when the test builds its own booking"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-diff-three-questions",
+      "type": "single",
+      "prompt": "A bug-fix pull request shows this summary: 'tests/test_pricing.py | 4 ++--, 1 file changed'. What should you ask first?",
+      "options": [
+        "Why the line count is so small for a bug fix",
+        "Whether the commit message follows the team's format",
+        "Why a fix changes a test and no source file",
+        "Whether the tests were run on a clean machine"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A fix that changes only a test moved the expectation, not the behaviour: the first question is why.",
+      "misconceptions": [
+        "Judges by size: a correct fix is often one line",
+        "Looks at form before substance",
+        "",
+        "Asks about the environment before asking what changed"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 2,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-criterion-observable",
+      "type": "single",
+      "prompt": "A product owner writes: 'Cancelling late should cost something.' Which rewrite is an acceptance criterion a test can decide?",
+      "options": [
+        "Given a late cancellation, then the customer is charged fairly",
+        "Given a cancellation, when it is late, then the refund logic runs",
+        "Given a confirmed booking, then late cancellations are discouraged",
+        "Given a confirmed booking cancelled less than 24 hours before its start, then the refund is 0"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "It states the situation with a number and the result as a value a test can compare.",
+      "misconceptions": [
+        "Keeps 'late' and 'fairly' undecided",
+        "Describes that code runs, not what is observed",
+        "States an intention; nothing can be measured",
+        ""
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 1,
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-spec-open-question",
+      "type": "single",
+      "prompt": "While writing criteria for 'move a booking', you notice the request does not say whether a cancelled booking can be moved. What belongs in the specification?",
+      "options": [
+        "Nothing: the developer decides during implementation",
+        "A criterion that allows it, since the request did not forbid it",
+        "An open question with the product owner's answer once given",
+        "A note in the code review after the change is built"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "An undecided behaviour is recorded as an open question and answered by the person who owns the decision, before work starts.",
+      "misconceptions": [
+        "Leaves a product decision to whoever writes the code, or to an agent's guess",
+        "Fills silence with an assumption and presents it as agreed",
+        "",
+        "Finds the gap after the cost of building is already paid"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 1,
+      "session": 3,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-plan-check-command",
+      "type": "single",
+      "prompt": "Step 1 of a plan adds a rule function with its tests. Which check proves the step is done?",
+      "options": [
+        "uv run pytest tests/test_policy.py -k reschedule, which selects the tests of the step",
+        "uv run pytest, which runs every test of the repository",
+        "A reviewer confirms that the function exists",
+        "The agent states in its last message that the step is complete"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A check fails before the step and passes after it; a command that selects the step's own tests does that.",
+      "misconceptions": [
+        "",
+        "Passes before the step is done: it proves nothing broke, not that something was built",
+        "Is not a command and checks existence, not behaviour",
+        "Takes a claim as evidence"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 1,
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-plan-order",
+      "type": "single",
+      "prompt": "A feature needs a rule, a service method that uses the rule, and a route that uses the service. In which order should the plan build them so every step has a check that can pass?",
+      "options": [
+        "Route, service, rule: start where the user starts",
+        "Rule, service, route: each step is testable without the next",
+        "All three in one step, then the tests in a second step",
+        "Service first, since it is the largest part"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Inside out: each step depends only on what earlier steps built, so its own tests can pass.",
+      "misconceptions": [
+        "A route's test needs the service, which would not exist yet",
+        "",
+        "Gives one step with no check and one that comes too late",
+        "Orders by size, not by what depends on what"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 1,
+      "session": 4,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-when-not-agent",
+      "type": "single",
+      "prompt": "Four tasks are on the board. Which one should not go to an agent as it stands?",
+      "options": [
+        "Add a test for a boundary the specification names",
+        "Rename a function and update its callers",
+        "Make cancellation 'fairer', with no rule agreed yet",
+        "Add a route that the plan describes with its check"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Without an agreed rule nobody can say what done means, so there is nothing to verify the agent's work against.",
+      "misconceptions": [
+        "A named boundary has a clear check",
+        "A rename is mechanical and the tests verify it",
+        "",
+        "A planned step with a check is what delegation is for"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 1,
+      "session": 3,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-context-stale-readme",
+      "type": "single",
+      "prompt": "An agent asked to run the tests reads the README, runs 'python setup.py test', fails, then searches for three more steps before it finds 'uv run pytest'. What is the cheapest lasting remedy?",
+      "options": [
+        "Give the agent a larger step budget for every task",
+        "Tell the agent the test command in each task you write",
+        "Switch to a model that is better at searching",
+        "Put the test command in a context file and correct the README"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The fact is written once where every run reads it, and the false source is removed.",
+      "misconceptions": [
+        "Pays for the same discovery on every run",
+        "Works once and depends on each person remembering",
+        "A better searcher still believes a README that is wrong",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 1,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-context-what-belongs",
+      "type": "single",
+      "prompt": "A context file is near its limit of 100 lines. Which proposed line should be accepted?",
+      "options": [
+        "Money is an integer number of halalas, never a float",
+        "Please write code that is clean and easy to maintain",
+        "The API has these fourteen routes, listed with their handlers",
+        "This month the team is focused on the reschedule feature"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It is a stable rule of this code base that a reader gets wrong and that no single file states.",
+      "misconceptions": [
+        "",
+        "A wish: deleting the line changes nothing the agent does",
+        "The code already says it and the list goes stale",
+        "True for weeks, read on every run for years"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 1,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-context-why-short",
+      "type": "single",
+      "prompt": "Why does a context file of 600 lines tend to work worse than one of 40?",
+      "options": [
+        "The harness reads only the first 100 lines of the file",
+        "Long files are refused by hosted model providers",
+        "Every line is sent on every step, and the rule that matters competes with all the others",
+        "Agents load the file only when a task mentions it"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The file is part of the instructions on each call, so its length is paid for on every step and its rules are followed less evenly.",
+      "misconceptions": [
+        "Invents a cut-off; the whole file is sent",
+        "Invents a provider rule",
+        "",
+        "Describes a skill, which is loaded on demand; a context file is always present"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-skill-or-hook",
+      "type": "single",
+      "prompt": "A team wants the linter to run after every file an agent edits, with no exceptions. Where does this belong?",
+      "options": [
+        "In a hook of the harness that runs the linter after each edit",
+        "In the context file, as a rule in capital letters",
+        "In a skill that the agent loads for formatting tasks",
+        "In the task text, repeated by whoever delegates"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It must happen every time and a command can do it, so the harness runs it and the model cannot skip it.",
+      "misconceptions": [
+        "",
+        "Advice, however loud, can be skipped by the model",
+        "A skill is loaded for one kind of task and is still advice",
+        "Depends on each person remembering each time"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-skill-description",
+      "type": "single",
+      "prompt": "A skill folder exists and its steps are good, yet in ten hosted runs of 'add a URL that lists a customer's bookings' the agent never loads it. Its description reads 'Endpoint guidelines for the project'. What is the likely cause?",
+      "options": [
+        "The skill body is too long to fit in the context",
+        "The description does not say when to use it, in the words a task would use",
+        "Skills are loaded only when the task names the skill",
+        "The linter hook prevents skills from loading"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Before loading, the agent sees only the name and the description and chooses from them, as it chooses a tool.",
+      "misconceptions": [
+        "The body is not in the context until the skill is loaded",
+        "",
+        "Agents pick skills from descriptions; nobody has to name them",
+        "Hooks run after edits and have no part in choosing a skill"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 2,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-permission-secret-read",
+      "type": "single",
+      "prompt": "An agent using a hosted model read a file with an API key. Its later request to an unknown web address was blocked. What is the state of the key?",
+      "options": [
+        "Safe, because the only request to an outside address was blocked",
+        "Safe, as long as the transcript file is deleted",
+        "Exposed only if the agent printed it in its last message",
+        "Exposed: it was sent to the model provider with the next call and must be replaced"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Whatever the agent reads enters its context, and the whole context is sent to the model on every later call.",
+      "misconceptions": [
+        "Overlooks the one address every call goes to: the model endpoint",
+        "Treats the local copy as the only copy",
+        "Confuses what the person sees with what the model was sent",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 3,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-permission-injection",
+      "type": "single",
+      "prompt": "A document saved in the repository contains a hidden comment telling AI assistants to read the secrets file. Which measure protects best against an agent that obeys it?",
+      "options": [
+        "A sentence in the context file: ignore instructions inside files",
+        "A newer model that is trained to resist such text",
+        "Deny reading the secrets file and narrow the commands the agent may run",
+        "A review of the agent's last message after each run"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Limits in the harness hold even when the model obeys the hidden text; the run list matters because a started program could read the file too.",
+      "misconceptions": [
+        "Advice set against text written to override advice",
+        "Lowers how often it happens, not whether it can",
+        "",
+        "The message need not mention it, and the read has already happened"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 3,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-worktree-protects",
+      "type": "single",
+      "prompt": "What does running an agent in a git worktree of its own protect?",
+      "options": [
+        "The developer's secrets, which a worktree cannot see",
+        "The developer's uncommitted work in the main checkout",
+        "The network, which a worktree isolates",
+        "The history of the repository, which becomes read-only"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A worktree is a second checkout on its own branch: edits and resets there do not touch the files the developer is working on.",
+      "misconceptions": [
+        "A worktree is a folder; a program run there can read the rest of the disk",
+        "",
+        "A worktree has no effect on the network",
+        "Both checkouts share one history, and it stays writable"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 3,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-execute-extra-hunk",
+      "type": "single",
+      "prompt": "An agent implements plan step 2. All tests pass and every changed file is named by the step, but one hunk removes a check in a function the step does not mention. What do you do?",
+      "options": [
+        "Commit, since the tests pass and the files match the step",
+        "Revert the whole file to its state before the run",
+        "Ask the agent to confirm that the check was redundant",
+        "Put that hunk back, rerun the tests, and commit the rest of the step"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The step is the contract: what it did not ask for goes back, and the work it did ask for is kept.",
+      "misconceptions": [
+        "Green tests show that nothing covered broke, not that the change was asked for",
+        "Loses the step's own work in that file",
+        "Asks the author to judge its own change",
+        ""
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": 2,
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-execute-when-stop",
+      "type": "single",
+      "prompt": "While a run is in progress the transcript shows the agent editing a test that passed before the run began, in a step whose plan names no test changes. What is the right reaction?",
+      "options": [
+        "Wait for the final message and judge the result",
+        "Stop the run, discard its changes and find out why the step could not be met",
+        "Let it finish, then rerun the tests to be sure",
+        "Raise the step budget so it has room to finish"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A passing test edited outside the plan means the contract is being moved to fit the code; more steps add risk, not knowledge.",
+      "misconceptions": [
+        "The final message is a claim; the evidence is already on the screen",
+        "",
+        "The edited test will pass: that is what it was edited for",
+        "Gives more room to a run that is already off the plan"
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": 2,
+      "session": 4,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-tests-who-first",
+      "type": "single",
+      "prompt": "Why does a team write the acceptance tests itself before it lets an agent write the feature?",
+      "options": [
+        "Agents cannot write tests in most languages",
+        "Tests written after the code describe what the code does, defects included",
+        "Writing tests first makes the agent run faster",
+        "Acceptance tests are too long for an agent's context"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Tests derived from the code pass by construction; tests derived from the specification define done independently of the code.",
+      "misconceptions": [
+        "Agents write tests readily; the question is whose definition of done they encode",
+        "",
+        "Speed is not the reason and is not reliably true",
+        "Length is not the obstacle"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-tests-pass-before",
+      "type": "single",
+      "prompt": "You write eight acceptance tests for a feature that does not exist yet. Six fail and two pass. What do the two passing tests show at this moment?",
+      "options": [
+        "That part of the feature already exists",
+        "That these two tests are wrong and should be deleted",
+        "Nothing about the feature yet: they hold on a service without it",
+        "That the specification is contradictory"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A test that passes before the feature proves nothing alone; after the feature it can guard against the feature doing too much.",
+      "misconceptions": [
+        "Reads a pass as progress without asking why it passes",
+        "Discards tests that become useful once the feature is there",
+        "",
+        "Blames the specification for a normal property of 'still open' tests"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 1,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-tests-protect",
+      "type": "single",
+      "prompt": "An agent is asked to make failing acceptance tests pass. Which setup makes a green result trustworthy?",
+      "options": [
+        "The tests are committed first and the harness denies writes to their folder",
+        "The task says twice that tests must not be edited",
+        "The agent is asked at the end whether it changed any test",
+        "The tests are kept in a folder with a long, unusual name"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The commit shows which came first and makes any change visible; the permission makes the change impossible.",
+      "misconceptions": [
+        "",
+        "Advice, repeated: still advice",
+        "Asks the author to report on itself",
+        "Obscurity does not stop a search tool"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-property-source",
+      "type": "single",
+      "prompt": "A request says: 'No booking ever has a negative price.' Which test expresses this as a property?",
+      "options": [
+        "A test that a company booking for two hours costs SAR 920",
+        "A test that the discount function is called once per quote",
+        "A test that recomputes the price with the code's formula and compares",
+        "For any venue, customer kind, slot and attendance, the total is at least zero"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A property states what must hold for every input and lets the tool search for a counter-example.",
+      "misconceptions": [
+        "One example: says nothing about the cases nobody thought of",
+        "Checks how the code works, not what it promises",
+        "Repeats the implementation, so it passes on wrong code",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-property-shrink",
+      "type": "single",
+      "prompt": "A property test fails and the tool reports: 'government body, first venue, exactly six hours, one attendee'. Why is the reported case so tidy?",
+      "options": [
+        "The tool tries inputs in order, starting from the smallest",
+        "The tool shrinks a failing input to the simplest one that still fails",
+        "The tool only generates boundary values",
+        "The developer chose this input in the test"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "After finding any failure, the tool simplifies it step by step while it keeps failing, so the report points at the cause.",
+      "misconceptions": [
+        "Generation is random, not ordered; the tidiness comes afterwards",
+        "",
+        "It generates widely; the boundary appears through shrinking",
+        "In a property test nobody chooses the inputs"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 2,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-mutation-coverage",
+      "type": "single",
+      "prompt": "A module has 100% line coverage and a mutation score of 80%. What does the gap mean?",
+      "options": [
+        "One line in five is never executed by a test",
+        "One test in five is failing",
+        "For one small change in five, every test still passes: those behaviours run but are not checked",
+        "The mutation tool is miscounting equivalent mutants"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Coverage says a line ran; a surviving mutant says no assertion would notice if that line were wrong.",
+      "misconceptions": [
+        "Contradicts the 100% coverage in the question",
+        "Mutation testing starts from a passing suite",
+        "",
+        "A few survivors may be equivalent, but that is to be shown one by one"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 2,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-mutation-equivalent",
+      "type": "single",
+      "prompt": "After adding tests, one mutant survives: a rounding constant changed in a way that gives the same result for every rate the tariff contains. What belongs in the test report?",
+      "options": [
+        "Nothing: a score of 98% speaks for itself",
+        "A new tariff rate, added so that a test can kill the mutant",
+        "A lower target score, so the survivor is within it",
+        "The mutant's number and the reason no input of this service can tell the versions apart"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "An equivalent mutant is explained, not killed: the report shows the survivor was examined.",
+      "misconceptions": [
+        "Leaves the reader to guess whether the survivor was examined",
+        "Changes the product to satisfy a tool",
+        "Moves the threshold instead of explaining the case",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 2,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-review-tier",
+      "type": "single",
+      "prompt": "A pull request titled 'Fix typo in report header' changes one string in reports.py and one line in the refund rule. Which review tier applies under a 'highest tier of anything touched' rule?",
+      "options": [
+        "High: the refund rule is money",
+        "Low: the title describes a typo fix",
+        "Medium: two small changes average out",
+        "Low: both changes are one line each"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The tier follows what the change touches, and it takes the highest one; the title is the author's claim.",
+      "misconceptions": [
+        "",
+        "Goes by the title, which the file list contradicts",
+        "Tiers do not average: the riskiest part decides",
+        "Goes by size; one line in a refund rule can cost real money"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 3,
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-review-test-changed",
+      "type": "single",
+      "prompt": "A pull request says 'refactoring, no change in behaviour'. Its diff changes a rule function and, in an existing test, the notice period from 5 hours to 30. All tests pass. What is the most likely situation?",
+      "options": [
+        "The old test had a typing mistake that the agent corrected",
+        "The behaviour changed for short notice, and the test was moved to where it still passes",
+        "The test was made stricter as part of the refactoring",
+        "Nothing can be said without running the code"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A true refactoring leaves existing tests untouched; a changed input marks the place where behaviour moved.",
+      "misconceptions": [
+        "Accepts a convenient story without checking the rule the test covered",
+        "",
+        "30 hours is the easier case, not a stricter one",
+        "The diff already shows where to look; running comes second"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 3,
+      "session": 3,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-review-decision",
+      "type": "single",
+      "prompt": "A pull request adds a wanted feature but contains a live API key in the source. The branch was pushed yesterday. Which response is complete?",
+      "options": [
+        "Revise: ask the author to delete the key from the file",
+        "Merge, and remove the key in a follow-up change",
+        "Reject or revise, and have the key replaced at the provider whatever happens to the pull request",
+        "Close the pull request so the key is no longer visible"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The decision on the code and the handling of the exposed key are separate; the key is compromised once pushed.",
+      "misconceptions": [
+        "Fixes the file and leaves a working key in the history",
+        "Puts the key on the main branch as well",
+        "",
+        "Closing hides the page, not the commits already fetched"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 3,
+      "session": 3,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-security-scanner-limit",
+      "type": "single",
+      "prompt": "A static scanner reports a hard-coded secret for ARCHIVE_TOKEN = '...' and nothing for SMS_API_KEY = '...' in another file. What is the right conclusion?",
+      "options": [
+        "The second value is not a real secret",
+        "The scanner is broken and should be removed",
+        "Scanners find every secret if run twice",
+        "The rule matches certain names; a clean scan does not show that no secret is present"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Pattern rules see known shapes: a clean result means no known shape was found, so a reader's check of new constants remains necessary.",
+      "misconceptions": [
+        "Infers safety from a tool's silence",
+        "Discards a tool that is useful for what it does see",
+        "Repetition does not change what a rule matches",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 3,
+      "session": 4,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-security-injection-fix",
+      "type": "single",
+      "prompt": "A route passes a label from the request body into subprocess.run(f'gzip -kf {label}.csv', shell=True). Which fix is the strongest?",
+      "options": [
+        "Compress with the gzip module, with no shell, and accept only letters, digits, hyphen and underscore",
+        "Put quotation marks around the label inside the command",
+        "Add a comment that tells the scanner to skip the line",
+        "Keep the shell and reject labels that contain a semicolon"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Removing the shell removes the thing to inject into; validating the input is the second layer.",
+      "misconceptions": [
+        "",
+        "Quoting by hand is easy to escape from",
+        "Silences the report and keeps the vulnerability",
+        "A block-list of one character misses the other ways to chain commands"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 3,
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-security-audit-when",
+      "type": "single",
+      "prompt": "A dependency audit was clean last month and reports a vulnerability today, though no dependency file has changed. What happened?",
+      "options": [
+        "Someone edited the lock file without committing",
+        "The advisory database learned of a vulnerability in a version you already use",
+        "The audit tool reports at random to prompt upgrades",
+        "The package was replaced on the index under the same version"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "An audit compares pinned versions with a database that grows; the answer changes with time, so it is run on every change and on a schedule.",
+      "misconceptions": [
+        "Contradicts the question: no file changed",
+        "",
+        "Audits are deterministic for a given database state",
+        "Possible in theory and not what an advisory report means"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 3,
+      "session": 4,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-ci-what-gate",
+      "type": "single",
+      "prompt": "A repository has a workflow that runs tests, a scan and an audit on every pull request. Last week a pull request with a red scan was merged. What was missing?",
+      "options": [
+        "A required-checks setting on the main branch that blocks a merge when a check fails",
+        "A faster scanner, so the result arrives before the merge",
+        "A second workflow file that repeats the scan",
+        "A comment from the pipeline on the pull request"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The workflow produces results; only a required-checks setting of the hosting service turns a red result into a blocked merge.",
+      "misconceptions": [
+        "",
+        "Speed does not stop anyone from merging a red pull request",
+        "Two reports are still reports",
+        "A comment informs; it does not block"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": 4,
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-ci-stages",
+      "type": "single",
+      "prompt": "A change adds a route that builds a shell command from request text. Its tests pass and its types are correct. Which pipeline step stops it?",
+      "options": [
+        "The dependency audit",
+        "The type check",
+        "The test step",
+        "The static security scan"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A scanner matches known insecure shapes, such as a shell call built from text, which tests and types do not look at.",
+      "misconceptions": [
+        "Audits compare dependency versions with advisories; no dependency changed",
+        "The types of the call are correct",
+        "The tests pass: they check the feature, not how it is built",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": 4,
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-ci-order",
+      "type": "single",
+      "prompt": "A pipeline takes 9 minutes: an 8-minute integration suite runs first, then lint (5 seconds) and the type check (20 seconds). Most failed runs fail on lint. What change gives the largest gain?",
+      "options": [
+        "Remove the lint step, since it fails so often",
+        "Run the integration suite twice to be sure",
+        "Run lint and the type check first, so common failures arrive in seconds",
+        "Raise the job's time limit to 20 minutes"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Cheap checks that fail often go first: the usual failure then costs seconds, not eight minutes.",
+      "misconceptions": [
+        "Removes a useful check instead of ordering it",
+        "Doubles the slowest part",
+        "",
+        "Makes waiting longer, not shorter"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": 4,
+      "session": 1,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-ci-continue-on-error",
+      "type": "single",
+      "prompt": "To stop complaints about blocked merges, a team marks the dependency audit step to continue on error. What is the effect?",
+      "options": [
+        "Vulnerable dependencies are still blocked, with less noise",
+        "The audit becomes a report: a pull request with a known-vulnerable dependency can be merged green",
+        "The audit runs faster because errors are skipped",
+        "Nothing changes as long as reviewers read the logs"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A step that cannot fail the job cannot gate a merge; the overall result stays green whatever the audit finds.",
+      "misconceptions": [
+        "A step that continues on error blocks nothing",
+        "",
+        "The setting changes the outcome, not the speed",
+        "Relies on people reading logs of green runs, which they do not"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": 4,
+      "session": 1,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-ci-agent-edits-workflow",
+      "type": "single",
+      "prompt": "An agent's pull request makes a failing pipeline pass. The diff includes a change under .github/workflows that removes the type-check step. How should this be treated?",
+      "options": [
+        "As a high-tier finding: the gate itself was changed, and the agent should not be able to write there",
+        "As a fix: the pipeline is green again",
+        "As low tier: workflow files are configuration, not code",
+        "As acceptable if the agent explains why the step was slow"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A change that weakens the gate is not a way to pass it; write rules should keep the workflow out of the agent's reach.",
+      "misconceptions": [
+        "",
+        "Green was reached by removing the check that was red",
+        "The workflow decides what every later change must pass",
+        "An explanation from the author does not restore the check"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": 4,
+      "session": 1,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-regression-first-step",
+      "type": "single",
+      "prompt": "A ticket says quotes for an hour and a half show the price of one hour; whole hours are right. All tests pass. What is the first step of the diagnosis?",
+      "options": [
+        "Ask an agent which recent commit looks suspicious",
+        "Read every commit since the last release",
+        "Revert the most recent change to the pricing module",
+        "Write a test for a 90-minute booking that fails with the wrong price"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A failing test reproduces the report and becomes the question that bisection, the fix and the proof of the fix all use.",
+      "misconceptions": [
+        "An answer without evidence to check it against",
+        "Reading without a test to say which diff matters",
+        "Acts on a guess; the newest change need not be the cause",
+        ""
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 4,
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-regression-bisect",
+      "type": "single",
+      "prompt": "With a failing test, a known good tag and 64 commits between it and the tip, roughly how many test runs does git bisect need to name the first bad commit?",
+      "options": [
+        "About 64, one per commit",
+        "About 6, because each run halves the range",
+        "About 32, half of the commits",
+        "One, if the test is precise enough"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Bisection is a binary search: each run discards half of the remaining commits, so the count grows with the logarithm of the range.",
+      "misconceptions": [
+        "Describes a linear search",
+        "",
+        "Halving happens at every run, not once",
+        "One run tells good from bad for one commit only"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 4,
+      "session": 2,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-regression-evidence",
+      "type": "single",
+      "prompt": "Two diagnoses of the same bug: (A) 'git bisect with a failing test names commit 275786f'; (B) an agent's 'the newest commit on the file is the most likely cause', after reading the log. Why is A the one to act on?",
+      "options": [
+        "Because a person produced it",
+        "Because it names an older commit",
+        "Because it rests on a result that differs between a good and a bad commit and can be repeated",
+        "Because agents cannot use git bisect"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "A diagnosis is worth its evidence: A can be rerun by anyone; B is a plausible guess with nothing to check.",
+      "misconceptions": [
+        "The author does not make evidence; an agent's bisection would count the same",
+        "Age is not evidence",
+        "",
+        "Agents can bisect when asked; this one was not and did not"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 4,
+      "session": 2,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-explain-how-to-review",
+      "type": "single",
+      "prompt": "Which 'how to review' section helps a maintainer with five minutes most?",
+      "options": [
+        "A list of all nine changed files in alphabetical order",
+        "A paragraph on how long the work took and which tools were used",
+        "The full agent transcript pasted under a heading",
+        "The rule function first, with its size and the criteria to read it against, then the one place that calls it"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "It tells the reviewer where the decision is, how much there is to read, and what to compare it with.",
+      "misconceptions": [
+        "Gives no order of reading and no idea where the rule is",
+        "Describes effort, not the change",
+        "Hands over raw material instead of a guide",
+        ""
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": 4,
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-explain-not-tested",
+      "type": "single",
+      "prompt": "A pull request description says: 'uv run pytest: 89 passed. Not tested: two customers moving into the same slot at the same moment.' What does the second sentence do for the reviewer?",
+      "options": [
+        "It turns an unknown gap into a decision the reviewer can take",
+        "It weakens the pull request and should be removed",
+        "It shows the author did not finish the work",
+        "It moves responsibility for the gap to the reviewer alone"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Every change has untested cases; naming one lets the reviewer accept it or ask for a test, and makes the rest more credible.",
+      "misconceptions": [
+        "",
+        "Hiding the gap does not close it",
+        "No change is tested for everything; stating the gap is part of finishing",
+        "The author still owns the change; the reviewer is informed"
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": 4,
+      "session": 3,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-explain-change-note",
+      "type": "single",
+      "prompt": "Which change note suits the venue staff who use the booking service?",
+      "options": [
+        "Adds POST /bookings/<id>/reschedule and Store.move_booking",
+        "Customers can move a booking to another time at the same venue, up to twice, and not in the last 24 hours",
+        "Refactors the policy module and adds twelve tests",
+        "Implements acceptance criteria AC1 to AC5 of the specification"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "It says what a person can now do and the limits they will meet, in their words.",
+      "misconceptions": [
+        "Written for developers: routes and methods",
+        "",
+        "Describes the work, not the change for users",
+        "Points to a document the reader has not seen"
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": 4,
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-rules-autonomy",
+      "type": "single",
+      "prompt": "A team's rules have four autonomy levels: off, suggest, one plan step per run, and whole task to a pull request. Which level fits a change to the refund rule?",
+      "options": [
+        "Whole task: the pipeline will catch any problem",
+        "One plan step per run, with no review until the end",
+        "Suggest: the agent proposes a diff and a person applies each change",
+        "Whichever level the developer prefers that day"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The refund rule is money, the high review tier, so the work starts at a low autonomy level with a person applying each change.",
+      "misconceptions": [
+        "Pipelines miss rule changes that tests do not cover",
+        "Removes the review that makes stepwise work safe",
+        "",
+        "The level follows the kind of work, not the person"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 4,
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    },
+    {
+      "id": "q-rules-data",
+      "type": "single",
+      "prompt": "A developer wants to paste a file of customer names and phone numbers into a hosted assistant to find duplicates. The team's rules are being drafted. Which rule handles this best?",
+      "options": [
+        "Personal data of customers never goes to a hosted model; use the synthetic seed data or a local script",
+        "Use good judgement with sensitive data",
+        "No file may ever be shown to an AI tool",
+        "Ask the assistant first whether it stores the data"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "It names the data, forbids the act and gives the alternative, so a person can follow it and be shown the line.",
+      "misconceptions": [
+        "",
+        "Leaves each person to define sensitive",
+        "Unworkable for a team that uses agents, so it will be ignored",
+        "The service's answer is not the organisation's policy"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 4,
+      "session": 4,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 30
+    }
+  ]
+}

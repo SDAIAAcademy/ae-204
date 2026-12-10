@@ -1,0 +1,9 @@
+تم تسجيل الحجز {{ booking.id }}.
+الموقع: {{ venue.name_ar }} ({{ venue.district }})
+التاريخ: {{ day }}، من {{ start }} إلى {{ end }}
+عدد الحضور: {{ booking.attendees }}
+الإجمالي شاملًا الضريبة: {{ total }} ريال
+العربون المطلوب خلال 24 ساعة: {{ deposit }} ريال
+{% if booking.purpose %}
+الغرض: {{ booking.purpose }}
+{% endif %}

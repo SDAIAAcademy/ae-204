@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1.4 · A plan with a check for every step · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D1_4_break_supplied_specification.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day1.html#lab-1-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 1.4</span>
+<h1>A plan with a check for every step</h1>
+<p>Break a supplied specification into small steps, each with a check that proves it is done.</p>
+<div class="meta"><span>25 minutes</span><span>Day 1</span><span>Session 4: Plans an agent can follow</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="1.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Break the agreed specification for moving a booking into a plan of small steps. Each step names its files, the criteria it covers and one command that proves it is done. On Day 2 an agent follows a plan like this one.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace (<code>hajz-labs/hajz</code>). The lab starts from a supplied specification, so it does not need your result of lab 1.3</li>
+    <li>AI policy: write the plan yourself; the code map below is all the help you need</li>
+  </ul>
+
+  <div class="step">
+    <h3>Read the specification and the modules it touches <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 1.4
+cat specs/reschedule.md
+cat docs/architecture.md</code></pre>
+    <p>For each criterion, find the module where its rule belongs. The architecture note says which module may do what: rules in <code>policy.py</code>, every change to a booking in <code>service.py</code>, SQL in <code>store.py</code>, HTTP shapes in <code>api.py</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the steps: change, files, criteria covered <span class="min">10 min</span></h3>
+    <p>Create <code>plans/reschedule.md</code>. Order the steps so that each one can be tested without the ones after it: the innermost rule first, the route last.</p>
+    <pre class="code" data-file="plans/reschedule.md"><code class="language-markdown">## Step 1: the rule
+- Change: what exists after this step that did not exist before
+- Files: src/hajz/policy.py, tests/test_policy.py
+- Covers: AC3, AC4
+- Check: `uv run pytest tests/test_policy.py -k reschedule`</code></pre>
+    <p>A step that needs more than four files is two steps. Every criterion, AC1 to AC5, is covered by at least one step.</p>
+  </div>
+
+  <div class="step">
+    <h3>Give each step one command as its check <span class="min">6 min</span></h3>
+    <p>The check is a command that fails before the step and passes after it. "Review the code" is not a check. Use <code>-k</code> to select the tests of the step by name, and make the last step run every gate: tests, linter, type checker.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check and commit <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py check 1.4
+git add -A
+git commit -m "Plan moving a booking"</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Mark each step with the autonomy you would allow an agent: <b>suggest</b> (it proposes a diff, you apply it) or <b>step</b> (it edits and runs the check, you review the diff). Which step touches money, and does that change your answer?</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>If step 2 fails its check, do you know which files to look at without reading step 3?</li>
+    <li>Which check would still pass if the agent implemented nothing?</li>
+    <li>Where is the count of earlier moves stored, and which step decides that?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>The reference plan has four steps: the rule (policy, AC3 and AC4), the service with two store methods and the audit action (AC1, AC2, AC4, AC5), the route with validation (AC1, AC5), the gates and the note. It is in <code>labs/kit/overlay/plan-reschedule/plans/reschedule.md</code> and is the start state of lab 2.4. Other good plans exist: accept any plan whose steps are independently testable.</p>
+    <p>The solution script proves the reference plan: on the branch where the feature is built, each of the four check commands runs and passes (4, 5 and 3 tests selected, then all gates). <code>labs/solutions/S1_4.py</code>.</p>
+    <p>Common errors: steps by layer with no test until the end ("write all code", "write all tests"); a check such as <code>uv run pytest</code> on step 1, which passes before the step is done because nothing selects the new tests; one step per criterion, which splits one function over three steps; forgetting where the number of moves comes from (the reference counts audit entries, so no column is added).</p>
+  </details>
+</article>
+<nav class="pager"><a href="D1_3_turn_product_owner.html" rel="prev">← Previous lab</a><a href="D2_1_write_context_file.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 345370f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"1.4","title":"A plan with a check for every step","summary":"Break a supplied specification into small steps, each with a check that proves it is done.","minutes":25,"day":1,"unit":"Day 1","session":4,"deck":"../slides/day1.html#lab-1-4","prev":"D1_3_turn_product_owner.html","next":"D2_1_write_context_file.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

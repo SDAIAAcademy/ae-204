@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="page" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Engineering with Coding Agents · SDAIA Academy</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<meta name="description" content="Direct a coding agent through specify, plan, execute and verify, and stay accountable for every merged line">
+<link rel="icon" href="_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="index.md">
+<link rel="describedby" href="llms.txt">
+<link rel="stylesheet" href="_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo" id="logo"></div><nav><a href="slides/day1.html">Slides</a><a href="practice.html">Practice</a><a href="index.md" type="text/markdown">Markdown</a></nav></div>
+<div class="kicker">AI Engineering Track · SDAIA Academy · AE-204</div>
+<h1>Software Engineering with Coding Agents<span class="sub ar" lang="ar" dir="rtl">هندسة البرمجيات باستخدام وكلاء البرمجة</span></h1>
+<p>Direct a coding agent through specify, plan, execute and verify, and stay accountable for every merged line</p>
+<div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>26 hours</span><span>Level 200</span><span>AI Engineering · Assistant badge</span></div>
+</div>
+</header>
+<main class="wrap">
+<h2>About the course</h2>
+<p>Participants build and change software by directing coding agents while staying accountable for every merged line. On the booking-service repository of a fictional government digital-services unit, they read and debug code by hand, write a specification and a plan before delegating, make the repository agent-ready with a short context file, a skill and test commands, run an agent with scoped permissions in an isolated worktree, review its changes by risk, add property-based and mutation tests, scan generated code and dependencies for vulnerabilities, and gate everything in continuous integration. One assessed checkpoint is done without AI.</p>
+<p><b>Who it is for:</b> Practitioners. Graduates and early-career developers who have completed the FN courses or passed the placement test, and software engineers moving into AI work.</p>
+<p><b>Format:</b> Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task</p>
+<h2>The case study</h2>
+<div class="note info"><b>Sahat Digital Services Unit.</b> Sahat Digital Services Unit is a fictional government unit that runs Hajz, the venue-booking service for a city's public halls, sports courts and meeting rooms: a Python code base with pricing, refund and booking rules, seeded defects, a vulnerable dependency and a stale README. Every lab changes Hajz from its own tagged branch, most of them with Sanad, a small open coding agent shipped with the course; all data is synthetic and every commit id is the same on every machine.</div>
+<h2>The course</h2>
+<div class="day">
+<div class="day-head c-teal"><div><div class="t">Day 1 · 4 sessions · 4 labs</div><h3>Read, specify, plan</h3></div><a class="btn" href="slides/day1.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>How a coding agent works</b><br>The model and tool loop, how an agent searches and spends context, subagents, and the three ways a run goes wrong<ul><li>Describe a coding agent as a model in a loop with tools</li><li>Classify each step of a transcript as search, read, edit or test</li><li>Recognise over-engineering, stopping short and destructive actions in a run</li></ul></td><td><a href="labs/D1_1_annotate_recorded_agent.html">Lab 1.1 · Annotate a recorded agent run</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>2</td><td><b>Reading code by hand (assessed AI-off checkpoint)</b><br>Tracing a request, predicting output, debugging with a failing test and reading a diff, with no assistant<ul><li>Trace a request through the modules it visits</li><li>Predict what a function returns before running it</li><li>Locate the cause of a failing test and fix it by hand</li></ul></td><td><a href="labs/D1_2_trace_booking_request.html">Lab 1.2 · Trace a booking request to a failing test</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>3</td><td><b>From request to specification</b><br>From a product owner's words to acceptance criteria that can be checked, and when not to use an agent<ul><li>Rewrite a request as acceptance criteria in given, when, then form</li><li>Separate what is in scope, out of scope and still open</li><li>Decide when a task should not go to an agent</li></ul></td><td><a href="labs/D1_3_turn_product_owner.html">Lab 1.3 · A specification with five acceptance criteria</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>4</td><td><b>Plans an agent can follow</b><br>Decomposing a specification into small steps an agent can follow, each with a command that proves it<ul><li>Break a specification into steps of a few files each</li><li>Give every step a check that is one command</li><li>Estimate which steps need a person and which an agent can take</li></ul></td><td><a href="labs/D1_4_break_supplied_specification.html">Lab 1.4 · A plan with a check for every step</a> <span class="muted">(25 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-cyan"><div><div class="t">Day 2 · 4 sessions · 4 labs</div><h3>Make the repository agent-ready</h3></div><a class="btn" href="slides/day2.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Context files that stay short</b><br>What a context file is for, what belongs in it, and what stale documentation costs an agent<ul><li>Write a context file with build, test and style commands</li><li>Decide what belongs in the file and what does not</li><li>Measure what the file saves in an agent's steps</li></ul></td><td><a href="labs/D2_1_write_context_file.html">Lab 2.1 · A context file under 100 lines</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>2</td><td><b>Skills and hooks</b><br>A recurring task packaged as a skill, checks that run whatever the model decides, and where tool servers fit<ul><li>Package a recurring task as a skill an agent loads on demand</li><li>Add a hook that runs a check after every edit</li><li>Choose between a context file, a skill, a hook and a tool server</li></ul></td><td><a href="labs/D2_2_package_recurring_task.html">Lab 2.2 · A skill and a linter hook</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>3</td><td><b>Permissions, sandboxes and secrets</b><br>Levels of autonomy, permission scopes, worktrees and containers, secrets, and instructions hidden in repository content<ul><li>Run an agent in a worktree apart from your own checkout</li><li>Scope what an agent may read, run and reach on the network</li><li>Confirm each limit from the transcript</li></ul></td><td><a href="labs/D2_3_run_agent_separate.html">Lab 2.3 · A worktree, an allow-list and a secret out of reach</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>4</td><td><b>Executing in small steps</b><br>One plan step, one diff, one review: how to execute with an agent and when to stop it<ul><li>Delegate one plan step at a time with its check</li><li>Review each diff against the step before the next begins</li><li>Reject a change the plan did not ask for</li></ul></td><td><a href="labs/D2_4_have_agent_implement.html">Lab 2.4 · Two plan steps, reviewed one at a time</a> <span class="muted">(25 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-coral"><div><div class="t">Day 3 · 4 sessions · 4 labs</div><h3>Verify and review</h3></div><a class="btn" href="slides/day3.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Tests as the contract</b><br>Acceptance tests written first as the contract, protected from the agent, with type checks and linters beside them<ul><li>Write acceptance tests from a specification before any code</li><li>Protect the tests so an agent cannot change them</li><li>Use type checks and linters as part of the contract</li></ul></td><td><a href="labs/D3_1_write_acceptance_tests.html">Lab 3.1 · Acceptance tests first, then the agent</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>2</td><td><b>Property-based and mutation testing</b><br>Properties that hold for every input, shrinking to the smallest failing case, and mutants that show what no test checks<ul><li>Write property-based tests for a pricing rule</li><li>Run mutation testing and read the survivors</li><li>Report what the original tests missed</li></ul></td><td><a href="labs/D3_2_add_property_tests.html">Lab 3.2 · Properties and mutants on the pricing rule</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>3</td><td><b>Reviewing by risk</b><br>Risk tiers for changes, a review checklist, and the three decisions a reviewer can take<ul><li>Assign a risk tier to a change by what it touches</li><li>Apply a review checklist to an agent's pull request</li><li>Decide merge, revise or reject and give the reasons</li></ul></td><td><a href="labs/D3_3_review_three_agent.html">Lab 3.3 · Three agent pull requests, three decisions</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>4</td><td><b>Security of generated code</b><br>Scanning generated code, auditing dependencies and the supply chain, and what to do with a secret that was committed<ul><li>Scan a change for insecure code and written secrets</li><li>Audit dependencies for known vulnerabilities</li><li>Fix the findings and say what a fix does not undo</li></ul></td><td><a href="labs/D3_4_scan_changes_dependencies.html">Lab 3.4 · Scan, audit and fix a vulnerable change</a> <span class="muted">(25 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-purple"><div><div class="t">Day 4 · 4 sessions · 4 labs</div><h3>Integrate and deliver</h3></div><a class="btn" href="slides/day4.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Continuous integration as the gate</b><br>Pipeline stages, required checks and fast feedback: continuous integration as the gate for every change<ul><li>Write a pipeline with tests, type checks, a scan and an audit</li><li>Order the stages so the first failure arrives fast</li><li>Show the pipeline failing on a vulnerable change and passing after the fix</li></ul></td><td><a href="labs/D4_1_build_pipeline_tests.html">Lab 4.1 · A pipeline that stops a vulnerable change</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>2</td><td><b>Debugging a regression</b><br>A test that reproduces, bisection over the history, and a diagnosis that rests on evidence<ul><li>Write a test that reproduces a reported regression</li><li>Find the first bad commit with bisection</li><li>Compare a diagnosis by evidence with an agent's diagnosis</li></ul></td><td><a href="labs/D4_2_locate_regression_tests.html">Lab 4.2 · Bisect a regression, then ask the agent</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>3</td><td><b>Explaining a change</b><br>A pull request description and a change note a maintainer can act on in five minutes, and release notes<ul><li>Write a pull request description a maintainer can review in five minutes</li><li>State how a change was verified and what was not tested</li><li>Write a change note for the people who use the service</li></ul></td><td><a href="labs/D4_3_write_pull_request.html">Lab 4.3 · A pull request description and a change note</a> <span class="muted">(25 min)</span></td></tr>
+<tr><td>4</td><td><b>Team rules for agent use</b><br>Autonomy levels, review tiers, what never goes to an agent, estimating agent work, and the capstone choice<ul><li>Draft team rules that set autonomy levels and review tiers</li><li>State which data and decisions never go to an agent or a hosted model</li><li>Choose a capstone feature and draft its first criteria</li></ul></td><td><a href="labs/D4_4_draft_team_s.html">Lab 4.4 · The team's agent-use rules</a> <span class="muted">(25 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-amber"><div><div class="t">Capstone</div><h3>Capstone project presentations</h3></div><a class="btn" href="slides/capstone.html">Open the slides</a></div>
+<div class="scroll"><table><tr><td>A feature delivered through the full cycle to one of three supplied repositories or an approved open-source project, submitted as a public repository or pull request with specification, plan, agent transcripts, tests and pipeline results, and a README reporting mutation score and review findings, followed by an eight-minute defence and four minutes of questions</td></tr></table></div>
+</div>
+<h2>Capstone</h2>
+<div class="two">
+<div><p>A feature delivered through the full cycle to one of three supplied repositories or an approved open-source project, submitted as a public repository or pull request with specification, plan, agent transcripts, tests and pipeline results, and a README reporting mutation score and review findings, followed by an eight-minute defence and four minutes of questions</p><p><b>What you submit:</b> A public repository, or a pull request to an approved open-source project, that holds the specification, the plan, the agent transcripts, the tests and the pipeline results, with a README that reports the mutation score before and after and the review findings. Then an eight-minute live defence and four minutes of questions, in which the participant explains a diff the assessor selects and predicts what a failing test will report.</p><p><b>Format:</b> 8 min talk and demo · 4 min Q&amp;A</p></div>
+<div><h3>Rubric</h3><div class="bar c-teal"><span>Specification and plan<i style="--w:80%"></i></span><b>20%</b></div><div class="bar c-cyan"><span>Agent configuration and permissions<i style="--w:60%"></i></span><b>15%</b></div><div class="bar c-coral"><span>Tests and mutation score<i style="--w:100%"></i></span><b>25%</b></div><div class="bar c-purple"><span>Review and security findings<i style="--w:80%"></i></span><b>20%</b></div><div class="bar c-amber"><span>Pipeline and change note<i style="--w:80%"></i></span><b>20%</b></div></div>
+</div>
+<h2>Outcomes</h2>
+<p>By the end of the course, participants can:</p>
+<div class="day"><div class="scroll"><table>
+<tr><th></th><th>Outcomes</th><th>Level</th><th>Evidence</th></tr>
+<tr><td><b>LO1</b></td><td>Analyse an unfamiliar code base by hand to trace a request path and locate the cause of a failing test, given the booking-service repository, one failing test and no AI assistance</td><td>Applied</td><td>a written trace and a fix that makes the test pass in a supervised session</td></tr>
+<tr><td><b>LO2</b></td><td>Draft a specification with acceptance criteria and a plan of small, verifiable steps before delegating work to an agent, given a feature request written by a non-technical product owner</td><td>Applied</td><td>a specification file and a plan that the assessor checks against the merged change</td></tr>
+<tr><td><b>LO3</b></td><td>Configure a repository for agent work with a short context file, one reusable skill, scoped permissions and commands for tests and linting, given the booking repository and an open-source or commercial coding agent</td><td>Applied</td><td>a configuration commit and an agent transcript showing the agent running the tests before it proposes a change</td></tr>
+<tr><td><b>LO4</b></td><td>Test agent-written code with unit, property-based and mutation tests and report what the original tests missed, given an agent-produced pull request that changes a pricing rule</td><td>Applied</td><td>a test report with the mutation score before and after and each surviving mutant explained</td></tr>
+<tr><td><b>LO5</b></td><td>Apply a risk-based review checklist to agent pull requests, including security scanning of the change and its dependencies, given three pull requests with seeded defects, one vulnerable dependency and one hard-coded secret</td><td>Applied</td><td>review comments that find at least four of the five seeded problems, with a merge, revise or reject decision for each</td></tr>
+<tr><td><b>LO6</b></td><td>Configure continuous integration that runs tests, type checks, security scans and a dependency audit on every change, given a repository with no pipeline</td><td>Applied</td><td>a pipeline run that fails on a seeded vulnerable change and passes after the fix</td></tr>
+<tr><td><b>LO7</b></td><td>Deliver a feature through the specify, plan, execute and verify cycle with an agent and defend each design decision to a reviewer, given a new feature request, the configured repository and a fixed time box</td><td>Performance</td><td>a merged pull request with specification, agent transcript, tests and a change note, defended live</td></tr>
+</table></div></div>
+<h2>Tools</h2>
+<div class="grid">
+<div class="card c-teal"><h3>Coding agent</h3><p>goose · OpenCode · Claude Code · Codex · GitHub Copilot</p></div>
+<div class="card c-cyan"><h3>Agent configuration conventions</h3><p>AGENTS.md · Agent Skills</p></div>
+<div class="card c-coral"><h3>Language model for the agent</h3><p>a free hosted open-weight model · a locally served open-weight model · any commercial API</p></div>
+<div class="card c-purple"><h3>Unit and property-based testing</h3><p>pytest · Hypothesis</p></div>
+<div class="card c-green"><h3>Mutation testing</h3><p>mutmut · Cosmic Ray</p></div>
+<div class="card c-teal"><h3>Linting and type checking</h3><p>Ruff · mypy · Pyright</p></div>
+<div class="card c-cyan"><h3>Security and dependency scanning</h3><p>Semgrep · Bandit · pip-audit</p></div>
+<div class="card c-coral"><h3>Continuous integration</h3><p>GitHub Actions · GitLab CI</p></div>
+<div class="card c-purple"><h3>Isolation for agent work</h3><p>Git worktrees · containers</p></div>
+</div>
+<h2>Before you start</h2>
+<h3>Prerequisites</h3>
+<ul><li>FN-101 Python for Data and AI Work</li><li>FN-102 Command Line, Git and Reproducible Projects</li><li>Uses Git branches and pull requests</li><li>Reads and writes Python tests</li></ul>
+<div class="note tip">The labs are pages in your browser, linked from the table above and from the slides.</div>
+<h2>Sources</h2>
+<h3>National references</h3>
+<ul><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf">Data Classification Policy (National Data Management Office, SDAIA)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf">Personal Data Protection Law</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf">Implementing Regulation of the Personal Data Protection Law</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf">Generative AI Guideline for Government (SDAIA)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf">Principles of AI Ethics (SDAIA)</a></li></ul>
+<h3>Coding agents and their conventions</h3>
+<ul><li><a href="https://agents.md/">AGENTS.md, the context-file convention</a></li><li><a href="https://agentskills.io/">Agent Skills, the skill-folder convention</a></li><li><a href="https://modelcontextprotocol.io/">Model Context Protocol (tool servers)</a></li><li><a href="https://github.com/block/goose">goose, an open-source coding agent</a></li><li><a href="https://github.com/sst/opencode">OpenCode, an open-source coding agent</a></li><li><a href="https://code.claude.com/docs/en/overview">Claude Code documentation</a></li><li><a href="https://github.com/openai/codex">Codex, a coding agent</a></li><li><a href="https://github.com/features/copilot">GitHub Copilot</a></li><li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP Top 10 for Large Language Model Applications</a></li></ul>
+<h3>Testing and verification</h3>
+<ul><li><a href="https://docs.pytest.org/en/stable/">pytest documentation</a></li><li><a href="https://github.com/HypothesisWorks/hypothesis">Hypothesis, property-based testing for Python</a></li><li><a href="https://mutmut.readthedocs.io/en/latest/">mutmut, a mutation tester</a></li><li><a href="https://cosmic-ray.readthedocs.io/en/latest/">Cosmic Ray, a mutation tester</a></li><li><a href="https://docs.astral.sh/ruff/">Ruff, a linter and formatter</a></li><li><a href="https://mypy.readthedocs.io/en/stable/">mypy, a type checker</a></li><li><a href="https://microsoft.github.io/pyright/">Pyright, a type checker</a></li><li><a href="https://docs.astral.sh/uv/">uv, the Python project manager the labs use</a></li></ul>
+<h3>Security scanning and integration</h3>
+<ul><li><a href="https://bandit.readthedocs.io/en/latest/">Bandit, a security linter for Python</a></li><li><a href="https://github.com/pypa/pip-audit">pip-audit, an auditor of Python dependencies</a></li><li><a href="https://github.com/raimon49/pip-licenses">pip-licenses, a lister of the licences of installed Python packages</a></li><li><a href="https://github.com/semgrep/semgrep">Semgrep, a static analysis tool</a></li><li><a href="https://docs.github.com/en/actions">GitHub Actions documentation</a></li><li><a href="https://docs.gitlab.com/ci/">GitLab CI/CD documentation</a></li><li><a href="https://git-scm.com/docs/git-worktree">git worktree</a></li><li><a href="https://git-scm.com/docs/git-bisect">git bisect</a></li></ul>
+<h2>Files and links</h2>
+<div class="files">
+<a href="practice.html"><b>practice.html</b><span>Practice questions with feedback</span></a>
+<a href="index.md"><b>index.md</b><span>This page as Markdown, for an AI assistant</span></a>
+<a href="llms.txt"><b>llms.txt</b><span>The course for AI assistants (llms.txt)</span></a>
+<a href="https://github.com/SDAIAAcademy/ae-204"><b>SDAIAAcademy/ae-204</b><span>The course repository</span></a>
+</div>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 345370f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"index.html"},"ai":{"context":{"course":"context/course.md","courseJs":"context/course.js","day":null,"llms":"llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="_engine/academy.js"></script>
+</body>
+</html>

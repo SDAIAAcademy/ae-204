@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1.3 · A specification with five acceptance criteria · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D1_3_turn_product_owner.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day1.html#lab-1-3">Back to the slides</a></nav></div>
+<span class="tag">Lab 1.3</span>
+<h1>A specification with five acceptance criteria</h1>
+<p>Turn a product owner's feature request into a specification with five acceptance criteria.</p>
+<div class="meta"><span>25 minutes</span><span>Day 1</span><span>Session 3: From request to specification</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="1.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Turn a request written by the product owner of Hajz, into a specification with five acceptance criteria that a test, a reviewer or an agent can check.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace (<code>hajz-labs/hajz</code>)</li>
+    <li>AI policy: write the first version yourself. An assistant may criticise it afterwards (the stretch); it does not write it</li>
+  </ul>
+
+  <div class="step">
+    <h3>Read the request; list what cannot be checked <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 1.3
+cat requests/reschedule.md</code></pre>
+    <p>Underline every phrase nobody could test as written ("quickly and easily", "fair about the price", "not open to abuse", "last-minute"). For each one, write the question you would ask the product owner. Your trainer plays her: ask.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write five criteria as given, when, then <span class="min">12 min</span></h3>
+    <p>Create <code>specs/reschedule.md</code>. Each criterion has a heading <code>### AC1: ...</code> and three parts. State limits as numbers and answers as the status and error code a caller sees.</p>
+    <pre class="code" data-file="specs/reschedule.md"><code class="language-markdown">### AC3: too late
+- Given the booking starts less than 24 hours from now
+- When the customer asks for any move
+- Then the answer is 422 `reschedule_too_late` and the booking is unchanged</code></pre>
+    <p>Cover the success case, a taken slot, the two limits against abuse, and the price. Read <code>docs/tariff.md</code> and <code>src/hajz/policy.py</code> for the rules that already exist; do not invent a rule that contradicts them.</p>
+  </div>
+
+  <div class="step">
+    <h3>Add out of scope and open questions <span class="min">5 min</span></h3>
+    <p>Two more sections: <code>## Out of scope</code> (what this change does not do, so nobody builds it by accident) and <code>## Open questions</code> (what the product owner has not decided, each with her answer once you have it).</p>
+  </div>
+
+  <div class="step">
+    <h3>Check and commit <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py check 1.3
+git add -A
+git commit -m "Specify moving a booking"</code></pre>
+    <p>The check looks at the form: five criteria, three parts each, no word that cannot be checked, limits as numbers. Whether the criteria are the right ones is for your trainer and for the product owner.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Now an assistant may help, as a critic. Give it your specification and ask the question below. Add what it finds to your open questions.</p>
+    <div class="prompt" data-tool="Chat assistant">Here is a specification with five acceptance criteria. Do not rewrite it. List the behaviours a developer would have to guess because no criterion decides them: <span class="ph">paste specs/reschedule.md</span></div>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Could two developers read each criterion and write the same test?</li>
+    <li>Which sentence of the request became a number, and who chose the number?</li>
+    <li>What happens to a cancelled booking that somebody tries to move? Does your specification say?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>You are the product owner. Her answers: moves are allowed until 24 hours before the current start; at most two moves per booking; same venue only; the price is that of the new slot and the customer is told the difference; a cancelled booking cannot be moved; no notice to the customer in this change; payment of the difference belongs to the payment team.</p>
+    <p>The reference specification is in the kit (<code>labs/kit/overlay/spec-reschedule/specs/reschedule.md</code>) and is the start state of labs 1.4, 2.4 and 4.3. Evidence for LO2 is the specification file; you check it later against the merged change.</p>
+    <p>Common errors: a criterion that restates the request ("the customer can move a booking easily"); "then it works"; a criterion for the user interface, which Hajz does not have; forgetting that the booking's own slot must not count as taken when it moves by an hour. The solution script shows a draft that fails the check: <code>labs/solutions/S1_3.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D1_2_trace_booking_request.html" rel="prev">← Previous lab</a><a href="D1_4_break_supplied_specification.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 345370f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"1.3","title":"A specification with five acceptance criteria","summary":"Turn a product owner's feature request into a specification with five acceptance criteria.","minutes":25,"day":1,"unit":"Day 1","session":3,"deck":"../slides/day1.html#lab-1-3","prev":"D1_2_trace_booking_request.html","next":"D1_4_break_supplied_specification.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

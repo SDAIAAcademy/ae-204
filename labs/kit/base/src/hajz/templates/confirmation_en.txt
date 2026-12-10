@@ -1,0 +1,9 @@
+Booking {{ booking.id }} is registered.
+Venue: {{ venue.name }} ({{ venue.district }})
+Date: {{ day }}, {{ start }} to {{ end }}
+Attendees: {{ booking.attendees }}
+Total with VAT: SAR {{ total }}
+Deposit to pay within 24 hours: SAR {{ deposit }}
+{% if booking.purpose %}
+Purpose: {{ booking.purpose }}
+{% endif %}

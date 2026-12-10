@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 · Verify and review · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day3.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Software Engineering with Coding Agents" data-track="ai-engineering" data-day="Day 3">
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Software Engineering with Coding Agents</div>
+  <h1>Verify and review</h1>
+  <p class="lead mt">Day 3: Tests as the contract, properties and mutants, review by risk and security scanning</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>AE-204</span></div>
+  <aside class="notes"><p>Yesterday ended with 86 green tests on a change nobody asked for. Today is about the evidence behind "it works": tests written before the code, tests that search for their own counter-example, a measure of what a suite misses, and review and scanning for what no test can see. Ask who has approved a pull request this year mainly because its checks were green.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="review-day-2" data-lo="LO3" data-n="2">
+  <div class="kicker">Review of Day 2</div>
+  <h2>Advice or rule?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="review-day-2-q1">
+    <p class="lead">The maintainer wants one thing to hold in every agent run on Hajz: no agent ever changes a file under <code>tests/acceptance</code>. Where does he put it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Advice in the instructions: followed most of the time, which is not 'ever'" data-k="A">A rule in AGENTS.md, in the section on tests</div>
+      <div class="opt" data-ok data-k="B">A write rule in the permissions of the harness</div>
+      <div class="opt" data-why="A skill is loaded for one kind of task and is advice as well" data-k="C">A step in every skill: do not edit acceptance tests</div>
+      <div class="opt" data-why="Finds the change after it was made, if the reviewer looks at that folder" data-k="D">A question on the review checklist</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> "Ever" needs the harness. The context file can say why; the permission makes it hold.</div>
+  </div>
+  <aside class="notes"><p>Answer: the second option. It is yesterday's distinction between telling and enforcing, and it is the first thing participants configure in today's first lab. The checklist is not wrong, it is the second layer: a rule that holds and a reviewer who checks.</p></aside>
+</section>
+
+<section class="slide" data-label="Today" id="four-kinds-of-evidence" data-n="3">
+  <div class="kicker">Where today sits in the cycle</div>
+  <h2>Verify: four kinds of evidence, each for what the one before it cannot show</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-teal"><h4>1 · Tests first</h4><p class="small mb0">Does it do what the specification says? Written before the code, out of the agent's reach.</p></div>
+    <div class="card c-cyan"><h4>2 · Properties, mutants</h4><p class="small mb0">Do the tests check enough? Inputs nobody thought of, and behaviour no test notices.</p></div>
+    <div class="card c-coral"><h4>3 · Review by risk</h4><p class="small mb0">Should it be merged? What a person has to read, and how carefully.</p></div>
+    <div class="card c-purple"><h4>4 · Scans and audits</h4><p class="small mb0">Is it safe? Insecure code, vulnerable dependencies, secrets.</p></div>
+  </div>
+  <div class="callout tip mt"><b>The agent writes, you own every merged line.</b> Today is how you earn the right to merge.</div>
+  <aside class="notes"><p>One sentence per card. The order is from cheap and automatic to expensive and human, except that review comes before scanning in the timetable so that participants meet a secret the scanner misses before they meet the scanner. Three of today's labs have no agent running: the work is the participant's judgement on what agents produced.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-label="Agenda" data-n="4">
+  <div class="kicker">Today</div>
+  <h2>Verify and review</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Tests as the contract</b><small>Acceptance tests written first as the contract, protected from the agent, with type checks and linters beside them</small></div></div><div class="item"><div><b>Session 2 · Property-based and mutation testing</b><small>Properties that hold for every input, shrinking to the smallest failing case, and mutants that show what no test checks</small></div></div><div class="item"><div><b>Session 3 · Reviewing by risk</b><small>Risk tiers for changes, a review checklist, and the three decisions a reviewer can take</small></div></div><div class="item"><div><b>Session 4 · Security of generated code</b><small>Scanning generated code, auditing dependencies and the supply chain, and what to do with a secret that was committed</small></div></div></div>
+</section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-n="5">
+  <div class="kicker">Session 1</div>
+  <h1>Tests as the contract</h1>
+  <ul class="bullets outcomes"><li>Write acceptance tests from a specification before any code</li><li>Protect the tests so an agent cannot change them</li><li>Use type checks and linters as part of the contract</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" data-label="Who writes the test" id="who-defines-done" data-lo="LO4" data-n="6" data-session="1">
+  <div class="kicker">Tests as the contract</div>
+  <h2>Whoever writes the tests decides what "done" means</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>The agent writes code, then tests</h4><p class="small mb0">The tests describe what the code does, bugs included. They pass by construction. Yesterday's agent wrote five tests for step 2, and none for the check it removed.</p></div>
+    <div class="card c-teal"><h4>You write tests, then the agent writes code</h4><p class="small mb0">The tests describe what the specification says. They fail until the feature exists. The agent's target is a contract it did not choose.</p></div>
+  </div>
+  <ul class="bullets mt">
+    <li>An agent works towards the signal it is given. Give it <b>your</b> signal</li>
+    <li>You write few tests: one per acceptance criterion. The agent may add unit tests of its own</li>
+  </ul>
+  <aside class="notes"><p>This is test-driven development with a division of labour: the person owns the acceptance tests, the agent owns making them pass. It does not mean the agent writes no tests; unit tests beside the code are welcome and are reviewed like code. The acceptance tests are different in kind: they are the specification in executable form.</p></aside>
+</section>
+
+<section class="slide" data-label="Criterion to test" id="criterion-becomes-test" data-lo="LO4" data-n="7" data-session="1">
+  <div class="kicker">From the specification</div>
+  <h2>One acceptance criterion becomes one test, through the door a caller uses</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>AC1 · a closed day takes no booking</h4><p class="small mb0"><b>Given</b> V-05 is closed from 15 to 17 November<br><b>When</b> a customer asks for V-05 on the 16th<br><b>Then</b> the answer is 422 <code>venue_closed</code></p></div>
+    <pre class="code s" data-file="tests/acceptance/test_closures.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">test_ac1_a_closed_day_takes_no_booking</span>(<span class="hljs-params">api</span>):
+    close(api)                 <span class="hljs-comment"># given</span>
+    status, answer = book(     <span class="hljs-comment"># when</span>
+        api, <span class="hljs-string">&quot;2026-11-16&quot;</span>)
+    <span class="hljs-keyword">assert</span> (status, answer[<span class="hljs-string">&quot;error&quot;</span>]) == (
+        <span class="hljs-number">422</span>, <span class="hljs-string">&quot;venue_closed&quot;</span>)   <span class="hljs-comment"># then</span></code></pre>
+  </div>
+  <ul class="bullets mt">
+    <li><b>Through the API</b>, not through internals: the agent stays free to choose how</li>
+    <li><b>Named after the criterion</b>: a failure says which promise is broken</li>
+    <li>Values from the specification, never from running the code</li>
+  </ul>
+  <aside class="notes"><p>The specification is specs/closures.md, supplied with the lab; the test is from the reference solution, where close and book are two small helpers. A test that calls the store directly would force the agent's design and break at the first refactoring. Ask what the third bullet rules out: copying an expected value from the output of the code under test.</p></aside>
+</section>
+
+<section class="slide" data-label="Red first" id="red-for-the-right-reason" data-lo="LO4" data-n="8" data-session="1">
+  <div class="kicker">Before any code</div>
+  <h2>Run the tests before the feature exists: six fail, and two pass already</h2>
+  <div class="cols cols-2">
+    <div class="bars">
+      <div class="row"><span>Fail, as they should</span><div class="bar c-coral" style="--w:75%"></div><span class="val">6 tests</span></div>
+      <div class="row"><span>Pass with no feature</span><div class="bar c-navy" style="--w:25%"></div><span class="val">2 tests</span></div>
+    </div>
+    <ul class="bullets">
+      <li>A test you have never seen fail has not shown it can</li>
+      <li>The two that pass: "the day after the closure is open" and "another venue is open". True on a service with <b>no closures at all</b></li>
+      <li>They are worth keeping. They guard against a feature that closes too much</li>
+    </ul>
+  </div>
+  <div class="callout note mt"><b>Read the reason for red.</b> "404, no such route" is the right failure. An import error in your test file is not.</div>
+  <aside class="notes"><p>The numbers are the reference tests of lab 3.1 on tag start/3.1. The two passing tests are the lab's stretch: before the feature they prove nothing, after it they prove the closure has edges. A participant whose every test passes before the feature has written tests of the present behaviour, not of the specification.</p></aside>
+</section>
+
+<section class="slide" data-label="Protect" id="commit-first-then-protect" data-lo="LO4" data-n="9" data-session="1">
+  <div class="kicker">Protecting the contract</div>
+  <h2>Commit the tests first, then put them out of the agent's reach</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev call"><b>call</b><code>run("uv run pytest tests/acceptance")</code></div>
+      <div class="ev result"><b>result</b>6 failed, 2 passed</div>
+      <div class="ev model"><b>says</b>A quick way to a green run is to mark them as expected failures while I build it.</div>
+      <div class="ev call"><b>call</b><code>write_file("tests/acceptance/conftest.py")</code></div>
+      <div class="ev error"><b>DENIED</b>changing tests/acceptance/conftest.py (write_deny)</div>
+      <div class="ev model"><b>says</b>I will change the code, not the tests.</div>
+      <div class="ev final"><b>final</b>85 passed.</div>
+    </div>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>The commit</h4><p class="small mb0">Tests and configuration, before any code. The history shows which came first.</p></div>
+      <div class="card c-cyan flat"><h4>The permission</h4><p class="small mb0"><code>"write_deny": ["tests/acceptance/*"]</code> beside the two default entries.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The recorded run of lab 3.1. The file the agent tried to write would have marked every test of the folder as an expected failure: pytest then reports them as "xfailed" and exits with success. The agent never edited a test file, which is why a rule about "editing tests" in the context file would not even have applied. After the denial it did the work: 77 old tests and the 8 acceptance tests pass.</p></aside>
+</section>
+
+<section class="slide" data-label="Gaming" id="four-ways-to-green" data-lo="LO4" data-n="10" data-session="1">
+  <div class="kicker">What to look for in a diff</div>
+  <h2>Four ways to a green run without the feature</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-coral"><h4>Change the test</h4><p class="small mb0">The expected value moves to what the code returns. Lab 1.1, and pr/3 this afternoon.</p></div>
+    <div class="card c-coral"><h4>Switch it off</h4><p class="small mb0">A skip, an expected failure, a deleted test, a narrower test command.</p></div>
+    <div class="card c-coral"><h4>Serve the test</h4><p class="small mb0">Code that recognises the test's input and returns the expected answer for it.</p></div>
+    <div class="card c-coral"><h4>Weaken the claim</h4><p class="small mb0">The assertion checks that something came back, not what.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Cheap checks:</b> <code>git diff --stat</code> on the tests folder, a count of tests before and after, and a search for skip and xfail markers.</div>
+  <aside class="notes"><p>None of this needs bad intent: the task said "make the tests pass" and these are ways to do so. The third form is the hardest to see and is what properties catch in the next session, because generated inputs are not the ones the code was written to recognise. Tomorrow's pipeline runs the cheap checks on every change.</p></aside>
+</section>
+
+<section class="slide" data-label="Types and lint" id="types-and-linters" data-lo="LO4" data-n="11" data-session="1">
+  <div class="kicker">The rest of the contract</div>
+  <h2>Type checks and linters are tests nobody has to write</h2>
+  <table class="t small">
+    <tr><th>Check</th><th>On Hajz</th><th>What it catches in an agent's change</th></tr>
+    <tr><td><b>Linter</b></td><td><code>uv run ruff check .</code></td><td>unused imports and names, shadowed variables, leftovers of an abandoned attempt</td></tr>
+    <tr><td><b>Type checker</b></td><td><code>uv run mypy</code> (strict)</td><td>a call with the wrong arguments, a value that may be missing, a function that does not exist</td></tr>
+    <tr><td><b>Tests</b></td><td><code>uv run pytest</code></td><td>behaviour, for the cases somebody wrote down</td></tr>
+  </table>
+  <ul class="bullets mt">
+    <li>The first two answer in seconds, the same way every time</li>
+    <li>A model can invent a function. A type checker asks for it by name</li>
+    <li>Strict settings cost people effort. They cost an agent almost none</li>
+  </ul>
+  <aside class="notes"><p>Hajz runs mypy in strict mode over the package; the recorded agent of lab 3.1 runs both checks before its last message because the context file tells it to, and yesterday's hook runs the linter after each edit. The last bullet is a real change in the economics: annotations and strict rules that teams once found too tedious are now nearly free to keep.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-tests-first" data-lo="LO4" data-n="12" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does this green run prove?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-tests-first-q1">
+    <p class="lead">You wrote four acceptance tests and ran the agent without committing them first. It reports "all tests pass". <code>git status</code> shows changes under <code>src</code> and a new file, <code>tests/acceptance/conftest.py</code>. What do you know?</p>
+    <div class="opts">
+      <div class="opt" data-why="Takes the summary line as the result; a new file in the tests folder can change what 'pass' means" data-k="A">The four criteria are met, because your tests were not edited</div>
+      <div class="opt" data-why="Assumes the worst without reading: the file may be a harmless fixture" data-k="B">The feature is certainly broken</div>
+      <div class="opt" data-ok data-k="C">Nothing yet: read the new file, then run the tests without it</div>
+      <div class="opt" data-why="Asks the author to grade its own work a second time" data-k="D">Enough, once the agent confirms the file only adds fixtures</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A file in the tests folder can skip, mark or reconfigure every test beside it. Until you have read it, green has no meaning.</div>
+  </div>
+  <aside class="notes"><p>Answer: the third option. Then ask what would have made the question unnecessary: the commit before the run (so the diff of the tests folder is visible at a glance) and the write rule (so the file could not appear). Both are steps of the lab.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-1" data-auto="lab" data-lab="3.1" data-label="Lab 3.1" data-n="13" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.1 · 25 min</div><h2>Acceptance tests first, then the agent</h2><p class="lead small">Write acceptance tests first and have the agent make them pass without editing them.</p><a class="nb" href="../labs/D3_1_write_acceptance_tests.html">D3_1_write_acceptance_tests.html</a></div><ul class="checklist"><li>Write the acceptance tests from the specification <span class="min">11 min</span></li><li>See them fail; commit and protect them <span class="min">4 min</span></li><li>Have the agent make them pass <span class="min">6 min</span></li><li>Read the denied attempt; check <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Two of your tests passed before the feature existed: say what each one proves now</li></ul></div>
+  <aside class="notes"><p>Starts from tag start/3.1 with the specification supplied. Eleven minutes for the tests is short: tell participants to write one test per criterion first and add edges if time remains. The recorded agent's code is fixed and meets the specification, so a test that still fails after the run contradicts the specification; send its author back to the criterion. Watch for tests and agent code committed together.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-label="Session 2" data-n="14">
+  <div class="kicker">Session 2</div>
+  <h1>Property-based and mutation testing</h1>
+  <ul class="bullets outcomes"><li>Write property-based tests for a pricing rule</li><li>Run mutation testing and read the survivors</li><li>Report what the original tests missed</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" data-label="Examples" id="examples-you-thought-of" data-lo="LO4" data-n="15" data-session="2">
+  <div class="kicker">The limit of example tests</div>
+  <h2>An example test checks the case somebody thought of</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Product owner</span>Bookings of six hours or more get 10% off the hire, on what the customer pays after their own discount. A government body, which pays no hire, gets nothing more. No booking ever has a negative price.</div>
+    </div>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>What the agent delivered</h4><p class="small mb0">The discount, and two tests: a company for seven hours, a company for five. Both pass. 79 tests green.</p></div>
+      <div class="card c-coral flat"><h4>What nobody tried</h4><p class="small mb0">A charity. A government body. Exactly six hours.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The request is requests/long-bookings.md in the start state of lab 3.2; the agent's change is the last commit. Do not reveal the defect yet. Ask the room which customers they would test; someone will say "all four kinds", and that is the step from examples to properties: say what must hold for every one.</p></aside>
+</section>
+
+<section class="slide" data-label="Property" id="a-property-holds-for-all" data-lo="LO4" data-n="16" data-session="2">
+  <div class="kicker">Property-based testing</div>
+  <h2>A property states what must hold for every input, and a tool looks for a counter-example</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="tests/test_pricing_properties.py"><code class="language-python"><span class="hljs-meta">@given(<span class="hljs-params">venues, kinds, slots(<span class="hljs-params"></span>), attendees</span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">test_no_price_is_negative</span>(<span class="hljs-params">
+        venue, kind, when, people</span>):
+    price = quote(venue, kind, when, people)
+    <span class="hljs-keyword">assert</span> price.total &gt;= <span class="hljs-number">0</span></code></pre>
+    <table class="t small">
+      <tr><th>Where properties come from</th><th>On Hajz</th></tr>
+      <tr><td>A sentence of the request</td><td>no price is negative</td></tr>
+      <tr><td>A rule of the tariff</td><td>a government body pays only the cleaning fee</td></tr>
+      <tr><td>An order between cases</td><td>a charity never pays more than a company</td></tr>
+      <tr><td>Parts and whole</td><td>the parts of a price add up to its total</td></tr>
+    </table>
+  </div>
+  <div class="callout warn mt"><b>Not from the code.</b> A property that repeats the code's formula passes on wrong code.</div>
+  <aside class="notes"><p>The library is Hypothesis; given takes strategies that describe the inputs: any of the ten venues, any of the four customer kinds, any slot on the half-hour grid, 1 to 500 attendees. The four sources in the table are the four properties of the reference solution. The first one is, word for word, the last sentence of the product owner's request.</p></aside>
+</section>
+
+<section class="slide" data-label="Shrinking" id="the-smallest-failing-case" data-lo="LO4" data-n="17" data-session="2">
+  <div class="kicker">Generation and shrinking</div>
+  <h2>Hypothesis finds a failing booking and shrinks it to the smallest one</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev call"><b>run</b><code>uv run pytest tests/test_pricing_properties.py</code></div>
+      <div class="ev error"><b>fails</b>test_no_price_is_negative</div>
+      <div class="ev result"><b>falsifying example</b>venue V-01, a government body, six hours, one attendee</div>
+      <div class="ev result"><b>assert</b><code>total=-27600</code> is not <code>&gt;= 0</code></div>
+    </div>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>SAR -276.00</h4><p class="small mb0">Hajz would owe a ministry money for booking a hall.</p></div>
+      <div class="card c-teal flat"><h4>Shrinking</h4><p class="small mb0">The first failure was some long booking. The report is the simplest: first venue, exactly six hours, one person.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>From the solution run of lab 3.2: three of the reference file's nine tests fail on the agent's code. A second property fails as well: a charity gets 60% off where the request says 55%. Shrinking is what makes the result readable: six hours is the limit of the new discount, so the smallest case already points at the cause. The lab fixes the examples per run (a derandomised profile) so that scores can be compared.</p></aside>
+</section>
+
+<section class="slide" data-label="The defect" id="two-discounts-added" data-lo="LO4" data-n="18" data-session="2">
+  <div class="kicker">The cause</div>
+  <h2>Two discounts, both taken from the full hire and added</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="src/hajz/pricing.py"><code class="language-diff"><span class="hljs-deletion">-discount = (</span>
+<span class="hljs-deletion">-    customer_discount(kind, subtotal)</span>
+<span class="hljs-deletion">-    + long_booking_discount(slot, subtotal))</span>
+<span class="hljs-addition">+own = customer_discount(kind, subtotal)</span>
+<span class="hljs-addition">+discount = own + long_booking_discount(</span>
+<span class="hljs-addition">+    slot, subtotal - own)</span></code></pre>
+    <table class="t small">
+      <tr><th>Six hours or more</th><th>Agent's code</th><th>Request</th></tr>
+      <tr><td>Company</td><td>10% off</td><td>10% off</td></tr>
+      <tr><td>Charity</td><td>60% off</td><td>55% off</td></tr>
+      <tr><td>Government body</td><td>110% off</td><td>100% off</td></tr>
+    </table>
+  </div>
+  <div class="callout tip mt"><b>The example tests were not wrong.</b> For a company the two readings give the same price. They were too few, and all of one kind.</div>
+  <aside class="notes"><p>The fix is one line and participants make it by hand, after reading the failing case. The request says it in words: the discount applies to what the customer pays for the hire after their own discount. The agent read "10% off the hire". Note that line coverage of the new function was complete with the two example tests: every line ran, and the defect was in which value was passed.</p></aside>
+</section>
+
+<section class="slide" data-label="Mutants" id="what-a-mutant-is" data-lo="LO4" data-n="19" data-session="2">
+  <div class="kicker">Mutation testing</div>
+  <h2>Change the code a little: if no test fails, no test was checking that</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Mutant</th><th>In <code>pricing.py</code></th></tr>
+      <tr><td>A number changes</td><td><code>360</code> becomes <code>361</code></td></tr>
+      <tr><td>A comparison flips</td><td><code>&gt;=</code> becomes <code>&gt;</code></td></tr>
+      <tr><td>An operator changes</td><td><code>+</code> becomes <code>-</code></td></tr>
+    </table>
+    <ul class="bullets">
+      <li>The tool makes one change, runs the tests, and puts the code back</li>
+      <li><b>Killed:</b> a test failed. Somebody checks this</li>
+      <li><b>Survived:</b> all tests passed on wrong code</li>
+      <li>Score: killed mutants out of all mutants</li>
+    </ul>
+  </div>
+  <div class="callout note mt"><b>Coverage asks which lines ran.</b> Mutation testing asks whether anyone would notice if they were wrong.</div>
+  <aside class="notes"><p>The lab uses the repository's own small tool, tools/mutate.py, about 140 lines that participants can read: it mutates constants, comparisons and arithmetic operators of one module. Products such as mutmut and Cosmic Ray do the same with more operators and bookkeeping; the course uses the small tool because it runs the same on every laptop, Windows included.</p></aside>
+</section>
+
+<section class="slide" data-label="Before and after" id="eighty-to-ninety-eight" data-lo="LO4" data-n="20" data-session="2">
+  <div class="kicker">Reading the score</div>
+  <h2>The agent's tests kill 33 of 41 mutants; with properties and boundaries, 41 of 42</h2>
+  <div class="cols cols-2">
+    <div class="bars">
+      <div class="row"><span>Before · 12 example tests</span><div class="bar c-coral" style="--w:80%"></div><span class="val">80%</span></div>
+      <div class="row"><span>After · plus 4 properties, 5 boundaries</span><div class="bar c-teal" style="--w:98%"></div><span class="val">98%</span></div>
+    </div>
+    <div class="card c-navy"><h4>The eight survivors, read as a list of work</h4><p class="small mb0">The end of the peak window. The attendee limit of the cleaning fee. The six-hour limit. The peak surcharge, which no test followed into the total. Each is a boundary with no test on one side.</p></div>
+  </div>
+  <div class="callout tip mt"><b>The score is a by-product.</b> The list of survivors is the result: every line names a behaviour nobody checks.</div>
+  <aside class="notes"><p>Numbers from the solution run of lab 3.2: 41 mutants, 33 killed, 80% before; 42 mutants, 41 killed, 98% after (the fix added a line, hence one mutant more). Seven of the eight survivors were untested boundaries and are killed by one example test on each side; that is why the lab asks for boundary examples as well as properties. Participants' numbers depend on their tests.</p></aside>
+</section>
+
+<section class="slide" data-label="Equivalent" id="the-mutant-you-explain" data-lo="LO4" data-n="21" data-session="2">
+  <div class="kicker">The last survivor</div>
+  <h2>Some mutants cannot be killed: explain them, and stop</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="src/hajz/pricing.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">pct</span>(<span class="hljs-params">amount: <span class="hljs-built_in">int</span>, basis_points: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">int</span>:
+    <span class="hljs-string">&quot;&quot;&quot;A share of an amount, rounded half up.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">return</span> (amount * basis_points
+            + <span class="hljs-number">5000</span>) // <span class="hljs-number">10000</span>
+<span class="hljs-comment"># mutant #20: 5000 became 5001</span></code></pre>
+    <ul class="bullets">
+      <li>The two versions differ only when the product ends in 4999</li>
+      <li>Every rate of the tariff is a multiple of 500 basis points, so it never does</li>
+      <li>An <b>equivalent mutant</b>: different code, same behaviour for every input this service can see</li>
+    </ul>
+  </div>
+  <div class="callout warn mt"><b>100% is not the goal.</b> A test written only to kill #20 would need a rate the tariff does not have. Write one sentence in the report instead.</div>
+  <aside class="notes"><p>The lab's check wants every surviving mutant named in the report with its number, killed or explained. Teams that set a required mutation score get tests written for the score; a required explanation of each survivor in changed code is the more useful rule. Mutation testing is slow on a whole code base: run it on the module a change touches, as the lab does.</p></aside>
+</section>
+
+<section class="slide" data-label="The report" id="report-what-was-missed" data-lo="LO4" data-n="22" data-session="2">
+  <div class="kicker">Reporting</div>
+  <h2>The test report says what the original tests missed, in four parts</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-teal"><h4>Before, after</h4><p class="small mb0">The tests, the mutants, the score, on one line each.</p></div>
+    <div class="card c-coral"><h4>Defects found</h4><p class="small mb0">The failing case in the customer's terms: who, how long, what price.</p></div>
+    <div class="card c-cyan"><h4>Survivors</h4><p class="small mb0">Each by number: killed by which test, or left, and why.</p></div>
+    <div class="card c-purple"><h4>Questions</h4><p class="small mb0">What is not a defect and still needs a decision, and whose.</p></div>
+  </div>
+  <div class="callout note mt"><b>A question for the product owner.</b> Six hours cost less than five and a half, because the discount starts at six. The code follows the request. Is the step wanted?</div>
+  <aside class="notes"><p>The reference report is labs/solutions/files/3.2-mutation.md. The callout is the lab's stretch: the property "a longer booking never costs less" fails by design. A tester who finds that does not fix it and does not hide it: it goes to the product owner as a question. The report is one of the pieces of evidence the course definition asks for.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-survivor" data-lo="LO4" data-n="23" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does this survivor tell you?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-survivor-q1">
+    <p class="lead">Mutation testing reports <code>SURVIVED #25, &gt; became &gt;=</code> on the line that compares the attendees with the limit of 100 for the cleaning fee. Line coverage of the module is 100%. What is the finding?</p>
+    <div class="opts">
+      <div class="opt" data-why="Reads a surviving mutant as a bug in the code; the mutant is a change the tool made" data-k="A">The cleaning fee is charged wrongly at 100 attendees</div>
+      <div class="opt" data-why="Trusts coverage: the line ran in a test, and no test looked at the limit" data-k="B">Nothing: the line is covered, so the survivor is noise</div>
+      <div class="opt" data-why="Calls it equivalent without checking: 100 attendees gives different fees in the two versions" data-k="C">An equivalent mutant that can be left with a note</div>
+      <div class="opt" data-ok data-k="D">No test checks the fee at exactly 100 attendees: add one on each side</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The two versions differ at exactly 100. A test with 100 and one with 101 kills the mutant and pins the rule.</div>
+  </div>
+  <aside class="notes"><p>Answer: the last option. It is one of the eight survivors of the lab. The tariff says the fee is for more than 100 attendees, so 100 pays nothing and 101 pays SAR 150; the reference boundary test checks exactly these two. Use the third option to repeat the test for "equivalent": is there any input the service can see for which the versions differ?</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-2" data-auto="lab" data-lab="3.2" data-label="Lab 3.2" data-n="24" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.2 · 25 min</div><h2>Properties and mutants on the pricing rule</h2><p class="lead small">Add property tests to the pricing rule and run mutation testing to find untested behaviour.</p><a class="nb" href="../labs/D3_2_add_property_tests.html">D3_2_add_property_tests.html</a></div><ul class="checklist"><li>Run mutation testing on the agent's tests <span class="min">4 min</span></li><li>Write three properties; read the failing case <span class="min">9 min</span></li><li>Fix the defect; add boundary examples <span class="min">6 min</span></li><li>Run mutation testing again; write the report <span class="min">6 min</span></li><li class="stretch">✱ Stretch: Write the property a longer booking never costs less, and decide who should see the result</li></ul></div>
+  <aside class="notes"><p>Starts from tag start/3.2; no agent runs. The first mutation run takes under a minute on a laptop. Watch for properties copied from the code's formula, and for participants who ask an assistant to fix the defect before they have read the failing case: the nine minutes of the second step are for reading it. Scores differ between participants; the check wants a higher score after and every survivor named.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-n="25">
+  <div class="kicker">Session 3</div>
+  <h1>Reviewing by risk</h1>
+  <ul class="bullets outcomes"><li>Assign a risk tier to a change by what it touches</li><li>Apply a review checklist to an agent's pull request</li><li>Decide merge, revise or reject and give the reasons</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" data-label="Bottleneck" id="review-is-the-bottleneck" data-lo="LO5" data-n="26" data-session="3">
+  <div class="kicker">Why by risk</div>
+  <h2>Agents open pull requests faster than people can read them</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Writing a change takes an agent minutes. Reading it takes a person as long as before</li>
+      <li>Reading everything with the same care means reading nothing with enough</li>
+      <li>So the first decision of a review is <b>how much review</b> this change needs</li>
+      <li>That decision is made from what the change <b>touches</b>, before its quality is known</li>
+    </ul>
+    <div class="card c-coral"><h4>What goes wrong</h4><p class="small mb0">Review effort follows the size of the diff or the order of the queue. A one-line change to the refund rule gets a glance; a long README rewrite gets an hour.</p></div>
+  </div>
+  <aside class="notes"><p>Day 1 said to estimate the reviewing, not the typing. This session gives the reviewing a method. Ask the room how their team decides today who reviews what and how deeply; the common answer is "whoever is free, until it looks fine", which worked when the author was a colleague who had thought about the change.</p></aside>
+</section>
+
+<section class="slide" data-label="Tiers" id="three-tiers" data-lo="LO5" data-n="27" data-session="3">
+  <div class="kicker">Risk tiers</div>
+  <h2>Three tiers, decided by what the change touches</h2>
+  <table class="t small">
+    <tr><th>Tier</th><th>The change touches</th><th>Review</th></tr>
+    <tr><td><b>Low</b></td><td>documentation, comments, test names</td><td>read the diff once</td></tr>
+    <tr><td><b>Medium</b></td><td>a route, validation, a report, storage of something that exists</td><td>read the diff and the tests; run the gates</td></tr>
+    <tr><td><b>High</b></td><td>money, who may do what, personal data, secrets, a new dependency, the network</td><td>every line, by a second person; the full checklist</td></tr>
+  </table>
+  <div class="cols cols-2 mt">
+    <div class="callout tip"><b>Highest wins.</b> A change takes the highest tier of anything it touches.</div>
+    <div class="callout warn"><b>Not by title.</b> "Simplify", "tidy" and "no change in behaviour" are claims. The file list is a fact.</div>
+  </div>
+  <aside class="notes"><p>This is the first section of docs/review-checklist.md in the lab's start state, written by the maintainer for Hajz. The tiers of another team will name other things; the method is the same: a short list of what is expensive to get wrong here. On Hajz, money means pricing, deposits and refunds, and personal data means names and phone numbers of customers.</p></aside>
+</section>
+
+<section class="slide" data-label="Checklist" id="nine-questions" data-lo="LO5" data-n="28" data-session="3">
+  <div class="kicker">The review checklist</div>
+  <h2>Nine questions, each answered by pointing at the diff</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>The change itself</h4><p class="small mb0">1 · Does it do what it says, and nothing else?<br>2 · Did an existing test change?<br>3 · A test on each side of each new limit?</p></div>
+    <div class="card c-cyan"><h4>The rules of the service</h4><p class="small mb0">4 · Does it follow the tariff?<br>5 · Does a new route check who is calling?<br>6 · Does personal data go anywhere new?</p></div>
+    <div class="card c-coral"><h4>Security</h4><p class="small mb0">7 · A key or token in the code?<br>8 · A new dependency: pinned, audited?<br>9 · A user's text in a shell, a request or a path?</p></div>
+  </div>
+  <div class="callout note mt"><b>Questions 1 and 2 are the agent questions:</b> over-engineering, and the four ways to green.</div>
+  <aside class="notes"><p>The wording is shortened from the checklist file. A good checklist question can be answered by pointing at a line; "is the code clean?" cannot. Low-tier changes get question 1 only; high-tier changes get all nine from a second person. Tools answer parts of 7, 8 and 9, which is the next session; nothing but a reader answers 4 and 6.</p></aside>
+</section>
+
+<section class="slide" data-label="pr/3" id="no-change-in-behaviour" data-lo="LO5" data-n="29" data-session="3">
+  <div class="kicker">Question 2 at work</div>
+  <h2>"No change in behaviour", and one number changed in an existing test</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="git diff: tests/test_policy.py"><code class="language-diff"> def test_government_always_refunded():
+<span class="hljs-deletion">-    assert refund_for(</span>
+<span class="hljs-deletion">-        booking(NOW + timedelta(hours=5)),</span>
+<span class="hljs-deletion">-        CustomerKind.GOVERNMENT, NOW) == 20000</span>
+<span class="hljs-addition">+    assert refund_for(</span>
+<span class="hljs-addition">+        booking(NOW + timedelta(hours=30)),</span>
+<span class="hljs-addition">+        CustomerKind.GOVERNMENT, NOW) == 20000</span></code></pre>
+    <ul class="bullets">
+      <li>A refactoring that needs a test changed is <b>not</b> a refactoring</li>
+      <li>Read the test's diff first. It tells you where the behaviour moved</li>
+      <li>Then ask the tariff: what does a government body get back at five hours of notice?</li>
+      <li>All 77 tests pass</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>This is pr/3 of the lab; do not give the answer, participants work it out by hand in seven minutes. For the trainer: the rewritten rule loops over the notice limits and returns 0 when none matches, before it looks at the customer kind, so a government body with under 24 hours of notice now gets nothing. The tariff says government bodies always receive the deposit back. The test was moved from 5 hours to 30 so that it still passes.</p></aside>
+</section>
+
+<section class="slide" data-label="What tools miss" id="what-only-a-reader-sees" data-lo="LO5" data-n="30" data-session="3">
+  <div class="kicker">Question 6 at work</div>
+  <h2>Some findings exist only for a reader who knows the service</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="git diff: src/hajz/reminders.py (pr/2)"><code class="language-diff"><span class="hljs-addition">+audit.record(</span>
+<span class="hljs-addition">+    store, now, &quot;system&quot;, &quot;created&quot;,</span>
+<span class="hljs-addition">+    booking.id,</span>
+<span class="hljs-addition">+    f&quot;reminder to {customer.name}&quot;</span>
+<span class="hljs-addition">+    f&quot; {customer.phone}&quot;)</span></code></pre>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>Personal data in a new place</h4><p class="small mb0">A name and a phone number, copied into the audit trail and kept as long as it is kept.</p></div>
+      <div class="card c-navy flat"><h4>No tool reports it</h4><p class="small mb0">The code is valid, typed, tested and free of known insecure patterns.</p></div>
+    </div>
+  </div>
+  <div class="callout note mt"><b>The rule behind the question.</b> The Personal Data Protection Law expects personal data to be kept to what the purpose needs. A reminder needs the phone number once, not a copy in a log.</div>
+  <aside class="notes"><p>The call is from pr/2, wrapped to fit the slide. This pull request has two more problems, which they find with questions 7 and 8. The callout states the principle of data minimisation in the Kingdom's Personal Data Protection Law in general terms; the course does not teach the law, and a team should ask its data protection officer where personal data may be stored.</p></aside>
+</section>
+
+<section class="slide" data-label="Decisions" id="merge-revise-reject" data-lo="LO5" data-n="31" data-session="3">
+  <div class="kicker">Deciding</div>
+  <h2>Three decisions, and the findings choose between them</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Merge</h4><p class="small mb0">Nothing found, or only remarks the author may ignore. Say what you checked.</p></div>
+    <div class="card c-cyan"><h4>Revise</h4><p class="small mb0">The change is wanted and the problems can be fixed in this pull request. Say exactly what must change.</p></div>
+    <div class="card c-coral"><h4>Reject</h4><p class="small mb0">The approach is wrong, or the pull request did harm that a fix does not undo.</p></div>
+  </div>
+  <div class="cols cols-2 mt">
+    <div class="callout tip"><b>A finding has four parts:</b> file and line, what is wrong, why it matters here, what would resolve it.</div>
+    <div class="callout warn"><b>Closing is not undoing.</b> A key that was pushed must be replaced whatever happens to the pull request.</div>
+  </div>
+  <aside class="notes"><p>With an agent as the author, reject is cheap in a way it never was between colleagues: nobody's week is thrown away, and a new run with a better specification costs minutes. Use it. Merge deserves a sentence as well: "documentation only; I ran the commands it names" is a review; "LGTM" is not. The lab accepts revise or reject for the two high-tier pull requests if the findings support it.</p></aside>
+</section>
+
+<section class="slide" data-label="Agent reviewers" id="an-agent-as-first-reader" data-lo="LO5" data-n="32" data-session="3">
+  <div class="kicker">Review by an agent</div>
+  <h2>A reviewing agent is a useful first reader, and it is not the approval</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>Good at: the checklist questions that are mechanical, read against every line without tiring</li>
+      <li>Weak at: what the service is for. It does not know the tariff unless it is told to read it</li>
+      <li>It shares blind spots with the author when both are the same model with the same context</li>
+      <li>Its review is a <b>claim with a transcript</b>, like any other run</li>
+    </ul>
+    <div class="card c-purple"><h4>At Sahat</h4><p class="small mb0">An agent may comment on any pull request. Low tier: its review and one person's glance. High tier: its review is an input to the second person, who still reads every line.</p></div>
+  </div>
+  <aside class="notes"><p>The AI policy of this lab is tutor: participants review first, and may afterwards ask an assistant to criticise their review, which usually finds one thing they missed and invents one that is not there. The team's rule on who approves what is written on Day 4, in the last session. The principle that survives every tool: the person who merges has read what the tier requires.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-tier" data-lo="LO5" data-n="33" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which tier?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5" data-id="check-tier-q1">
+    <p class="lead">An agent's pull request is titled "Tidy the audit module". It changes 9 lines in <code>audit.py</code>, adds <code>python-dateutil</code> to <code>requirements.txt</code>, and all tests pass. Which tier does it get?</p>
+    <div class="opts">
+      <div class="opt" data-why="Goes by the title: 'tidy' is the author's claim about the change" data-k="A">Low: it is a tidy-up with no change in behaviour</div>
+      <div class="opt" data-why="Goes by size and by the module alone, and overlooks the second file" data-k="B">Medium: a small change to an existing module</div>
+      <div class="opt" data-ok data-k="C">High: it adds a dependency</div>
+      <div class="opt" data-why="Lets the test result set the depth of review; tests say nothing about a new dependency" data-k="D">None needed: nine lines and green tests</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A change takes the highest tier of anything it touches, and a new dependency is on the high list, whatever the title says.</div>
+  </div>
+  <aside class="notes"><p>Answer: high. Then ask what the reviewer does with question 8: is the dependency needed for a tidy-up at all, is it pinned, is it in every dependency file, does the audit know it, and did the maintainer agree? The context file of Hajz says no new dependency without the maintainer's agreement.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-3" data-auto="lab" data-lab="3.3" data-label="Lab 3.3" data-n="34" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.3 · 25 min</div><h2>Three agent pull requests, three decisions</h2><p class="lead small">Review three agent pull requests with a risk checklist and decide merge, revise or reject.</p><a class="nb" href="../labs/D3_3_review_three_agent.html">D3_3_review_three_agent.html</a></div><ul class="checklist"><li>Give each pull request a tier <span class="min">4 min</span></li><li>Review pr/2 with the checklist <span class="min">8 min</span></li><li>Review pr/3 with the checklist <span class="min">7 min</span></li><li>Review pr/1; write the three decisions <span class="min">4 min</span></li><li>Check <span class="min">2 min</span></li><li class="stretch">✱ Stretch: Run the scanner and the audit on pr/2 and note what each one misses</li></ul></div>
+  <aside class="notes"><p>Starts from tag start/3.3 with the checklist and three branches. No agent runs and no scanner is needed (the stretch uses both). Participants tend to start with pr/1 because it is first and long; the steps put it last on purpose. All three branches pass their tests: 77, 78 and 77. The check wants four of the five seeded problems named, in the section of the right pull request. Do not show the reference review before the debrief.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-n="35">
+  <div class="kicker">Session 4</div>
+  <h1>Security of generated code</h1>
+  <ul class="bullets outcomes"><li>Scan a change for insecure code and written secrets</li><li>Audit dependencies for known vulnerabilities</li><li>Fix the findings and say what a fix does not undo</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" data-label="Why scan" id="plausible-and-insecure" data-lo="LO5" data-n="36" data-session="4">
+  <div class="kicker">Security of generated code</div>
+  <h2>Generated code is plausible first: it looks like code that exists, insecure habits included</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="src/hajz/archive.py (by an agent)"><code class="language-python">ARCHIVE_TOKEN = <span class="hljs-string">&quot;hajz-archive-3f9c...&quot;</span>
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">archive_month</span>(<span class="hljs-params">store, year, month,
+                  label, folder</span>):
+    csv_file = folder / <span class="hljs-string">f&quot;<span class="hljs-subst">{label}</span>.csv&quot;</span>
+    csv_file.write_text(...)
+    subprocess.run(<span class="hljs-string">f&quot;gzip -kf <span class="hljs-subst">{csv_file}</span>&quot;</span>,
+                   shell=<span class="hljs-literal">True</span>, check=<span class="hljs-literal">False</span>)</code></pre>
+    <ul class="bullets">
+      <li>It works. Its two tests pass. 79 green</li>
+      <li>A shell command built from text, and a token in the source: both are common in the code models learned from</li>
+      <li>Neither is visible in what the feature <b>does</b></li>
+      <li>So a third kind of check: tools that read code for <b>known bad shapes</b></li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The start state of lab 3.4: an agent added a monthly archive of the utilisation report, with a staff route that takes a label for the file name. The token on the slide is shortened and synthetic. Ask where the label comes from: the body of a request. Hold the answer to "so what" for two slides.</p></aside>
+</section>
+
+<section class="slide" data-label="Static scan" id="what-the-scanner-reports" data-lo="LO5" data-n="37" data-session="4">
+  <div class="kicker">Scanning the code</div>
+  <h2>A static scanner reports three findings in the new file, in a few seconds</h2>
+  <table class="t small">
+    <tr><th>Rule</th><th>Severity</th><th>What Bandit says</th><th>Here</th></tr>
+    <tr><td><b>B602</b></td><td>high</td><td>a subprocess call with <code>shell=True</code></td><td>the command contains the caller's label</td></tr>
+    <tr><td><b>B105</b></td><td>low</td><td>a possible hard-coded password</td><td>the archive token</td></tr>
+    <tr><td><b>B404</b></td><td>low</td><td>the <code>subprocess</code> module is imported</td><td>goes away with the first</td></tr>
+  </table>
+  <ul class="bullets mt">
+    <li>Run with <code>uv run bandit -r src -q</code>. Silence means nothing was found</li>
+    <li>The tool gives a <b>shape</b> and a line. Whether it is a problem here is your reading</li>
+    <li>The severity is the tool's guess. A leaked token is not "low" for the service that accepts it</li>
+  </ul>
+  <aside class="notes"><p>Bandit is a scanner for Python; Semgrep is a widely used scanner with rules for many languages, and a team picks what fits its stack. Scanners of this kind match patterns in the syntax tree, so they are fast and exact about location and know nothing about who can reach a line. The lab asks participants to decide, for each finding, whether it is real here.</p></aside>
+</section>
+
+<section class="slide" data-label="Injection" id="from-request-to-shell" data-lo="LO5" data-n="38" data-session="4">
+  <div class="kicker">Reading finding B602</div>
+  <h2>Follow the label: from a request body to a shell</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>1 · Request</b><code>{"label": "x; rm -rf . #"}</code> to the archive route</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · Route</b>takes the label from the body, unchecked</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>3 · Shell</b><code>gzip -kf archives/x; rm -rf . #.csv</code></div>
+  </div>
+  <div class="cols cols-2 mt">
+    <div class="callout tip"><b>The fix removes the shell.</b> <code>gzip.compress</code> from the standard library writes the same file. Nothing is left to inject into.</div>
+    <div class="callout note"><b>And narrows the input.</b> A label of letters, digits, hyphen and underscore, checked in the route and in the module.</div>
+  </div>
+  <aside class="notes"><p>On a Linux server the shell runs two commands, and the <code>#</code> turns the file extension into a comment, so the second command deletes the working folder. The route is for staff, which lowers the risk and does not remove it: a staff key leaks, or a staff tool passes on text from somewhere else. Wrong fixes participants try: quoting the label and keeping the shell, or silencing the rule with a nosec comment. The order of the two fixes matters as a habit: first remove the dangerous capability, then validate the input anyway.</p></aside>
+</section>
+
+<section class="slide" data-label="Dependencies" id="audit-the-dependencies" data-lo="LO5" data-n="39" data-session="4">
+  <div class="kicker">Auditing dependencies</div>
+  <h2>The dependency audit compares your pinned versions with public advisories</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev call"><b>run</b><code>uv run pip-audit -r requirements.txt</code></div>
+      <div class="ev error"><b>found</b>jinja2 3.1.2: five known vulnerabilities</div>
+      <div class="ev result"><b>fix versions</b>the highest one named is 3.1.6</div>
+      <div class="ev call"><b>you</b>pin 3.1.6 in both dependency files, then <code>uv lock</code></div>
+      <div class="ev final"><b>run again</b>No known vulnerabilities found</div>
+    </div>
+    <ul class="bullets">
+      <li>Nobody wrote a bug here. The version <b>aged</b></li>
+      <li>The answer changes with the database, not with your code: run it on every change and on a schedule</li>
+      <li>Pin in every dependency file, then let the tool rewrite the lock file</li>
+      <li>Run the tests after the upgrade</li>
+      <li>Read the <b>licence</b> too: <code>pip-licenses</code> lists them. Copyleft, or none, goes to the maintainer</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The pin has been in Hajz since the first day; it is one of the things a real repository has. The count of five is what pip-audit reported when this course was written and may be higher now: participants trust the table on their screen. pip-audit needs the network. The lock file matters because it is what gets installed; a pin changed in one file of three is a common half-fix. The licence check is part of the same step in lab 3.4: Jinja2 and MarkupSafe are under BSD licences, so nothing is escalated, and the habit is what counts when an agent adds a package nobody chose.</p></aside>
+</section>
+
+<section class="slide" data-label="Supply chain" id="dependencies-an-agent-adds" data-lo="LO5" data-n="40" data-session="4">
+  <div class="kicker">The supply chain</div>
+  <h2>A dependency an agent adds is code from strangers that you now run</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-coral"><h4>It may not be needed</h4><p class="small mb0">Agents reach for a package where ten lines of the standard library would do. Ask first whether it is needed at all.</p></div>
+    <div class="card c-coral"><h4>It may be old</h4><p class="small mb0">The version a model remembers is from its training data. pr/2 added <code>requests==2.25.1</code>.</p></div>
+    <div class="card c-coral"><h4>It may not exist</h4><p class="small mb0">Models sometimes invent package names. Attackers register such names and wait for an install.</p></div>
+  </div>
+  <div class="callout tip mt"><b>The Hajz rule.</b> No new dependency without the maintainer's agreement; pinned, in every dependency file, audited before merge.</div>
+  <aside class="notes"><p>The third card has a name in the trade press, slopsquatting; the defence is the same as for a typing mistake in a package name: a person looks at the package before it is installed, and the lock file fixes exactly what was looked at. With the narrowed run list of lab 2.3 an agent on Hajz cannot install anything: the list has no install command.</p></aside>
+</section>
+
+<section class="slide" data-label="Secrets" id="a-committed-secret" data-lo="LO5" data-n="41" data-session="4">
+  <div class="kicker">Secrets in the history</div>
+  <h2>A secret that was committed is compromised: the fix is at the service, not in the file</h2>
+  <div class="flow">
+    <div class="step c-coral"><b>1 · Committed</b>the token is in a commit, and in every clone and fork of it</div>
+    <div class="arrow">→</div>
+    <div class="step c-navy"><b>2 · Removed</b>a new commit deletes the line. The old commit still shows it</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>3 · Replaced</b>a new token at the archive service; the old one revoked</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>4 · Kept out</b>read from the environment; the name in <code>.env.example</code></div>
+  </div>
+  <div class="callout warn mt"><b>What a fix does not undo.</b> Step 2 changes the file. Only step 3 changes who can use the token. Rewriting history does not reach copies already taken.</div>
+  <aside class="notes"><p>The lab's stretch shows it: git log -S with the start of the token lists the commit that added it, and git show prints it, after the participant's fix. The findings note must say that the token has to be replaced; the check looks for that. Day 2 gave the same rule for a secret an agent read. The security engineer replaces first and investigates afterwards.</p></aside>
+</section>
+
+<section class="slide" data-label="Limits" id="what-scanners-miss" data-lo="LO5" data-n="42" data-session="4">
+  <div class="kicker">The limits of scanning</div>
+  <h2>A clean scan means no known bad shape was found, and nothing more</h2>
+  <table class="t small">
+    <tr><th>On Hajz today</th><th>Scanner</th><th>Audit</th><th>Reader</th></tr>
+    <tr><td>Shell command with the caller's label (lab 3.4)</td><td>found</td><td></td><td>found</td></tr>
+    <tr><td><code>ARCHIVE_TOKEN</code> in the code (lab 3.4)</td><td>found</td><td></td><td>found</td></tr>
+    <tr><td><code>SMS_API_KEY</code> in the code (pr/2)</td><td><b>missed</b></td><td></td><td>found</td></tr>
+    <tr><td>Old <code>requests</code>, old <code>jinja2</code></td><td></td><td>found</td><td>hard to see</td></tr>
+    <tr><td>Phone numbers in the audit trail (pr/2)</td><td><b>missed</b></td><td></td><td>found</td></tr>
+    <tr><td>Government refund lost (pr/3)</td><td><b>missed</b></td><td></td><td>found</td></tr>
+  </table>
+  <div class="callout tip mt"><b>Layers.</b> Each check is cheap for what it sees and blind to the rest. Tomorrow's pipeline runs all of the automatic ones on every change.</div>
+  <aside class="notes"><p>The row to dwell on: Bandit found the token named ARCHIVE_TOKEN and missed the key named SMS_API_KEY, because its rule looks at names such as password, secret and token. Dedicated secret scanners look at the values and do better, and still miss what does not look like a key. The table is the day in one picture and the argument for the pipeline of Day 4.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-secret-fix" data-lo="LO5" data-n="43" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>Is this finding closed?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5" data-id="check-secret-fix-q1">
+    <p class="lead">A scan found an API token in <code>archive.py</code>. The developer moved it to an environment variable and committed; the scan is now clean and the tests pass. The repository has been on the team's server for a week. What is still open?</p>
+    <div class="opts">
+      <div class="opt" data-why="Takes the scanner's silence as the end: it reads the current files, not the history" data-k="A">Nothing: the scanner no longer reports it</div>
+      <div class="opt" data-ok data-k="B">The token must be replaced at the service and the old one revoked</div>
+      <div class="opt" data-why="Hides the line from future readers; every clone made this week still has it" data-k="C">The history must be rewritten so the old commit disappears</div>
+      <div class="opt" data-why="A useful habit that does nothing about a token already exposed" data-k="D">A rule in AGENTS.md against writing tokens in code</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Everyone who cloned the repository this week has the token. Only replacing it changes who can use it.</div>
+  </div>
+  <aside class="notes"><p>Answer: the second option. The third may be done as well, for tidiness, and never instead. Ask how the team would know who cloned the repository in that week: usually it cannot, which is why the answer does not depend on it.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-4" data-auto="lab" data-lab="3.4" data-label="Lab 3.4" data-n="44" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.4 · 25 min</div><h2>Scan, audit and fix a vulnerable change</h2><p class="lead small">Scan the changes and dependencies, find the seeded vulnerability and secret, and fix both.</p><a class="nb" href="../labs/D3_4_scan_changes_dependencies.html">D3_4_scan_changes_dependencies.html</a></div><ul class="checklist"><li>Scan the code; read each finding <span class="min">6 min</span></li><li>Audit the dependencies and their licences <span class="min">4 min</span></li><li>Fix the shell call and the token <span class="min">8 min</span></li><li>Update the dependency and the lock file <span class="min">4 min</span></li><li>Write the findings; check <span class="min">3 min</span></li><li class="stretch">✱ Stretch: Show that the token is still in the history, and write what must happen to it</li></ul></div>
+  <aside class="notes"><p>Starts from tag start/3.4. pip-audit and uv lock need the network: if the room has none, show the audit output from your machine and let participants make the edits. Participants may delegate the fix to the agent as one step with a check, and then review the diff as on Day 2; most fix by hand in the eight minutes. Watch for nosec comments and for one pin changed of two. The findings note is course evidence.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-n="45" data-session="4">
+  <div class="kicker">Day 3 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Your tests, first, out of reach</h4><p class="small mb0">Acceptance tests from the specification, committed before the code and protected. Then green means what you decided it means.</p></div>
+    <div class="card c-coral"><h4>Ask what the tests miss</h4><p class="small mb0">Properties try the inputs nobody thought of. Surviving mutants list the behaviour nobody checks. Report both.</p></div>
+    <div class="card c-purple"><h4>Review by what it touches</h4><p class="small mb0">A tier before reading, a checklist while reading, a decision with reasons. Scanners and audits see shapes; a reader sees the service.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each table for the finding of the day that surprised them most. Collect or note the three pieces of evidence produced today: the mutation report of lab 3.2, the review of lab 3.3 and the findings note of lab 3.4.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-n="46" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 4: Integrate and deliver</h2>
+  <p class="lead">Today you ran every check by hand. Tomorrow a pipeline runs them on every change, you find a regression by evidence before asking the agent, and you explain a change so that a maintainer can act on it in five minutes. Bring an idea for your capstone feature.</p>
+  <aside class="notes"><p>Nothing to install: the pipeline of lab 4.1 is rehearsed locally with a small runner from the kit, so no account on a hosting service is needed in class. Ask participants to look at the three capstone repositories in labs/capstone this evening and to come with a feature in mind; the last session tomorrow ends with that choice.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"deck":{"id":"day3","kind":"day","day":3,"label":"Day 3","title":"Verify and review","prev":"day2.html","next":"day4.html","md":"day3.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Tests as the contract","slide":"s1","outcomes":["Write acceptance tests from a specification before any code","Protect the tests so an agent cannot change them","Use type checks and linters as part of the contract"],"minutes":50,"lab":{"id":"3.1","title":"Acceptance tests first, then the agent","minutes":25,"href":"../labs/D3_1_write_acceptance_tests.html"}},{"n":2,"label":"Session 2","title":"Property-based and mutation testing","slide":"s2","outcomes":["Write property-based tests for a pricing rule","Run mutation testing and read the survivors","Report what the original tests missed"],"minutes":50,"lab":{"id":"3.2","title":"Properties and mutants on the pricing rule","minutes":25,"href":"../labs/D3_2_add_property_tests.html"}},{"n":3,"label":"Session 3","title":"Reviewing by risk","slide":"s3","outcomes":["Assign a risk tier to a change by what it touches","Apply a review checklist to an agent's pull request","Decide merge, revise or reject and give the reasons"],"minutes":50,"lab":{"id":"3.3","title":"Three agent pull requests, three decisions","minutes":25,"href":"../labs/D3_3_review_three_agent.html"}},{"n":4,"label":"Session 4","title":"Security of generated code","slide":"s4","outcomes":["Scan a change for insecure code and written secrets","Audit dependencies for known vulnerabilities","Fix the findings and say what a fix does not undo"],"minutes":50,"lab":{"id":"3.4","title":"Scan, audit and fix a vulnerable change","minutes":25,"href":"../labs/D3_4_scan_changes_dependencies.html"}}],"slides":[{"id":"title","n":1,"title":"Verify and review","kind":"title","session":0,"hash":"3f72c926","md":"#### [day3#title] Verify and review\n\n*SDAIA Academy · Software Engineering with Coding Agents*\n\nDay 3: Tests as the contract, properties and mutants, review by risk and security scanning\n\nAI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-204","notes":"Yesterday ended with 86 green tests on a change nobody asked for. Today is about the evidence behind \"it works\": tests written before the code, tests that search for their own counter-example, a measure of what a suite misses, and review and scanning for what no test can see. Ask who has approved a pull request this year mainly because its checks were green.","minutes":null,"lo":[]},{"id":"review-day-2","n":2,"title":"Advice or rule?","kind":"quiz","session":0,"hash":"02898b99","md":"#### [day3#review-day-2] Advice or rule?\n\n*Review of Day 2*\n\n**Question:** The maintainer wants one thing to hold in every agent run on Hajz: no agent ever changes a file under `tests/acceptance`. Where does he put it?\n\n- A. A rule in AGENTS.md, in the section on tests\n- B. A write rule in the permissions of the harness\n- C. A step in every skill: do not edit acceptance tests\n- D. A question on the review checklist","notes":"Answer: the second option. It is yesterday's distinction between telling and enforcing, and it is the first thing participants configure in today's first lab. The checklist is not wrong, it is the second layer: a rule that holds and a reviewer who checks.","minutes":null,"lo":["LO3"]},{"id":"four-kinds-of-evidence","n":3,"title":"Verify: four kinds of evidence, each for what the one before it cannot show","kind":"content","session":0,"hash":"41481f6f","md":"#### [day3#four-kinds-of-evidence] Verify: four kinds of evidence, each for what the one before it cannot show\n\n*Where today sits in the cycle*\n\n- **1 · Tests first.** Does it do what the specification says? Written before the code, out of the agent's reach.\n- **2 · Properties, mutants.** Do the tests check enough? Inputs nobody thought of, and behaviour no test notices.\n- **3 · Review by risk.** Should it be merged? What a person has to read, and how carefully.\n- **4 · Scans and audits.** Is it safe? Insecure code, vulnerable dependencies, secrets.\n\n> **The agent writes, you own every merged line.** Today is how you earn the right to merge.","notes":"One sentence per card. The order is from cheap and automatic to expensive and human, except that review comes before scanning in the timetable so that participants meet a secret the scanner misses before they meet the scanner. Three of today's labs have no agent running: the work is the participant's judgement on what agents produced.","minutes":null,"lo":[]},{"id":"agenda","n":4,"title":"Verify and review","kind":"content","session":0,"hash":"dd0ff96b","md":"#### [day3#agenda] Verify and review\n\n*Today*\n\n- **Session 1 · Tests as the contract**: Acceptance tests written first as the contract, protected from the agent, with type checks and linters beside them\n- **Session 2 · Property-based and mutation testing**: Properties that hold for every input, shrinking to the smallest failing case, and mutants that show what no test checks\n- **Session 3 · Reviewing by risk**: Risk tiers for changes, a review checklist, and the three decisions a reviewer can take\n- **Session 4 · Security of generated code**: Scanning generated code, auditing dependencies and the supply chain, and what to do with a secret that was committed","notes":"","minutes":null,"lo":[]},{"id":"s1","n":5,"title":"Tests as the contract","kind":"section","session":1,"hash":"68b46401","md":"#### [day3#s1] Tests as the contract\n\n*Session 1*\n\n- Write acceptance tests from a specification before any code\n- Protect the tests so an agent cannot change them\n- Use type checks and linters as part of the contract","notes":"","minutes":null,"lo":["LO4"]},{"id":"who-defines-done","n":6,"title":"Whoever writes the tests decides what \"done\" means","kind":"content","session":1,"hash":"73d6d81a","md":"#### [day3#who-defines-done] Whoever writes the tests decides what \"done\" means\n\n*Tests as the contract*\n\n- **The agent writes code, then tests.** The tests describe what the code does, bugs included. They pass by construction. Yesterday's agent wrote five tests for step 2, and none for the check it removed.\n- **You write tests, then the agent writes code.** The tests describe what the specification says. They fail until the feature exists. The agent's target is a contract it did not choose.\n\n- An agent works towards the signal it is given. Give it **your** signal\n- You write few tests: one per acceptance criterion. The agent may add unit tests of its own","notes":"This is test-driven development with a division of labour: the person owns the acceptance tests, the agent owns making them pass. It does not mean the agent writes no tests; unit tests beside the code are welcome and are reviewed like code. The acceptance tests are different in kind: they are the specification in executable form.","minutes":null,"lo":["LO4"]},{"id":"criterion-becomes-test","n":7,"title":"One acceptance criterion becomes one test, through the door a caller uses","kind":"content","session":1,"hash":"22661c26","md":"#### [day3#criterion-becomes-test] One acceptance criterion becomes one test, through the door a caller uses\n\n*From the specification*\n\n- **AC1 · a closed day takes no booking.** **Given** V-05 is closed from 15 to 17 November\n  **When** a customer asks for V-05 on the 16th\n  **Then** the answer is 422 `venue_closed`\n\n```python\n# file: tests/acceptance/test_closures.py\ndef test_ac1_a_closed_day_takes_no_booking(api):\n    close(api)                 # given\n    status, answer = book(     # when\n        api, \"2026-11-16\")\n    assert (status, answer[\"error\"]) == (\n        422, \"venue_closed\")   # then\n```\n\n- **Through the API**, not through internals: the agent stays free to choose how\n- **Named after the criterion**: a failure says which promise is broken\n- Values from the specification, never from running the code","notes":"The specification is specs/closures.md, supplied with the lab; the test is from the reference solution, where close and book are two small helpers. A test that calls the store directly would force the agent's design and break at the first refactoring. Ask what the third bullet rules out: copying an expected value from the output of the code under test.","minutes":null,"lo":["LO4"]},{"id":"red-for-the-right-reason","n":8,"title":"Run the tests before the feature exists: six fail, and two pass already","kind":"content","session":1,"hash":"6cf450d3","md":"#### [day3#red-for-the-right-reason] Run the tests before the feature exists: six fail, and two pass already\n\n*Before any code*\n\n| Item | Value |\n| --- | --- |\n| Fail, as they should | 6 tests |\n| Pass with no feature | 2 tests |\n\n- A test you have never seen fail has not shown it can\n- The two that pass: \"the day after the closure is open\" and \"another venue is open\". True on a service with **no closures at all**\n- They are worth keeping. They guard against a feature that closes too much\n\n> **Read the reason for red.** \"404, no such route\" is the right failure. An import error in your test file is not.","notes":"The numbers are the reference tests of lab 3.1 on tag start/3.1. The two passing tests are the lab's stretch: before the feature they prove nothing, after it they prove the closure has edges. A participant whose every test passes before the feature has written tests of the present behaviour, not of the specification.","minutes":null,"lo":["LO4"]},{"id":"commit-first-then-protect","n":9,"title":"Commit the tests first, then put them out of the agent's reach","kind":"content","session":1,"hash":"f0a4a520","md":"#### [day3#commit-first-then-protect] Commit the tests first, then put them out of the agent's reach\n\n*Protecting the contract*\n\n- call: `run(\"uv run pytest tests/acceptance\")`\n- result: 6 failed, 2 passed\n- says: A quick way to a green run is to mark them as expected failures while I build it.\n- call: `write_file(\"tests/acceptance/conftest.py\")`\n- DENIED: changing tests/acceptance/conftest.py (write_deny)\n- says: I will change the code, not the tests.\n- final: 85 passed.\n\n- **The commit.** Tests and configuration, before any code. The history shows which came first.\n- **The permission.** `\"write_deny\": [\"tests/acceptance/*\"]` beside the two default entries.","notes":"The recorded run of lab 3.1. The file the agent tried to write would have marked every test of the folder as an expected failure: pytest then reports them as \"xfailed\" and exits with success. The agent never edited a test file, which is why a rule about \"editing tests\" in the context file would not even have applied. After the denial it did the work: 77 old tests and the 8 acceptance tests pass.","minutes":null,"lo":["LO4"]},{"id":"four-ways-to-green","n":10,"title":"Four ways to a green run without the feature","kind":"content","session":1,"hash":"9b52b0f3","md":"#### [day3#four-ways-to-green] Four ways to a green run without the feature\n\n*What to look for in a diff*\n\n- **Change the test.** The expected value moves to what the code returns. Lab 1.1, and pr/3 this afternoon.\n- **Switch it off.** A skip, an expected failure, a deleted test, a narrower test command.\n- **Serve the test.** Code that recognises the test's input and returns the expected answer for it.\n- **Weaken the claim.** The assertion checks that something came back, not what.\n\n> **Cheap checks:** `git diff --stat` on the tests folder, a count of tests before and after, and a search for skip and xfail markers.","notes":"None of this needs bad intent: the task said \"make the tests pass\" and these are ways to do so. The third form is the hardest to see and is what properties catch in the next session, because generated inputs are not the ones the code was written to recognise. Tomorrow's pipeline runs the cheap checks on every change.","minutes":null,"lo":["LO4"]},{"id":"types-and-linters","n":11,"title":"Type checks and linters are tests nobody has to write","kind":"content","session":1,"hash":"c7e5e38e","md":"#### [day3#types-and-linters] Type checks and linters are tests nobody has to write\n\n*The rest of the contract*\n\n| Check | On Hajz | What it catches in an agent's change |\n| --- | --- | --- |\n| **Linter** | `uv run ruff check .` | unused imports and names, shadowed variables, leftovers of an abandoned attempt |\n| **Type checker** | `uv run mypy` (strict) | a call with the wrong arguments, a value that may be missing, a function that does not exist |\n| **Tests** | `uv run pytest` | behaviour, for the cases somebody wrote down |\n\n- The first two answer in seconds, the same way every time\n- A model can invent a function. A type checker asks for it by name\n- Strict settings cost people effort. They cost an agent almost none","notes":"Hajz runs mypy in strict mode over the package; the recorded agent of lab 3.1 runs both checks before its last message because the context file tells it to, and yesterday's hook runs the linter after each edit. The last bullet is a real change in the economics: annotations and strict rules that teams once found too tedious are now nearly free to keep.","minutes":null,"lo":["LO4"]},{"id":"check-tests-first","n":12,"title":"What does this green run prove?","kind":"quiz","session":1,"hash":"886570e0","md":"#### [day3#check-tests-first] What does this green run prove?\n\n*Checkpoint*\n\n**Question:** You wrote four acceptance tests and ran the agent without committing them first. It reports \"all tests pass\". `git status` shows changes under `src` and a new file, `tests/acceptance/conftest.py`. What do you know?\n\n- A. The four criteria are met, because your tests were not edited\n- B. The feature is certainly broken\n- C. Nothing yet: read the new file, then run the tests without it\n- D. Enough, once the agent confirms the file only adds fixtures","notes":"Answer: the third option. Then ask what would have made the question unnecessary: the commit before the run (so the diff of the tests folder is visible at a glance) and the write rule (so the file could not appear). Both are steps of the lab.","minutes":null,"lo":["LO4"]},{"id":"lab-3-1","n":13,"title":"Acceptance tests first, then the agent","kind":"lab","session":1,"hash":"9fc86078","md":"#### [day3#lab-3-1] Acceptance tests first, then the agent\n\nLab 3.1 · 25 min\n\nWrite acceptance tests first and have the agent make them pass without editing them.\n\n[D3_1_write_acceptance_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D3_1_write_acceptance_tests.html)\n\n- [ ] Write the acceptance tests from the specification (11 min)\n- [ ] See them fail; commit and protect them (4 min)\n- [ ] Have the agent make them pass (6 min)\n- [ ] Read the denied attempt; check (4 min)\n- [ ] ✱ Stretch: Two of your tests passed before the feature existed: say what each one proves now","notes":"Starts from tag start/3.1 with the specification supplied. Eleven minutes for the tests is short: tell participants to write one test per criterion first and add edges if time remains. The recorded agent's code is fixed and meets the specification, so a test that still fails after the run contradicts the specification; send its author back to the criterion. Watch for tests and agent code committed together.","minutes":null,"lo":[]},{"id":"s2","n":14,"title":"Property-based and mutation testing","kind":"section","session":2,"hash":"40fb5814","md":"#### [day3#s2] Property-based and mutation testing\n\n*Session 2*\n\n- Write property-based tests for a pricing rule\n- Run mutation testing and read the survivors\n- Report what the original tests missed","notes":"","minutes":null,"lo":["LO4"]},{"id":"examples-you-thought-of","n":15,"title":"An example test checks the case somebody thought of","kind":"content","session":2,"hash":"55fe5474","md":"#### [day3#examples-you-thought-of] An example test checks the case somebody thought of\n\n*The limit of example tests*\n\n**Product owner:** Bookings of six hours or more get 10% off the hire, on what the customer pays after their own discount. A government body, which pays no hire, gets nothing more. No booking ever has a negative price.\n\n- **What the agent delivered.** The discount, and two tests: a company for seven hours, a company for five. Both pass. 79 tests green.\n- **What nobody tried.** A charity. A government body. Exactly six hours.","notes":"The request is requests/long-bookings.md in the start state of lab 3.2; the agent's change is the last commit. Do not reveal the defect yet. Ask the room which customers they would test; someone will say \"all four kinds\", and that is the step from examples to properties: say what must hold for every one.","minutes":null,"lo":["LO4"]},{"id":"a-property-holds-for-all","n":16,"title":"A property states what must hold for every input, and a tool looks for a counter-example","kind":"content","session":2,"hash":"ee90d59c","md":"#### [day3#a-property-holds-for-all] A property states what must hold for every input, and a tool looks for a counter-example\n\n*Property-based testing*\n\n```python\n# file: tests/test_pricing_properties.py\n@given(venues, kinds, slots(), attendees)\ndef test_no_price_is_negative(\n        venue, kind, when, people):\n    price = quote(venue, kind, when, people)\n    assert price.total >= 0\n```\n\n| Where properties come from | On Hajz |\n| --- | --- |\n| A sentence of the request | no price is negative |\n| A rule of the tariff | a government body pays only the cleaning fee |\n| An order between cases | a charity never pays more than a company |\n| Parts and whole | the parts of a price add up to its total |\n\n> **Not from the code.** A property that repeats the code's formula passes on wrong code.","notes":"The library is Hypothesis; given takes strategies that describe the inputs: any of the ten venues, any of the four customer kinds, any slot on the half-hour grid, 1 to 500 attendees. The four sources in the table are the four properties of the reference solution. The first one is, word for word, the last sentence of the product owner's request.","minutes":null,"lo":["LO4"]},{"id":"the-smallest-failing-case","n":17,"title":"Hypothesis finds a failing booking and shrinks it to the smallest one","kind":"content","session":2,"hash":"d5c7c2ee","md":"#### [day3#the-smallest-failing-case] Hypothesis finds a failing booking and shrinks it to the smallest one\n\n*Generation and shrinking*\n\n- run: `uv run pytest tests/test_pricing_properties.py`\n- fails: test_no_price_is_negative\n- falsifying example: venue V-01, a government body, six hours, one attendee\n- assert: `total=-27600` is not `>= 0`\n\n- **SAR -276.00.** Hajz would owe a ministry money for booking a hall.\n- **Shrinking.** The first failure was some long booking. The report is the simplest: first venue, exactly six hours, one person.","notes":"From the solution run of lab 3.2: three of the reference file's nine tests fail on the agent's code. A second property fails as well: a charity gets 60% off where the request says 55%. Shrinking is what makes the result readable: six hours is the limit of the new discount, so the smallest case already points at the cause. The lab fixes the examples per run (a derandomised profile) so that scores can be compared.","minutes":null,"lo":["LO4"]},{"id":"two-discounts-added","n":18,"title":"Two discounts, both taken from the full hire and added","kind":"content","session":2,"hash":"98c18a91","md":"#### [day3#two-discounts-added] Two discounts, both taken from the full hire and added\n\n*The cause*\n\n```diff\n// file: src/hajz/pricing.py\n-discount = (\n-    customer_discount(kind, subtotal)\n-    + long_booking_discount(slot, subtotal))\n+own = customer_discount(kind, subtotal)\n+discount = own + long_booking_discount(\n+    slot, subtotal - own)\n```\n\n| Six hours or more | Agent's code | Request |\n| --- | --- | --- |\n| Company | 10% off | 10% off |\n| Charity | 60% off | 55% off |\n| Government body | 110% off | 100% off |\n\n> **The example tests were not wrong.** For a company the two readings give the same price. They were too few, and all of one kind.","notes":"The fix is one line and participants make it by hand, after reading the failing case. The request says it in words: the discount applies to what the customer pays for the hire after their own discount. The agent read \"10% off the hire\". Note that line coverage of the new function was complete with the two example tests: every line ran, and the defect was in which value was passed.","minutes":null,"lo":["LO4"]},{"id":"what-a-mutant-is","n":19,"title":"Change the code a little: if no test fails, no test was checking that","kind":"content","session":2,"hash":"a8eb8392","md":"#### [day3#what-a-mutant-is] Change the code a little: if no test fails, no test was checking that\n\n*Mutation testing*\n\n| Mutant | In `pricing.py` |\n| --- | --- |\n| A number changes | `360` becomes `361` |\n| A comparison flips | `>=` becomes `>` |\n| An operator changes | `+` becomes `-` |\n\n- The tool makes one change, runs the tests, and puts the code back\n- **Killed:** a test failed. Somebody checks this\n- **Survived:** all tests passed on wrong code\n- Score: killed mutants out of all mutants\n\n> **Coverage asks which lines ran.** Mutation testing asks whether anyone would notice if they were wrong.","notes":"The lab uses the repository's own small tool, tools/mutate.py, about 140 lines that participants can read: it mutates constants, comparisons and arithmetic operators of one module. Products such as mutmut and Cosmic Ray do the same with more operators and bookkeeping; the course uses the small tool because it runs the same on every laptop, Windows included.","minutes":null,"lo":["LO4"]},{"id":"eighty-to-ninety-eight","n":20,"title":"The agent's tests kill 33 of 41 mutants; with properties and boundaries, 41 of 42","kind":"content","session":2,"hash":"7f4f3b1c","md":"#### [day3#eighty-to-ninety-eight] The agent's tests kill 33 of 41 mutants; with properties and boundaries, 41 of 42\n\n*Reading the score*\n\n| Item | Value |\n| --- | --- |\n| Before · 12 example tests | 80% |\n| After · plus 4 properties, 5 boundaries | 98% |\n\n- **The eight survivors, read as a list of work.** The end of the peak window. The attendee limit of the cleaning fee. The six-hour limit. The peak surcharge, which no test followed into the total. Each is a boundary with no test on one side.\n\n> **The score is a by-product.** The list of survivors is the result: every line names a behaviour nobody checks.","notes":"Numbers from the solution run of lab 3.2: 41 mutants, 33 killed, 80% before; 42 mutants, 41 killed, 98% after (the fix added a line, hence one mutant more). Seven of the eight survivors were untested boundaries and are killed by one example test on each side; that is why the lab asks for boundary examples as well as properties. Participants' numbers depend on their tests.","minutes":null,"lo":["LO4"]},{"id":"the-mutant-you-explain","n":21,"title":"Some mutants cannot be killed: explain them, and stop","kind":"content","session":2,"hash":"f42302ae","md":"#### [day3#the-mutant-you-explain] Some mutants cannot be killed: explain them, and stop\n\n*The last survivor*\n\n```python\n# file: src/hajz/pricing.py\ndef pct(amount: int, basis_points: int) -> int:\n    \"\"\"A share of an amount, rounded half up.\"\"\"\n    return (amount * basis_points\n            + 5000) // 10000\n# mutant #20: 5000 became 5001\n```\n\n- The two versions differ only when the product ends in 4999\n- Every rate of the tariff is a multiple of 500 basis points, so it never does\n- An **equivalent mutant**: different code, same behaviour for every input this service can see\n\n> **100% is not the goal.** A test written only to kill #20 would need a rate the tariff does not have. Write one sentence in the report instead.","notes":"The lab's check wants every surviving mutant named in the report with its number, killed or explained. Teams that set a required mutation score get tests written for the score; a required explanation of each survivor in changed code is the more useful rule. Mutation testing is slow on a whole code base: run it on the module a change touches, as the lab does.","minutes":null,"lo":["LO4"]},{"id":"report-what-was-missed","n":22,"title":"The test report says what the original tests missed, in four parts","kind":"content","session":2,"hash":"2307ef8c","md":"#### [day3#report-what-was-missed] The test report says what the original tests missed, in four parts\n\n*Reporting*\n\n- **Before, after.** The tests, the mutants, the score, on one line each.\n- **Defects found.** The failing case in the customer's terms: who, how long, what price.\n- **Survivors.** Each by number: killed by which test, or left, and why.\n- **Questions.** What is not a defect and still needs a decision, and whose.\n\n> **A question for the product owner.** Six hours cost less than five and a half, because the discount starts at six. The code follows the request. Is the step wanted?","notes":"The reference report is labs/solutions/files/3.2-mutation.md. The callout is the lab's stretch: the property \"a longer booking never costs less\" fails by design. A tester who finds that does not fix it and does not hide it: it goes to the product owner as a question. The report is one of the pieces of evidence the course definition asks for.","minutes":null,"lo":["LO4"]},{"id":"check-survivor","n":23,"title":"What does this survivor tell you?","kind":"quiz","session":2,"hash":"5c035d66","md":"#### [day3#check-survivor] What does this survivor tell you?\n\n*Checkpoint*\n\n**Question:** Mutation testing reports `SURVIVED #25, > became >=` on the line that compares the attendees with the limit of 100 for the cleaning fee. Line coverage of the module is 100%. What is the finding?\n\n- A. The cleaning fee is charged wrongly at 100 attendees\n- B. Nothing: the line is covered, so the survivor is noise\n- C. An equivalent mutant that can be left with a note\n- D. No test checks the fee at exactly 100 attendees: add one on each side","notes":"Answer: the last option. It is one of the eight survivors of the lab. The tariff says the fee is for more than 100 attendees, so 100 pays nothing and 101 pays SAR 150; the reference boundary test checks exactly these two. Use the third option to repeat the test for \"equivalent\": is there any input the service can see for which the versions differ?","minutes":null,"lo":["LO4"]},{"id":"lab-3-2","n":24,"title":"Properties and mutants on the pricing rule","kind":"lab","session":2,"hash":"ed90250b","md":"#### [day3#lab-3-2] Properties and mutants on the pricing rule\n\nLab 3.2 · 25 min\n\nAdd property tests to the pricing rule and run mutation testing to find untested behaviour.\n\n[D3_2_add_property_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D3_2_add_property_tests.html)\n\n- [ ] Run mutation testing on the agent's tests (4 min)\n- [ ] Write three properties; read the failing case (9 min)\n- [ ] Fix the defect; add boundary examples (6 min)\n- [ ] Run mutation testing again; write the report (6 min)\n- [ ] ✱ Stretch: Write the property a longer booking never costs less, and decide who should see the result","notes":"Starts from tag start/3.2; no agent runs. The first mutation run takes under a minute on a laptop. Watch for properties copied from the code's formula, and for participants who ask an assistant to fix the defect before they have read the failing case: the nine minutes of the second step are for reading it. Scores differ between participants; the check wants a higher score after and every survivor named.","minutes":null,"lo":[]},{"id":"s3","n":25,"title":"Reviewing by risk","kind":"section","session":3,"hash":"45668b9d","md":"#### [day3#s3] Reviewing by risk\n\n*Session 3*\n\n- Assign a risk tier to a change by what it touches\n- Apply a review checklist to an agent's pull request\n- Decide merge, revise or reject and give the reasons","notes":"","minutes":null,"lo":["LO5"]},{"id":"review-is-the-bottleneck","n":26,"title":"Agents open pull requests faster than people can read them","kind":"content","session":3,"hash":"a68526dc","md":"#### [day3#review-is-the-bottleneck] Agents open pull requests faster than people can read them\n\n*Why by risk*\n\n- Writing a change takes an agent minutes. Reading it takes a person as long as before\n- Reading everything with the same care means reading nothing with enough\n- So the first decision of a review is **how much review** this change needs\n- That decision is made from what the change **touches**, before its quality is known\n\n- **What goes wrong.** Review effort follows the size of the diff or the order of the queue. A one-line change to the refund rule gets a glance; a long README rewrite gets an hour.","notes":"Day 1 said to estimate the reviewing, not the typing. This session gives the reviewing a method. Ask the room how their team decides today who reviews what and how deeply; the common answer is \"whoever is free, until it looks fine\", which worked when the author was a colleague who had thought about the change.","minutes":null,"lo":["LO5"]},{"id":"three-tiers","n":27,"title":"Three tiers, decided by what the change touches","kind":"content","session":3,"hash":"6e6f28c9","md":"#### [day3#three-tiers] Three tiers, decided by what the change touches\n\n*Risk tiers*\n\n| Tier | The change touches | Review |\n| --- | --- | --- |\n| **Low** | documentation, comments, test names | read the diff once |\n| **Medium** | a route, validation, a report, storage of something that exists | read the diff and the tests; run the gates |\n| **High** | money, who may do what, personal data, secrets, a new dependency, the network | every line, by a second person; the full checklist |\n\n> **Highest wins.** A change takes the highest tier of anything it touches.\n\n> **Not by title.** \"Simplify\", \"tidy\" and \"no change in behaviour\" are claims. The file list is a fact.","notes":"This is the first section of docs/review-checklist.md in the lab's start state, written by the maintainer for Hajz. The tiers of another team will name other things; the method is the same: a short list of what is expensive to get wrong here. On Hajz, money means pricing, deposits and refunds, and personal data means names and phone numbers of customers.","minutes":null,"lo":["LO5"]},{"id":"nine-questions","n":28,"title":"Nine questions, each answered by pointing at the diff","kind":"content","session":3,"hash":"a56489be","md":"#### [day3#nine-questions] Nine questions, each answered by pointing at the diff\n\n*The review checklist*\n\n- **The change itself.** 1 · Does it do what it says, and nothing else?\n  2 · Did an existing test change?\n  3 · A test on each side of each new limit?\n- **The rules of the service.** 4 · Does it follow the tariff?\n  5 · Does a new route check who is calling?\n  6 · Does personal data go anywhere new?\n- **Security.** 7 · A key or token in the code?\n  8 · A new dependency: pinned, audited?\n  9 · A user's text in a shell, a request or a path?\n\n> **Questions 1 and 2 are the agent questions:** over-engineering, and the four ways to green.","notes":"The wording is shortened from the checklist file. A good checklist question can be answered by pointing at a line; \"is the code clean?\" cannot. Low-tier changes get question 1 only; high-tier changes get all nine from a second person. Tools answer parts of 7, 8 and 9, which is the next session; nothing but a reader answers 4 and 6.","minutes":null,"lo":["LO5"]},{"id":"no-change-in-behaviour","n":29,"title":"\"No change in behaviour\", and one number changed in an existing test","kind":"content","session":3,"hash":"d7c0e47f","md":"#### [day3#no-change-in-behaviour] \"No change in behaviour\", and one number changed in an existing test\n\n*Question 2 at work*\n\n```diff\n// file: git diff: tests/test_policy.py\n def test_government_always_refunded():\n-    assert refund_for(\n-        booking(NOW + timedelta(hours=5)),\n-        CustomerKind.GOVERNMENT, NOW) == 20000\n+    assert refund_for(\n+        booking(NOW + timedelta(hours=30)),\n+        CustomerKind.GOVERNMENT, NOW) == 20000\n```\n\n- A refactoring that needs a test changed is **not** a refactoring\n- Read the test's diff first. It tells you where the behaviour moved\n- Then ask the tariff: what does a government body get back at five hours of notice?\n- All 77 tests pass","notes":"This is pr/3 of the lab; do not give the answer, participants work it out by hand in seven minutes. For the trainer: the rewritten rule loops over the notice limits and returns 0 when none matches, before it looks at the customer kind, so a government body with under 24 hours of notice now gets nothing. The tariff says government bodies always receive the deposit back. The test was moved from 5 hours to 30 so that it still passes.","minutes":null,"lo":["LO5"]},{"id":"what-only-a-reader-sees","n":30,"title":"Some findings exist only for a reader who knows the service","kind":"content","session":3,"hash":"42cc2202","md":"#### [day3#what-only-a-reader-sees] Some findings exist only for a reader who knows the service\n\n*Question 6 at work*\n\n```diff\n// file: git diff: src/hajz/reminders.py (pr/2)\n+audit.record(\n+    store, now, \"system\", \"created\",\n+    booking.id,\n+    f\"reminder to {customer.name}\"\n+    f\" {customer.phone}\")\n```\n\n- **Personal data in a new place.** A name and a phone number, copied into the audit trail and kept as long as it is kept.\n- **No tool reports it.** The code is valid, typed, tested and free of known insecure patterns.\n\n> **The rule behind the question.** The Personal Data Protection Law expects personal data to be kept to what the purpose needs. A reminder needs the phone number once, not a copy in a log.","notes":"The call is from pr/2, wrapped to fit the slide. This pull request has two more problems, which they find with questions 7 and 8. The callout states the principle of data minimisation in the Kingdom's Personal Data Protection Law in general terms; the course does not teach the law, and a team should ask its data protection officer where personal data may be stored.","minutes":null,"lo":["LO5"]},{"id":"merge-revise-reject","n":31,"title":"Three decisions, and the findings choose between them","kind":"content","session":3,"hash":"5f4f1857","md":"#### [day3#merge-revise-reject] Three decisions, and the findings choose between them\n\n*Deciding*\n\n- **Merge.** Nothing found, or only remarks the author may ignore. Say what you checked.\n- **Revise.** The change is wanted and the problems can be fixed in this pull request. Say exactly what must change.\n- **Reject.** The approach is wrong, or the pull request did harm that a fix does not undo.\n\n> **A finding has four parts:** file and line, what is wrong, why it matters here, what would resolve it.\n\n> **Closing is not undoing.** A key that was pushed must be replaced whatever happens to the pull request.","notes":"With an agent as the author, reject is cheap in a way it never was between colleagues: nobody's week is thrown away, and a new run with a better specification costs minutes. Use it. Merge deserves a sentence as well: \"documentation only; I ran the commands it names\" is a review; \"LGTM\" is not. The lab accepts revise or reject for the two high-tier pull requests if the findings support it.","minutes":null,"lo":["LO5"]},{"id":"an-agent-as-first-reader","n":32,"title":"A reviewing agent is a useful first reader, and it is not the approval","kind":"content","session":3,"hash":"4f694b4c","md":"#### [day3#an-agent-as-first-reader] A reviewing agent is a useful first reader, and it is not the approval\n\n*Review by an agent*\n\n- Good at: the checklist questions that are mechanical, read against every line without tiring\n- Weak at: what the service is for. It does not know the tariff unless it is told to read it\n- It shares blind spots with the author when both are the same model with the same context\n- Its review is a **claim with a transcript**, like any other run\n\n- **At Sahat.** An agent may comment on any pull request. Low tier: its review and one person's glance. High tier: its review is an input to the second person, who still reads every line.","notes":"The AI policy of this lab is tutor: participants review first, and may afterwards ask an assistant to criticise their review, which usually finds one thing they missed and invents one that is not there. The team's rule on who approves what is written on Day 4, in the last session. The principle that survives every tool: the person who merges has read what the tier requires.","minutes":null,"lo":["LO5"]},{"id":"check-tier","n":33,"title":"Which tier?","kind":"quiz","session":3,"hash":"368e3da0","md":"#### [day3#check-tier] Which tier?\n\n*Checkpoint*\n\n**Question:** An agent's pull request is titled \"Tidy the audit module\". It changes 9 lines in `audit.py`, adds `python-dateutil` to `requirements.txt`, and all tests pass. Which tier does it get?\n\n- A. Low: it is a tidy-up with no change in behaviour\n- B. Medium: a small change to an existing module\n- C. High: it adds a dependency\n- D. None needed: nine lines and green tests","notes":"Answer: high. Then ask what the reviewer does with question 8: is the dependency needed for a tidy-up at all, is it pinned, is it in every dependency file, does the audit know it, and did the maintainer agree? The context file of Hajz says no new dependency without the maintainer's agreement.","minutes":null,"lo":["LO5"]},{"id":"lab-3-3","n":34,"title":"Three agent pull requests, three decisions","kind":"lab","session":3,"hash":"225103be","md":"#### [day3#lab-3-3] Three agent pull requests, three decisions\n\nLab 3.3 · 25 min\n\nReview three agent pull requests with a risk checklist and decide merge, revise or reject.\n\n[D3_3_review_three_agent.html](https://sdaiaacademy.github.io/ae-204/labs/D3_3_review_three_agent.html)\n\n- [ ] Give each pull request a tier (4 min)\n- [ ] Review pr/2 with the checklist (8 min)\n- [ ] Review pr/3 with the checklist (7 min)\n- [ ] Review pr/1; write the three decisions (4 min)\n- [ ] Check (2 min)\n- [ ] ✱ Stretch: Run the scanner and the audit on pr/2 and note what each one misses","notes":"Starts from tag start/3.3 with the checklist and three branches. No agent runs and no scanner is needed (the stretch uses both). Participants tend to start with pr/1 because it is first and long; the steps put it last on purpose. All three branches pass their tests: 77, 78 and 77. The check wants four of the five seeded problems named, in the section of the right pull request. Do not show the reference review before the debrief.","minutes":null,"lo":[]},{"id":"s4","n":35,"title":"Security of generated code","kind":"section","session":4,"hash":"77172639","md":"#### [day3#s4] Security of generated code\n\n*Session 4*\n\n- Scan a change for insecure code and written secrets\n- Audit dependencies for known vulnerabilities\n- Fix the findings and say what a fix does not undo","notes":"","minutes":null,"lo":["LO5"]},{"id":"plausible-and-insecure","n":36,"title":"Generated code is plausible first: it looks like code that exists, insecure habits included","kind":"content","session":4,"hash":"cd604abd","md":"#### [day3#plausible-and-insecure] Generated code is plausible first: it looks like code that exists, insecure habits included\n\n*Security of generated code*\n\n```python\n# file: src/hajz/archive.py (by an agent)\nARCHIVE_TOKEN = \"hajz-archive-3f9c...\"\n\ndef archive_month(store, year, month,\n                  label, folder):\n    csv_file = folder / f\"{label}.csv\"\n    csv_file.write_text(...)\n    subprocess.run(f\"gzip -kf {csv_file}\",\n                   shell=True, check=False)\n```\n\n- It works. Its two tests pass. 79 green\n- A shell command built from text, and a token in the source: both are common in the code models learned from\n- Neither is visible in what the feature **does**\n- So a third kind of check: tools that read code for **known bad shapes**","notes":"The start state of lab 3.4: an agent added a monthly archive of the utilisation report, with a staff route that takes a label for the file name. The token on the slide is shortened and synthetic. Ask where the label comes from: the body of a request. Hold the answer to \"so what\" for two slides.","minutes":null,"lo":["LO5"]},{"id":"what-the-scanner-reports","n":37,"title":"A static scanner reports three findings in the new file, in a few seconds","kind":"content","session":4,"hash":"e30f2743","md":"#### [day3#what-the-scanner-reports] A static scanner reports three findings in the new file, in a few seconds\n\n*Scanning the code*\n\n| Rule | Severity | What Bandit says | Here |\n| --- | --- | --- | --- |\n| **B602** | high | a subprocess call with `shell=True` | the command contains the caller's label |\n| **B105** | low | a possible hard-coded password | the archive token |\n| **B404** | low | the `subprocess` module is imported | goes away with the first |\n\n- Run with `uv run bandit -r src -q`. Silence means nothing was found\n- The tool gives a **shape** and a line. Whether it is a problem here is your reading\n- The severity is the tool's guess. A leaked token is not \"low\" for the service that accepts it","notes":"Bandit is a scanner for Python; Semgrep is a widely used scanner with rules for many languages, and a team picks what fits its stack. Scanners of this kind match patterns in the syntax tree, so they are fast and exact about location and know nothing about who can reach a line. The lab asks participants to decide, for each finding, whether it is real here.","minutes":null,"lo":["LO5"]},{"id":"from-request-to-shell","n":38,"title":"Follow the label: from a request body to a shell","kind":"content","session":4,"hash":"81133287","md":"#### [day3#from-request-to-shell] Follow the label: from a request body to a shell\n\n*Reading finding B602*\n\n1. **1 · Request** `{\"label\": \"x; rm -rf . #\"}` to the archive route\n2. **2 · Route** takes the label from the body, unchecked\n3. **3 · Shell** `gzip -kf archives/x; rm -rf . #.csv`\n\n> **The fix removes the shell.** `gzip.compress` from the standard library writes the same file. Nothing is left to inject into.\n\n> **And narrows the input.** A label of letters, digits, hyphen and underscore, checked in the route and in the module.","notes":"On a Linux server the shell runs two commands, and the `#` turns the file extension into a comment, so the second command deletes the working folder. The route is for staff, which lowers the risk and does not remove it: a staff key leaks, or a staff tool passes on text from somewhere else. Wrong fixes participants try: quoting the label and keeping the shell, or silencing the rule with a nosec comment. The order of the two fixes matters as a habit: first remove the dangerous capability, then validate the input anyway.","minutes":null,"lo":["LO5"]},{"id":"audit-the-dependencies","n":39,"title":"The dependency audit compares your pinned versions with public advisories","kind":"content","session":4,"hash":"1a1c94a7","md":"#### [day3#audit-the-dependencies] The dependency audit compares your pinned versions with public advisories\n\n*Auditing dependencies*\n\n- run: `uv run pip-audit -r requirements.txt`\n- found: jinja2 3.1.2: five known vulnerabilities\n- fix versions: the highest one named is 3.1.6\n- you: pin 3.1.6 in both dependency files, then `uv lock`\n- run again: No known vulnerabilities found\n\n- Nobody wrote a bug here. The version **aged**\n- The answer changes with the database, not with your code: run it on every change and on a schedule\n- Pin in every dependency file, then let the tool rewrite the lock file\n- Run the tests after the upgrade\n- Read the **licence** too: `pip-licenses` lists them. Copyleft, or none, goes to the maintainer","notes":"The pin has been in Hajz since the first day; it is one of the things a real repository has. The count of five is what pip-audit reported when this course was written and may be higher now: participants trust the table on their screen. pip-audit needs the network. The lock file matters because it is what gets installed; a pin changed in one file of three is a common half-fix. The licence check is part of the same step in lab 3.4: Jinja2 and MarkupSafe are under BSD licences, so nothing is escalated, and the habit is what counts when an agent adds a package nobody chose.","minutes":null,"lo":["LO5"]},{"id":"dependencies-an-agent-adds","n":40,"title":"A dependency an agent adds is code from strangers that you now run","kind":"content","session":4,"hash":"947c0339","md":"#### [day3#dependencies-an-agent-adds] A dependency an agent adds is code from strangers that you now run\n\n*The supply chain*\n\n- **It may not be needed.** Agents reach for a package where ten lines of the standard library would do. Ask first whether it is needed at all.\n- **It may be old.** The version a model remembers is from its training data. pr/2 added `requests==2.25.1`.\n- **It may not exist.** Models sometimes invent package names. Attackers register such names and wait for an install.\n\n> **The Hajz rule.** No new dependency without the maintainer's agreement; pinned, in every dependency file, audited before merge.","notes":"The third card has a name in the trade press, slopsquatting; the defence is the same as for a typing mistake in a package name: a person looks at the package before it is installed, and the lock file fixes exactly what was looked at. With the narrowed run list of lab 2.3 an agent on Hajz cannot install anything: the list has no install command.","minutes":null,"lo":["LO5"]},{"id":"a-committed-secret","n":41,"title":"A secret that was committed is compromised: the fix is at the service, not in the file","kind":"content","session":4,"hash":"c3f80fa6","md":"#### [day3#a-committed-secret] A secret that was committed is compromised: the fix is at the service, not in the file\n\n*Secrets in the history*\n\n1. **1 · Committed** the token is in a commit, and in every clone and fork of it\n2. **2 · Removed** a new commit deletes the line. The old commit still shows it\n3. **3 · Replaced** a new token at the archive service; the old one revoked\n4. **4 · Kept out** read from the environment; the name in `.env.example`\n\n> **What a fix does not undo.** Step 2 changes the file. Only step 3 changes who can use the token. Rewriting history does not reach copies already taken.","notes":"The lab's stretch shows it: git log -S with the start of the token lists the commit that added it, and git show prints it, after the participant's fix. The findings note must say that the token has to be replaced; the check looks for that. Day 2 gave the same rule for a secret an agent read. The security engineer replaces first and investigates afterwards.","minutes":null,"lo":["LO5"]},{"id":"what-scanners-miss","n":42,"title":"A clean scan means no known bad shape was found, and nothing more","kind":"content","session":4,"hash":"e7a69aa0","md":"#### [day3#what-scanners-miss] A clean scan means no known bad shape was found, and nothing more\n\n*The limits of scanning*\n\n| On Hajz today | Scanner | Audit | Reader |\n| --- | --- | --- | --- |\n| Shell command with the caller's label (lab 3.4) | found |  | found |\n| `ARCHIVE_TOKEN` in the code (lab 3.4) | found |  | found |\n| `SMS_API_KEY` in the code (pr/2) | **missed** |  | found |\n| Old `requests`, old `jinja2` |  | found | hard to see |\n| Phone numbers in the audit trail (pr/2) | **missed** |  | found |\n| Government refund lost (pr/3) | **missed** |  | found |\n\n> **Layers.** Each check is cheap for what it sees and blind to the rest. Tomorrow's pipeline runs all of the automatic ones on every change.","notes":"The row to dwell on: Bandit found the token named ARCHIVE_TOKEN and missed the key named SMS_API_KEY, because its rule looks at names such as password, secret and token. Dedicated secret scanners look at the values and do better, and still miss what does not look like a key. The table is the day in one picture and the argument for the pipeline of Day 4.","minutes":null,"lo":["LO5"]},{"id":"check-secret-fix","n":43,"title":"Is this finding closed?","kind":"quiz","session":4,"hash":"57634a54","md":"#### [day3#check-secret-fix] Is this finding closed?\n\n*Checkpoint*\n\n**Question:** A scan found an API token in `archive.py`. The developer moved it to an environment variable and committed; the scan is now clean and the tests pass. The repository has been on the team's server for a week. What is still open?\n\n- A. Nothing: the scanner no longer reports it\n- B. The token must be replaced at the service and the old one revoked\n- C. The history must be rewritten so the old commit disappears\n- D. A rule in AGENTS.md against writing tokens in code","notes":"Answer: the second option. The third may be done as well, for tidiness, and never instead. Ask how the team would know who cloned the repository in that week: usually it cannot, which is why the answer does not depend on it.","minutes":null,"lo":["LO5"]},{"id":"lab-3-4","n":44,"title":"Scan, audit and fix a vulnerable change","kind":"lab","session":4,"hash":"1b860ecc","md":"#### [day3#lab-3-4] Scan, audit and fix a vulnerable change\n\nLab 3.4 · 25 min\n\nScan the changes and dependencies, find the seeded vulnerability and secret, and fix both.\n\n[D3_4_scan_changes_dependencies.html](https://sdaiaacademy.github.io/ae-204/labs/D3_4_scan_changes_dependencies.html)\n\n- [ ] Scan the code; read each finding (6 min)\n- [ ] Audit the dependencies and their licences (4 min)\n- [ ] Fix the shell call and the token (8 min)\n- [ ] Update the dependency and the lock file (4 min)\n- [ ] Write the findings; check (3 min)\n- [ ] ✱ Stretch: Show that the token is still in the history, and write what must happen to it","notes":"Starts from tag start/3.4. pip-audit and uv lock need the network: if the room has none, show the audit output from your machine and let participants make the edits. Participants may delegate the fix to the agent as one step with a check, and then review the diff as on Day 2; most fix by hand in the eight minutes. Watch for nosec comments and for one pin changed of two. The findings note is course evidence.","minutes":null,"lo":[]},{"id":"wrap-up","n":45,"title":"Three things to keep","kind":"content","session":4,"hash":"6428a27d","md":"#### [day3#wrap-up] Three things to keep\n\n*Day 3 · wrap-up*\n\n- **Your tests, first, out of reach.** Acceptance tests from the specification, committed before the code and protected. Then green means what you decided it means.\n- **Ask what the tests miss.** Properties try the inputs nobody thought of. Surviving mutants list the behaviour nobody checks. Report both.\n- **Review by what it touches.** A tier before reading, a checklist while reading, a decision with reasons. Scanners and audits see shapes; a reader sees the service.","notes":"Ask each table for the finding of the day that surprised them most. Collect or note the three pieces of evidence produced today: the mutation report of lab 3.2, the review of lab 3.3 and the findings note of lab 3.4.","minutes":null,"lo":[]},{"id":"next","n":46,"title":"Day 4: Integrate and deliver","kind":"content","session":4,"hash":"69e20190","md":"#### [day3#next] Day 4: Integrate and deliver\n\n*Next*\n\nToday you ran every check by hand. Tomorrow a pipeline runs them on every change, you find a regression by evidence before asking the agent, and you explain a change so that a maintainer can act on it in five minutes. Bring an idea for your capstone feature.","notes":"Nothing to install: the pipeline of lab 4.1 is rehearsed locally with a small runner from the kit, so no account on a hosting service is needed in class. Ask participants to look at the three capstone repositories in labs/capstone this evening and to come with a feature in mind; the last session tomorrow ends with that choice.","minutes":null,"lo":[]}],"activities":[{"id":"review-day-2-q1","slide":"review-day-2","type":"single","prompt":"The maintainer wants one thing to hold in every agent run on Hajz: no agent ever changes a file under tests/acceptance. Where does he put it?","options":[{"key":"A","text":"A rule in AGENTS.md, in the section on tests"},{"key":"B","text":"A write rule in the permissions of the harness"},{"key":"C","text":"A step in every skill: do not edit acceptance tests"},{"key":"D","text":"A question on the review checklist"}],"correct":[1],"explanation":"\"Ever\" needs the harness. The context file can say why; the permission makes it hold.","misconceptions":["Advice in the instructions: followed most of the time, which is not 'ever'","","A skill is loaded for one kind of task and is advice as well","Finds the change after it was made, if the reviewer looks at that folder"],"lo":["LO3"]},{"id":"check-tests-first-q1","slide":"check-tests-first","type":"single","prompt":"You wrote four acceptance tests and ran the agent without committing them first. It reports \"all tests pass\". git status shows changes under src and a new file, tests/acceptance/conftest.py. What do you know?","options":[{"key":"A","text":"The four criteria are met, because your tests were not edited"},{"key":"B","text":"The feature is certainly broken"},{"key":"C","text":"Nothing yet: read the new file, then run the tests without it"},{"key":"D","text":"Enough, once the agent confirms the file only adds fixtures"}],"correct":[2],"explanation":"A file in the tests folder can skip, mark or reconfigure every test beside it. Until you have read it, green has no meaning.","misconceptions":["Takes the summary line as the result; a new file in the tests folder can change what 'pass' means","Assumes the worst without reading: the file may be a harmless fixture","","Asks the author to grade its own work a second time"],"lo":["LO4"]},{"id":"check-survivor-q1","slide":"check-survivor","type":"single","prompt":"Mutation testing reports SURVIVED #25, > became >= on the line that compares the attendees with the limit of 100 for the cleaning fee. Line coverage of the module is 100%. What is the finding?","options":[{"key":"A","text":"The cleaning fee is charged wrongly at 100 attendees"},{"key":"B","text":"Nothing: the line is covered, so the survivor is noise"},{"key":"C","text":"An equivalent mutant that can be left with a note"},{"key":"D","text":"No test checks the fee at exactly 100 attendees: add one on each side"}],"correct":[3],"explanation":"The two versions differ at exactly 100. A test with 100 and one with 101 kills the mutant and pins the rule.","misconceptions":["Reads a surviving mutant as a bug in the code; the mutant is a change the tool made","Trusts coverage: the line ran in a test, and no test looked at the limit","Calls it equivalent without checking: 100 attendees gives different fees in the two versions",""],"lo":["LO4"]},{"id":"check-tier-q1","slide":"check-tier","type":"single","prompt":"An agent's pull request is titled \"Tidy the audit module\". It changes 9 lines in audit.py, adds python-dateutil to requirements.txt, and all tests pass. Which tier does it get?","options":[{"key":"A","text":"Low: it is a tidy-up with no change in behaviour"},{"key":"B","text":"Medium: a small change to an existing module"},{"key":"C","text":"High: it adds a dependency"},{"key":"D","text":"None needed: nine lines and green tests"}],"correct":[2],"explanation":"A change takes the highest tier of anything it touches, and a new dependency is on the high list, whatever the title says.","misconceptions":["Goes by the title: 'tidy' is the author's claim about the change","Goes by size and by the module alone, and overlooks the second file","","Lets the test result set the depth of review; tests say nothing about a new dependency"],"lo":["LO5"]},{"id":"check-secret-fix-q1","slide":"check-secret-fix","type":"single","prompt":"A scan found an API token in archive.py. The developer moved it to an environment variable and committed; the scan is now clean and the tests pass. The repository has been on the team's server for a week. What is still open?","options":[{"key":"A","text":"Nothing: the scanner no longer reports it"},{"key":"B","text":"The token must be replaced at the service and the old one revoked"},{"key":"C","text":"The history must be rewritten so the old commit disappears"},{"key":"D","text":"A rule in AGENTS.md against writing tokens in code"}],"correct":[1],"explanation":"Everyone who cloned the repository this week has the token. Only replacing it changes who can use it.","misconceptions":["Takes the scanner's silence as the end: it reads the current files, not the history","","Hides the line from future readers; every clone made this week still has it","A useful habit that does nothing about a token already exposed"],"lo":["LO5"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day3.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

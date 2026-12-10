@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone · Capstone project presentations · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="capstone.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Software Engineering with Coding Agents" data-track="ai-engineering" data-day="Capstone">
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Software Engineering with Coding Agents</div>
+  <h1>Capstone project presentations</h1>
+  <p class="lead mt">Capstone</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>8 min talk and demo · 4 min Q&amp;A</span><span>AE-204</span></div>
+  <aside class="notes"><p>Today is theirs: keep your own talking to the opening and the closing. Confirm the running order and that each participant's repository or pull request opens on the room's screen. Each defence is eight minutes and four minutes of questions; in the questions you select a diff from the participant's history and a test, and they answer without an assistant.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-label="Agenda" data-n="2">
+  <div class="kicker">Capstone</div>
+  <h2>How the presentations run</h2>
+  <div class="agenda">
+    <div class="item now"><div><b>Build and final prep</b><small>one feature through specify, plan, execute and verify; then the rubric and a last rehearsal</small></div></div>
+    <div class="item"><div><b>Defences</b><small>eight minutes each, then four minutes of questions on a diff and a test</small></div></div>
+    <div class="item"><div><b>Review and closing</b><small>peer feedback, the trainer's review, the follow-up task</small></div></div>
+  </div>
+  <aside class="notes"><p>The building happens in the first part of the day, in the repository each participant chose at the end of Day 4. Walk the room during the build and ask each person for their specification before they run an agent. Submissions are public repositories or pull requests; check the links before the defences start.</p></aside>
+</section>
+
+<section class="slide" id="rubric" data-label="The rubric" data-n="3">
+  <div class="kicker">How presentations are scored</div>
+  <h2>The rubric</h2>
+  <div class="bars">
+    <div class="row"><span>Specification and plan</span><div class="bar c-teal" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Agent configuration and permissions</span><div class="bar c-cyan" style="--w:60%"></div><span class="val">15%</span></div>
+    <div class="row"><span>Tests and mutation score</span><div class="bar c-coral" style="--w:100%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Review and security findings</span><div class="bar c-purple" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Pipeline and change note</span><div class="bar c-amber" style="--w:80%"></div><span class="val">20%</span></div>
+  </div>
+  <div class="callout tip mt"><b>Evidence, not claims.</b> Each criterion is scored from what the repository holds: files, commits, transcripts and pipeline runs.</div>
+  <aside class="notes"><p>Walk through each criterion with what full marks look like. Specification and plan: criteria a test can decide, steps with a check each. Agent configuration: a context file under 100 lines, one skill, permission settings, and a transcript in which the agent runs the tests before it proposes a change. Tests: unit and property tests, the mutation score before and after, each survivor explained. Review and security: findings by tier, scanner and audit results, what was rejected. Pipeline and change note: a pipeline that ran, a description and a note. The capstone is 55% of the course mark and the live defence 20%.</p></aside>
+</section>
+
+<section class="slide" id="format" data-label="Format" data-n="4">
+  <div class="kicker">Format</div>
+  <h2>8 minutes to present, 4 to answer</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>1 · The feature</h4><p class="small mb0">The request, your criteria, and the plan. Show the repository, not slides.</p></div>
+    <div class="card c-cyan"><h4>2 · One decision</h4><p class="small mb0">A design decision you took against the agent's first proposal, and one finding of your review.</p></div>
+    <div class="card c-coral"><h4>3 · The evidence</h4><p class="small mb0">The mutation score before and after, the pipeline run, the change note.</p></div>
+  </div>
+  <div class="cols cols-2 mt">
+    <div class="callout warn"><b>The four minutes.</b> The assessor selects a diff from your history and you explain it; then a test, and you say what its failure will report. No assistant.</div>
+    <div class="callout note"><b>Peer feedback.</b> After each defence, everyone writes one strength, one question and one suggestion.</div>
+  </div>
+  <aside class="notes"><p>The eight minutes follow the capstone guide in labs/capstone/README.md. For the questions, choose the diff before the defence: prefer a commit the agent wrote, in the part with the highest review tier. Choose a test with a boundary and ask what the failure message would show if the limit were off by one. A participant who cannot explain a line they merged has not met the course's central claim, whatever the repository looks like.</p></aside>
+</section>
+
+<section class="slide order" id="running-order" data-label="Running order" data-n="5">
+  <div class="kicker">Running order</div>
+  <h2>Who presents when</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Presenter</th><th>Project</th></tr>
+    <tr><td>1</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>2</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>3</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>4</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>5</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>6</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>7</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>8</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+  </table>
+  <aside class="notes">Type the names in at the start; the fields can be edited live and are not saved, so keep the list in your notes too.</aside>
+</section>
+
+<section class="slide dark" id="final-prep" data-label="Before the first presentation" data-n="6">
+  <div class="kicker">Before the first presentation</div>
+  <h1>Final prep · 20 minutes</h1>
+  <div class="timer" data-minutes="20"></div>
+  <p class="lead">Rehearse once, record a backup, try the demo on this screen.</p>
+  <aside class="notes">Press T to start the timer. Breaks are not slides: press B when the room needs one.</aside>
+</section>
+
+<section class="slide dark presenting" id="now-presenting" data-label="Now presenting" data-n="7">
+  <div class="kicker center">Now presenting</div>
+  <div class="center"><input placeholder="Presenter · project"></div>
+  <div class="timers mt">
+    <div><h3>Talk and demo</h3><div class="timer" data-minutes="8"></div></div>
+    <div><h3>Questions</h3><div class="timer" data-minutes="4"></div></div>
+  </div>
+  <aside class="notes">Type the presenter's name and press T to start the talk timer; start the second timer for the questions. Reuse this slide for every presenter.</aside>
+</section>
+
+<section class="slide" id="review" data-label="Trainer review" data-n="8">
+  <div class="kicker">Trainer review</div>
+  <h2>What the presentations showed</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several projects got right.</p></div>
+    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most projects would fix next.</p></div>
+    <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
+  </div>
+  <aside class="notes">Fill these in from your scoring notes during the last break. Name projects for strengths; keep gaps anonymous.</aside>
+</section>
+
+<section class="slide" id="what-next" data-label="After the course" data-n="9">
+  <div class="kicker">After the course</div>
+  <h2>Keep going</h2>
+  <ul class="bullets">
+    <li><b>The follow-up task:</b> within three weeks, one reviewed pull request to an open-source project or to a repository of your organisation, made the way you worked this week</li>
+    <li><b>Take the four files home:</b> a context file, one skill, permission settings and a pipeline for your team's repository, and a first draft of its rules</li>
+    <li><b>Next Academy courses:</b> AE-302 Agentic Systems Engineering: Loops, Context and Harnesses, if you want to build agents; AE-308 Securing Language Model and Agent Applications, if you will defend them</li>
+  </ul>
+  <aside class="notes"><p>The follow-up task is part of the course definition and is tracked: say how participants send you the link to their pull request. Their capstone repository stays public as their own evidence. The two courses named are suggestions from the AI Engineering track at the next level.</p></aside>
+</section>
+
+<section class="slide dark" id="thanks" data-label="Thank you" data-n="10">
+  <div class="kicker">SDAIA Academy</div>
+  <h1>Thank you</h1>
+  <p class="lead">Software Engineering with Coding Agents</p>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"deck":{"id":"capstone","kind":"capstone","day":5,"label":"Capstone","title":"Capstone project presentations","prev":"day4.html","next":null,"md":"capstone.md","alt":{}},"sessions":[],"slides":[{"id":"title","n":1,"title":"Capstone project presentations","kind":"title","session":0,"hash":"0d6ff94c","md":"#### [capstone#title] Capstone project presentations\n\n*SDAIA Academy · Software Engineering with Coding Agents*\n\nCapstone\n\nAI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo · 4 min Q&A · AE-204","notes":"Today is theirs: keep your own talking to the opening and the closing. Confirm the running order and that each participant's repository or pull request opens on the room's screen. Each defence is eight minutes and four minutes of questions; in the questions you select a diff from the participant's history and a test, and they answer without an assistant.","minutes":null,"lo":[]},{"id":"agenda","n":2,"title":"How the presentations run","kind":"content","session":0,"hash":"5272bfbb","md":"#### [capstone#agenda] How the presentations run\n\n*Capstone*\n\n- **Build and final prep**: one feature through specify, plan, execute and verify; then the rubric and a last rehearsal\n- **Defences**: eight minutes each, then four minutes of questions on a diff and a test\n- **Review and closing**: peer feedback, the trainer's review, the follow-up task","notes":"The building happens in the first part of the day, in the repository each participant chose at the end of Day 4. Walk the room during the build and ask each person for their specification before they run an agent. Submissions are public repositories or pull requests; check the links before the defences start.","minutes":null,"lo":[]},{"id":"rubric","n":3,"title":"The rubric","kind":"content","session":0,"hash":"7f0b7103","md":"#### [capstone#rubric] The rubric\n\n*How presentations are scored*\n\n| Item | Value |\n| --- | --- |\n| Specification and plan | 20% |\n| Agent configuration and permissions | 15% |\n| Tests and mutation score | 25% |\n| Review and security findings | 20% |\n| Pipeline and change note | 20% |\n\n> **Evidence, not claims.** Each criterion is scored from what the repository holds: files, commits, transcripts and pipeline runs.","notes":"Walk through each criterion with what full marks look like. Specification and plan: criteria a test can decide, steps with a check each. Agent configuration: a context file under 100 lines, one skill, permission settings, and a transcript in which the agent runs the tests before it proposes a change. Tests: unit and property tests, the mutation score before and after, each survivor explained. Review and security: findings by tier, scanner and audit results, what was rejected. Pipeline and change note: a pipeline that ran, a description and a note. The capstone is 55% of the course mark and the live defence 20%.","minutes":null,"lo":[]},{"id":"format","n":4,"title":"8 minutes to present, 4 to answer","kind":"content","session":0,"hash":"d02e901d","md":"#### [capstone#format] 8 minutes to present, 4 to answer\n\n*Format*\n\n- **1 · The feature.** The request, your criteria, and the plan. Show the repository, not slides.\n- **2 · One decision.** A design decision you took against the agent's first proposal, and one finding of your review.\n- **3 · The evidence.** The mutation score before and after, the pipeline run, the change note.\n\n> **The four minutes.** The assessor selects a diff from your history and you explain it; then a test, and you say what its failure will report. No assistant.\n\n> **Peer feedback.** After each defence, everyone writes one strength, one question and one suggestion.","notes":"The eight minutes follow the capstone guide in labs/capstone/README.md. For the questions, choose the diff before the defence: prefer a commit the agent wrote, in the part with the highest review tier. Choose a test with a boundary and ask what the failure message would show if the limit were off by one. A participant who cannot explain a line they merged has not met the course's central claim, whatever the repository looks like.","minutes":null,"lo":[]},{"id":"running-order","n":5,"title":"Who presents when","kind":"order","session":0,"hash":"20432938","md":"#### [capstone#running-order] Who presents when\n\n*Running order*\n\n| # | Presenter | Project |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n| 3 |  |  |\n| 4 |  |  |\n| 5 |  |  |\n| 6 |  |  |\n| 7 |  |  |\n| 8 |  |  |","notes":"Type the names in at the start; the fields can be edited live and are not saved, so keep the list in your notes too.","minutes":null,"lo":[]},{"id":"final-prep","n":6,"title":"Final prep · 20 minutes","kind":"content","session":0,"hash":"cbb54b3e","md":"#### [capstone#final-prep] Final prep · 20 minutes\n\n*Before the first presentation*\n\nRehearse once, record a backup, try the demo on this screen.","notes":"Press T to start the timer. Breaks are not slides: press B when the room needs one.","minutes":null,"lo":[]},{"id":"now-presenting","n":7,"title":"Talk and demo","kind":"presenting","session":0,"hash":"d5c15e83","md":"#### [capstone#now-presenting] Talk and demo\n\n*Now presenting*\n\n##### Questions","notes":"Type the presenter's name and press T to start the talk timer; start the second timer for the questions. Reuse this slide for every presenter.","minutes":null,"lo":[]},{"id":"review","n":8,"title":"What the presentations showed","kind":"content","session":0,"hash":"c8c581b8","md":"#### [capstone#review] What the presentations showed\n\n*Trainer review*\n\n- **Strongest patterns.** What several projects got right.\n- **Common gaps.** What most projects would fix next.\n- **One surprise.** Something nobody expected.","notes":"Fill these in from your scoring notes during the last break. Name projects for strengths; keep gaps anonymous.","minutes":null,"lo":[]},{"id":"what-next","n":9,"title":"Keep going","kind":"content","session":0,"hash":"dc0a7f91","md":"#### [capstone#what-next] Keep going\n\n*After the course*\n\n- **The follow-up task:** within three weeks, one reviewed pull request to an open-source project or to a repository of your organisation, made the way you worked this week\n- **Take the four files home:** a context file, one skill, permission settings and a pipeline for your team's repository, and a first draft of its rules\n- **Next Academy courses:** AE-302 Agentic Systems Engineering: Loops, Context and Harnesses, if you want to build agents; AE-308 Securing Language Model and Agent Applications, if you will defend them","notes":"The follow-up task is part of the course definition and is tracked: say how participants send you the link to their pull request. Their capstone repository stays public as their own evidence. The two courses named are suggestions from the AI Engineering track at the next level.","minutes":null,"lo":[]},{"id":"thanks","n":10,"title":"Thank you","kind":"content","session":0,"hash":"34f5b0d0","md":"#### [capstone#thanks] Thank you\n\n*SDAIA Academy*\n\nSoftware Engineering with Coding Agents","notes":"","minutes":null,"lo":[]}],"activities":[],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"capstone.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

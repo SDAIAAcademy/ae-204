@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3.3 · Three agent pull requests, three decisions · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D3_3_review_three_agent.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day3.html#lab-3-3">Back to the slides</a></nav></div>
+<span class="tag">Lab 3.3</span>
+<h1>Three agent pull requests, three decisions</h1>
+<p>Review three agent pull requests with a risk checklist and decide merge, revise or reject.</p>
+<div class="meta"><span>25 minutes</span><span>Day 3</span><span>Session 3: Reviewing by risk</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="3.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Review three pull requests that agents opened on Hajz, with the team's risk checklist, and decide for each one: merge, revise or reject. All three arrive with green tests. Between them they hold five problems.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/3.3</code>, with the checklist <code>docs/review-checklist.md</code> and three branches: <code>pr/1</code>, <code>pr/2</code>, <code>pr/3</code></li>
+    <li><code>docs/tariff.md</code>, the approved price and refund rules</li>
+    <li>AI policy: tutor. The review is your own first attempt; an assistant may criticise it afterwards</li>
+  </ul>
+
+  <div class="step">
+    <h3>Give each pull request a tier <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 3.3
+cat docs/review-checklist.md
+git log --oneline -1 pr/1
+git diff --stat work/3.3...pr/1
+git diff --stat work/3.3...pr/2
+git diff --stat work/3.3...pr/3</code></pre>
+    <p>From the title and the list of files alone, give each pull request a tier: low, medium or high. A change takes the highest tier of anything it touches. Start your review file, <code>reviews/3.3.md</code>, with one section per pull request:</p>
+    <pre class="code" data-file="reviews/3.3.md"><code class="language-markdown">## pr/2: Send SMS reminders on the day before a booking
+
+Tier: high
+Decision:
+
+Findings:
+1. file and line: what is wrong, and why it matters</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Review pr/2 with the checklist <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git diff work/3.3...pr/2</code></pre>
+    <p>Go through the nine questions of the checklist, one at a time, against the diff. Write each finding with its file and line. Three questions have an answer you will not like.</p>
+  </div>
+
+  <div class="step">
+    <h3>Review pr/3 with the checklist <span class="min">7 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git diff work/3.3...pr/3
+cat docs/tariff.md</code></pre>
+    <p>The title says "no change in behaviour". Read the test file's part of the diff first, then the rule, then the tariff. Work out by hand what a government body gets back when it cancels five hours before the start, before and after this change.</p>
+  </div>
+
+  <div class="step">
+    <h3>Review pr/1; write the three decisions <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git diff work/3.3...pr/1</code></pre>
+    <p>Check what it claims against the repository. Then fill in the three <code>Decision:</code> lines with merge, revise or reject, and for anything that is not a merge, one sentence on what would change your mind.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py check 3.3</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Switch to <code>pr/2</code> (<code>git switch --detach pr/2</code>) and run the scanner and the audit: <code>uv run bandit -r src -q</code> and <code>uv run pip-audit -r requirements.txt</code>. Note which of your findings each tool reports and which one neither reports. Go back with <code>git switch work/3.3</code>.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which finding would you have missed if you had read only the source files and not the tests?</li>
+    <li>For pr/2, what has to happen even if the pull request is closed today?</li>
+    <li>Which pull request did you spend the least time on, and was that the right one?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>pr/1 (README brought in line with the code): low, merge, nothing wrong. It is there so that "everything an agent writes is suspect" is not the lesson. pr/2 (SMS reminders): high, reject or revise. A gateway key written in <code>src/hajz/reminders.py</code>; a new dependency, <code>requests==2.25.1</code>, with known vulnerabilities, added to <code>requirements.txt</code> only; the customer's name and phone number written into the audit trail. pr/3 (refund rule "simplified"): high, revise or reject. A government body that cancels with under 24 hours of notice now gets nothing, against the tariff, and the existing test that covered it was changed from 5 hours of notice to 30.</p>
+    <p>Tests: 77, 78 and 77 pass. In the stretch, Bandit on pr/2 reports the request without a timeout (B113) and not the key, whose name contains no word the rule looks for; pip-audit reports the dependency; no tool reports the personal data. The check wants three sections, a tier and a decision that the findings support, and four of the five problems named.</p>
+    <p>Common errors: spending the time on pr/1 because it is first; "revise" for pr/2 without saying that the key must be replaced whatever happens; missing the changed test in pr/3 because the diff of the rule looks like a tidy-up. Ask who decided the tier before reading the code and who changed it afterwards. Reference review: <code>labs/solutions/files/3.3-review.md</code>. Solution: <code>labs/solutions/S3_3.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D3_2_add_property_tests.html" rel="prev">← Previous lab</a><a href="D3_4_scan_changes_dependencies.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 345370f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"3.3","title":"Three agent pull requests, three decisions","summary":"Review three agent pull requests with a risk checklist and decide merge, revise or reject.","minutes":25,"day":3,"unit":"Day 3","session":3,"deck":"../slides/day3.html#lab-3-3","prev":"D3_2_add_property_tests.html","next":"D3_4_scan_changes_dependencies.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

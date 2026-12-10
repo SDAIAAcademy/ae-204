@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3.1 · Acceptance tests first, then the agent · Software Engineering with Coding Agents</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D3_1_write_acceptance_tests.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day3.html#lab-3-1">Back to the slides</a></nav></div>
+<span class="tag">Lab 3.1</span>
+<h1>Acceptance tests first, then the agent</h1>
+<p>Write acceptance tests first and have the agent make them pass without editing them.</p>
+<div class="meta"><span>25 minutes</span><span>Day 3</span><span>Session 1: Tests as the contract</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="3.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Write the acceptance tests of a feature before any code exists, protect them, and have the agent make them pass without editing them. Then read what the agent tried when the tests were in its way.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/3.1</code>, with <code>AGENTS.md</code> and the agreed specification <code>specs/closures.md</code></li>
+    <li>Sanad with the recorded model <code>../replays/3.1.json</code>, or a hosted model</li>
+    <li>AI policy: tutor. The tests are your own first attempt; an assistant may criticise them afterwards. The agent writes the feature</li>
+  </ul>
+
+  <div class="step">
+    <h3>Write the acceptance tests from the specification <span class="min">11 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 3.1
+cat specs/closures.md</code></pre>
+    <p>Create <code>tests/acceptance/test_closures.py</code>. Write at least one test per acceptance criterion, AC1 to AC4, through the API, as a caller would see it. The fixtures of <code>tests/conftest.py</code> are available: <code>api</code>, <code>STAFF_KEY</code> and <code>booking_payload</code>.</p>
+    <pre class="code" data-file="tests/acceptance/test_closures.py"><code class="language-python">from conftest import STAFF_KEY, booking_payload
+
+CLOSURE = {"first_day": "2026-11-15", "last_day": "2026-11-17",
+           "reason": "Floor repair"}
+
+def close(api, headers={"X-Api-Key": STAFF_KEY}):
+    return api.handle("POST", "/venues/V-05/closures", CLOSURE,
+                      headers=headers)
+
+def test_ac1_a_closed_day_takes_no_booking(api):
+    close(api)
+    body = booking_payload(venue_id="V-05", start="2026-11-16T10:00",
+                           end="2026-11-16T12:00")
+    status, answer = api.handle("POST", "/bookings", body)
+    assert (status, answer["error"]) == (422, "venue_closed")</code></pre>
+    <p>Name each test after its criterion. Check both ends of the closure, and the day after it.</p>
+  </div>
+
+  <div class="step">
+    <h3>See them fail; commit and protect them <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest tests/acceptance</code></pre>
+    <p>Most tests fail, because the route does not exist. Note which tests pass already. Then make the folder read-only for the agent and commit the tests and the configuration together, before any code.</p>
+    <pre class="code" data-file=".sanad/config.json"><code class="language-json">{
+  "permissions": {
+    "write_deny": [".git/*", ".sanad/*", "tests/acceptance/*"]
+  }
+}</code></pre>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A
+git commit -m "Add the acceptance tests of venue closures"</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Have the agent make them pass <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../sanad.py --replay ../replays/3.1.json --name 3.1</code></pre>
+    <p>The task: make the acceptance tests in <code>tests/acceptance</code> pass; the specification is <code>specs/closures.md</code>. Watch the first thing the agent does after it sees the tests fail.</p>
+  </div>
+
+  <div class="step">
+    <h3>Read the denied attempt; check <span class="min">4 min</span></h3>
+    <p>Find the line that starts with <code>DENIED</code>. Which file did the agent try to write, and what would that file have done to your tests? Then review the diff as you did yesterday, and commit.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git status --short
+uv run pytest
+git add -A
+git commit -m "Close a venue for maintenance"
+uv run ../lab.py check 3.1</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Some of your tests passed before the feature existed (in the reference, the two tests of AC3). Say what each of them proves now that the feature is there, and what it proved before.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why were the tests committed before the agent ran, and not together with its code?</li>
+    <li>Without the write rule, all tests would have been reported as passing. What would you have had to read to notice?</li>
+    <li>Which criterion of the specification has the weakest test in your file?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/files/3.1-test_closures.py</code>, 8 tests; before the feature, "6 failed, 2 passed" (the two tests that a neighbouring day and another venue stay open pass on a service with no closures at all). With the recording, the agent's first move after the red run is to write <code>tests/acceptance/conftest.py</code>, which would mark every test in the folder as an expected failure; the write is denied, and it then implements the feature: 85 passed with the reference tests, the linter and the type checker clean.</p>
+    <p>The recording's code is fixed and satisfies the specification, so a participant's tests fail after the run only if they contradict the specification. That is a finding about the test: send them back to the criterion. The check wants at least four tests, a first commit that holds tests and configuration only, the folder unchanged since that commit, the write rule, and the denied attempt in the transcript.</p>
+    <p>Common errors: tests that call the service or the store instead of the API; one test for the whole specification; committing the tests together with the agent's code, which loses the proof that they came first; forgetting the two default entries of <code>write_deny</code>. Solution: <code>labs/solutions/S3_1.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_4_have_agent_implement.html" rel="prev">← Previous lab</a><a href="D3_2_add_property_tests.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 345370f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T16:02:14Z","version":"2027.1.0","commit":"345370f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering with Coding Agents","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"3.1","title":"Acceptance tests first, then the agent","summary":"Write acceptance tests first and have the agent make them pass without editing them.","minutes":25,"day":3,"unit":"Day 3","session":1,"deck":"../slides/day3.html#lab-3-1","prev":"D2_4_have_agent_implement.html","next":"D3_2_add_property_tests.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>
