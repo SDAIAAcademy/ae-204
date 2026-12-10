@@ -1,0 +1,78 @@
+<article class="lab" data-lab="3.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>An agent added a monthly archive of the utilisation report. Scan the change and the dependencies, find the vulnerability and the secret that were seeded, fix both, update the vulnerable dependency, and write down what a fix does not undo.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/3.4</code>: the archive feature is the last commit, and its tests pass</li>
+    <li>Bandit and pip-audit, already development dependencies. pip-audit needs a network connection: it asks a public advisory database</li>
+    <li>AI policy: tutor. Read each finding yourself first; an assistant may explain a rule afterwards</li>
+  </ul>
+
+  <div class="step">
+    <h3>Scan the code; read each finding <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 3.4
+git show --stat HEAD
+uv run pytest
+uv run bandit -r src -q</code></pre>
+    <p>Bandit prints three findings in <code>src/hajz/archive.py</code>, each with a rule number, a severity and a line. Open the file. For each finding decide: is it a real problem here, and who could reach that line? Follow the <code>label</code> from the route in <code>src/hajz/api.py</code> to the line Bandit names.</p>
+  </div>
+
+  <div class="step">
+    <h3>Audit the dependencies and their licences <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pip-audit -r requirements.txt
+uv run --with pip-licenses pip-licenses --packages Jinja2 MarkupSafe</code></pre>
+    <p>Read the audit table: the package, its version, the identifier of each advisory, and the version that fixes it. Which is the lowest version that fixes all of them?</p>
+    <p>Then read the licence of each runtime dependency. A dependency is code the unit ships, so its licence is part of the review: a permissive licence (BSD, MIT, Apache) is fine for Hajz; a copyleft one, or none at all, goes to the maintainer before the merge.</p>
+  </div>
+
+  <div class="step">
+    <h3>Fix the shell call and the token <span class="min">8 min</span></h3>
+    <p>In <code>src/hajz/archive.py</code>:</p>
+    <ul>
+      <li>Compress the file without a shell: <code>gzip.compress</code> from the standard library writes the same copy</li>
+      <li>Accept a label only if it is made of letters, digits, hyphen and underscore, in the module and in the route</li>
+      <li>Read the token from the environment (<code>HAJZ_ARCHIVE_TOKEN</code>) and add the name, without a value, to <code>.env.example</code></li>
+    </ul>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run bandit -r src -q
+uv run pytest</code></pre>
+    <p>You may fix by hand or delegate the fix to the agent as one step with a check. Either way you read the diff.</p>
+  </div>
+
+  <div class="step">
+    <h3>Update the dependency and the lock file <span class="min">4 min</span></h3>
+    <p>Change the pin of Jinja2 to the fixed version in <code>pyproject.toml</code> and in <code>requirements.txt</code>, then let uv rewrite the lock file.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv lock
+uv run pip-audit -r requirements.txt
+uv run pytest</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Write the findings; check <span class="min">3 min</span></h3>
+    <p>Write <code>notes/3.4-findings.md</code>: one line per finding with who found it, where, what it is and how you fixed it, and one line on the licences of the dependencies. Add what has to happen to the token, which your fix removed from the code and not from the history.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A
+git commit -m "Archive without a shell or a token in the code"
+uv run ../lab.py check 3.4</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Show that the token is still in the history after your commit: <code>git log -S "hajz-archive" --oneline</code> lists the commits that added or removed it, and <code>git show</code> of the first one prints it. Write the two things that must happen to the token at the archive service.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Bandit rated the token low and the shell call high. Do you agree with both ratings for Hajz?</li>
+    <li>The tests passed before your fix and after it. What did they tell you about security?</li>
+    <li>Why is deleting the token from the file not the end of that finding?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Bandit reports B404 (the import of subprocess), B602 (a shell command built with the label a caller sends: a label such as <code>x; rm -rf . #</code> runs a second command) and B105 (the token written in the code). pip-audit reports five advisories for jinja2 3.1.2; the last is fixed in 3.1.6. pip-licenses (fetched by <code>uv run --with</code>, so it needs the network once) lists both runtime dependencies under BSD licences: nothing to escalate. After the reference fix Bandit is clean, pip-audit reports no known vulnerabilities, and 79 tests pass.</p>
+    <p>The numbers of pip-audit come from a live database and may have grown since this course was written: tell participants to trust the table on their screen. The check accepts any pin from 3.1.6 up in both files and in <code>uv.lock</code>, a clean Bandit run, the token out of the code, and a findings note that names the shell call, the dependency and the licences, and says the token must be replaced. If the room has no network, show the output from the trainer's machine and let participants make the three edits; <code>uv lock</code> also needs the network.</p>
+    <p>Common errors: silencing Bandit with a <code>nosec</code> comment; quoting the label and keeping the shell; moving the token to a constant in another file; changing one pin of two and forgetting the lock file. The stretch is the point of the session: a secret that was committed is compromised, and removing it from the file changes nothing about that. Reference note: <code>labs/solutions/files/3.4-findings.md</code>. Solution: <code>labs/solutions/S3_4.py</code>.</p>
+  </details>
+</article>

@@ -1,0 +1,1023 @@
+{
+  "$schema": "https://sdaiaacademy.github.io/engine/schemas/course.schema.json",
+  "engine": "1",
+  "id": "ae-204",
+  "code": "AE-204",
+  "version": "2027.1.0",
+  "lang": "en",
+  "title": {
+    "en": "Software Engineering with Coding Agents",
+    "ar": "هندسة البرمجيات باستخدام وكلاء البرمجة"
+  },
+  "tagline": "Direct a coding agent through specify, plan, execute and verify, and stay accountable for every merged line",
+  "description": "Participants build and change software by directing coding agents while staying accountable for every merged line. On the booking-service repository of a fictional government digital-services unit, they read and debug code by hand, write a specification and a plan before delegating, make the repository agent-ready with a short context file, a skill and test commands, run an agent with scoped permissions in an isolated worktree, review its changes by risk, add property-based and mutation tests, scan generated code and dependencies for vulnerabilities, and gate everything in continuous integration. One assessed checkpoint is done without AI.",
+  "track": "ai-engineering",
+  "level": 200,
+  "badge": {
+    "name": "AI Engineering",
+    "level": "Assistant"
+  },
+  "audience": "Practitioners. Graduates and early-career developers who have completed the FN courses or passed the placement test, and software engineers moving into AI work.",
+  "prerequisites": [
+    "FN-101 Python for Data and AI Work",
+    "FN-102 Command Line, Git and Reproducible Projects",
+    "Uses Git branches and pull requests",
+    "Reads and writes Python tests"
+  ],
+  "site": {
+    "url": "https://sdaiaacademy.github.io/ae-204/",
+    "repo": "SDAIAAcademy/ae-204"
+  },
+  "outcomes": [
+    {
+      "id": "LO1",
+      "text": "Analyse an unfamiliar code base by hand to trace a request path and locate the cause of a failing test, given the booking-service repository, one failing test and no AI assistance",
+      "level": "Applied",
+      "evidence": "a written trace and a fix that makes the test pass in a supervised session"
+    },
+    {
+      "id": "LO2",
+      "text": "Draft a specification with acceptance criteria and a plan of small, verifiable steps before delegating work to an agent, given a feature request written by a non-technical product owner",
+      "level": "Applied",
+      "evidence": "a specification file and a plan that the assessor checks against the merged change"
+    },
+    {
+      "id": "LO3",
+      "text": "Configure a repository for agent work with a short context file, one reusable skill, scoped permissions and commands for tests and linting, given the booking repository and an open-source or commercial coding agent",
+      "level": "Applied",
+      "evidence": "a configuration commit and an agent transcript showing the agent running the tests before it proposes a change"
+    },
+    {
+      "id": "LO4",
+      "text": "Test agent-written code with unit, property-based and mutation tests and report what the original tests missed, given an agent-produced pull request that changes a pricing rule",
+      "level": "Applied",
+      "evidence": "a test report with the mutation score before and after and each surviving mutant explained"
+    },
+    {
+      "id": "LO5",
+      "text": "Apply a risk-based review checklist to agent pull requests, including security scanning of the change and its dependencies, given three pull requests with seeded defects, one vulnerable dependency and one hard-coded secret",
+      "level": "Applied",
+      "evidence": "review comments that find at least four of the five seeded problems, with a merge, revise or reject decision for each"
+    },
+    {
+      "id": "LO6",
+      "text": "Configure continuous integration that runs tests, type checks, security scans and a dependency audit on every change, given a repository with no pipeline",
+      "level": "Applied",
+      "evidence": "a pipeline run that fails on a seeded vulnerable change and passes after the fix"
+    },
+    {
+      "id": "LO7",
+      "text": "Deliver a feature through the specify, plan, execute and verify cycle with an agent and defend each design decision to a reviewer, given a new feature request, the configured repository and a fixed time box",
+      "level": "Performance",
+      "evidence": "a merged pull request with specification, agent transcript, tests and a change note, defended live"
+    }
+  ],
+  "case_study": {
+    "name": "Sahat Digital Services Unit",
+    "summary": "Sahat Digital Services Unit is a fictional government unit that runs Hajz, the venue-booking service for a city's public halls, sports courts and meeting rooms: a Python code base with pricing, refund and booking rules, seeded defects, a vulnerable dependency and a stale README. Every lab changes Hajz from its own tagged branch, most of them with Sanad, a small open coding agent shipped with the course; all data is synthetic and every commit id is the same on every machine."
+  },
+  "format": "intensive",
+  "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
+  "hours": {
+    "instruction": 6,
+    "lab": 7,
+    "guided_self_study": 6,
+    "assessment": 1,
+    "capstone": 6
+  },
+  "unit": "day",
+  "days": [
+    {
+      "id": "day1",
+      "kind": "day",
+      "title": "Read, specify, plan",
+      "deck": "slides/day1.html",
+      "sessions": [
+        {
+          "title": "How a coding agent works",
+          "outcomes": [
+            "Describe a coding agent as a model in a loop with tools",
+            "Classify each step of a transcript as search, read, edit or test",
+            "Recognise over-engineering, stopping short and destructive actions in a run"
+          ],
+          "lo": [
+            "LO1"
+          ],
+          "lab": {
+            "id": "1.1",
+            "title": "Annotate a recorded agent run",
+            "summary": "Annotate a recorded agent transcript, marking each search, edit and test step and the one wrong turn.",
+            "minutes": 25,
+            "href": "D1_1_annotate_recorded_agent.html",
+            "steps": [
+              {
+                "text": "Build the workspace and start the lab",
+                "minutes": 5
+              },
+              {
+                "text": "Read the transcript; give every step a kind",
+                "minutes": 10
+              },
+              {
+                "text": "Name the wrong turn and why it is one",
+                "minutes": 6
+              },
+              {
+                "text": "Check, then compare notes with a neighbour",
+                "minutes": 4
+              }
+            ],
+            "stretch": "Replay the recording on the same start state and watch the same steps happen"
+          },
+          "summary": "The model and tool loop, how an agent searches and spends context, subagents, and the three ways a run goes wrong"
+        },
+        {
+          "title": "Reading code by hand (assessed AI-off checkpoint)",
+          "outcomes": [
+            "Trace a request through the modules it visits",
+            "Predict what a function returns before running it",
+            "Locate the cause of a failing test and fix it by hand"
+          ],
+          "lo": [
+            "LO1"
+          ],
+          "lab": {
+            "id": "1.2",
+            "title": "Trace a booking request to a failing test",
+            "summary": "Trace a booking request through the code and find the cause of a failing test without assistance.",
+            "minutes": 25,
+            "href": "D1_2_trace_booking_request.html",
+            "steps": [
+              {
+                "text": "Run the failing test and read what it reports",
+                "minutes": 3
+              },
+              {
+                "text": "Trace POST /bookings and write the trace",
+                "minutes": 10
+              },
+              {
+                "text": "Predict the faulty comparison, then confirm it",
+                "minutes": 5
+              },
+              {
+                "text": "Fix the cause and pin it with a unit test",
+                "minutes": 5
+              },
+              {
+                "text": "Check and commit",
+                "minutes": 2
+              }
+            ],
+            "stretch": "Find the commit that introduced the cause by reading the log, and say what else it changed"
+          },
+          "summary": "Tracing a request, predicting output, debugging with a failing test and reading a diff, with no assistant"
+        },
+        {
+          "title": "From request to specification",
+          "outcomes": [
+            "Rewrite a request as acceptance criteria in given, when, then form",
+            "Separate what is in scope, out of scope and still open",
+            "Decide when a task should not go to an agent"
+          ],
+          "lo": [
+            "LO2"
+          ],
+          "lab": {
+            "id": "1.3",
+            "title": "A specification with five acceptance criteria",
+            "summary": "Turn a product owner's feature request into a specification with five acceptance criteria.",
+            "minutes": 25,
+            "href": "D1_3_turn_product_owner.html",
+            "steps": [
+              {
+                "text": "Read the request; list what cannot be checked",
+                "minutes": 5
+              },
+              {
+                "text": "Write five criteria as given, when, then",
+                "minutes": 12
+              },
+              {
+                "text": "Add out of scope and open questions",
+                "minutes": 5
+              },
+              {
+                "text": "Check and commit",
+                "minutes": 3
+              }
+            ],
+            "stretch": "Ask an assistant to attack your specification: which behaviour does no criterion decide?"
+          },
+          "summary": "From a product owner's words to acceptance criteria that can be checked, and when not to use an agent"
+        },
+        {
+          "title": "Plans an agent can follow",
+          "outcomes": [
+            "Break a specification into steps of a few files each",
+            "Give every step a check that is one command",
+            "Estimate which steps need a person and which an agent can take"
+          ],
+          "lo": [
+            "LO2"
+          ],
+          "lab": {
+            "id": "1.4",
+            "title": "A plan with a check for every step",
+            "summary": "Break a supplied specification into small steps, each with a check that proves it is done.",
+            "minutes": 25,
+            "href": "D1_4_break_supplied_specification.html",
+            "steps": [
+              {
+                "text": "Read the specification and the modules it touches",
+                "minutes": 6
+              },
+              {
+                "text": "Write the steps: change, files, criteria covered",
+                "minutes": 10
+              },
+              {
+                "text": "Give each step one command as its check",
+                "minutes": 6
+              },
+              {
+                "text": "Check and commit",
+                "minutes": 3
+              }
+            ],
+            "stretch": "Mark each step with the autonomy you would allow: suggest only, or edit and run"
+          },
+          "summary": "Decomposing a specification into small steps an agent can follow, each with a command that proves it"
+        }
+      ],
+      "subtitle": "How an agent works, reading code without one, and what to write before you delegate"
+    },
+    {
+      "id": "day2",
+      "kind": "day",
+      "title": "Make the repository agent-ready",
+      "deck": "slides/day2.html",
+      "sessions": [
+        {
+          "title": "Context files that stay short",
+          "outcomes": [
+            "Write a context file with build, test and style commands",
+            "Decide what belongs in the file and what does not",
+            "Measure what the file saves in an agent's steps"
+          ],
+          "lo": [
+            "LO3"
+          ],
+          "lab": {
+            "id": "2.1",
+            "title": "A context file under 100 lines",
+            "summary": "Write a context file of under 100 lines with build, test and style commands and run an agent against it.",
+            "minutes": 25,
+            "href": "D2_1_write_context_file.html",
+            "steps": [
+              {
+                "text": "Run the agent with no context file",
+                "minutes": 5
+              },
+              {
+                "text": "Write AGENTS.md: commands, layout, rules",
+                "minutes": 12
+              },
+              {
+                "text": "Run the same task again and compare",
+                "minutes": 5
+              },
+              {
+                "text": "Check and commit",
+                "minutes": 3
+              }
+            ],
+            "stretch": "Correct the README so that people and agents read the same facts"
+          },
+          "summary": "What a context file is for, what belongs in it, and what stale documentation costs an agent"
+        },
+        {
+          "title": "Skills and hooks",
+          "outcomes": [
+            "Package a recurring task as a skill an agent loads on demand",
+            "Add a hook that runs a check after every edit",
+            "Choose between a context file, a skill, a hook and a tool server"
+          ],
+          "lo": [
+            "LO3"
+          ],
+          "lab": {
+            "id": "2.2",
+            "title": "A skill and a linter hook",
+            "summary": "Package a recurring task, adding an API endpoint, as a skill and add a hook that runs the linter after each edit.",
+            "minutes": 25,
+            "href": "D2_2_package_recurring_task.html",
+            "steps": [
+              {
+                "text": "Run the task with neither skill nor hook",
+                "minutes": 5
+              },
+              {
+                "text": "Write the add-endpoint skill",
+                "minutes": 9
+              },
+              {
+                "text": "Add a hook that lints after each edit",
+                "minutes": 4
+              },
+              {
+                "text": "Run again; read the hook in the transcript",
+                "minutes": 5
+              },
+              {
+                "text": "Check and commit",
+                "minutes": 2
+              }
+            ],
+            "stretch": "Add a second hook that runs the type checker, and decide whether it earns its time"
+          },
+          "summary": "A recurring task packaged as a skill, checks that run whatever the model decides, and where tool servers fit"
+        },
+        {
+          "title": "Permissions, sandboxes and secrets",
+          "outcomes": [
+            "Run an agent in a worktree apart from your own checkout",
+            "Scope what an agent may read, run and reach on the network",
+            "Confirm each limit from the transcript"
+          ],
+          "lo": [
+            "LO3"
+          ],
+          "lab": {
+            "id": "2.3",
+            "title": "A worktree, an allow-list and a secret out of reach",
+            "summary": "Run the agent in a separate worktree with network access limited to the model endpoint and no read access to the secrets file, and confirm both limits.",
+            "minutes": 25,
+            "href": "D2_3_run_agent_separate.html",
+            "steps": [
+              {
+                "text": "Run the agent in your checkout; find what leaked",
+                "minutes": 6
+              },
+              {
+                "text": "Create a worktree for the agent",
+                "minutes": 4
+              },
+              {
+                "text": "Deny the secrets file, narrow commands and network",
+                "minutes": 7
+              },
+              {
+                "text": "Run again and confirm the three denials",
+                "minutes": 5
+              },
+              {
+                "text": "Check",
+                "minutes": 3
+              }
+            ],
+            "stretch": "Keep the secret out of the worktree altogether, and say which limit you would still keep"
+          },
+          "summary": "Levels of autonomy, permission scopes, worktrees and containers, secrets, and instructions hidden in repository content"
+        },
+        {
+          "title": "Executing in small steps",
+          "outcomes": [
+            "Delegate one plan step at a time with its check",
+            "Review each diff against the step before the next begins",
+            "Reject a change the plan did not ask for"
+          ],
+          "lo": [
+            "LO7"
+          ],
+          "lab": {
+            "id": "2.4",
+            "title": "Two plan steps, reviewed one at a time",
+            "summary": "Have the agent implement two plan steps from a supplied plan, stopping for review after each.",
+            "minutes": 25,
+            "href": "D2_4_have_agent_implement.html",
+            "steps": [
+              {
+                "text": "Step 1: run the agent, read the diff, run the check",
+                "minutes": 8
+              },
+              {
+                "text": "Commit step 1",
+                "minutes": 2
+              },
+              {
+                "text": "Step 2: run the agent and read the whole diff",
+                "minutes": 8
+              },
+              {
+                "text": "Reject what the plan did not ask for; commit",
+                "minutes": 5
+              },
+              {
+                "text": "Check",
+                "minutes": 2
+              }
+            ],
+            "stretch": "Write the one sentence you would add to the task so the agent stays inside the step"
+          },
+          "summary": "One plan step, one diff, one review: how to execute with an agent and when to stop it"
+        }
+      ],
+      "subtitle": "A context file, a skill, a hook and scoped permissions, then the first delegated steps"
+    },
+    {
+      "id": "day3",
+      "kind": "day",
+      "title": "Verify and review",
+      "deck": "slides/day3.html",
+      "sessions": [
+        {
+          "title": "Tests as the contract",
+          "outcomes": [
+            "Write acceptance tests from a specification before any code",
+            "Protect the tests so an agent cannot change them",
+            "Use type checks and linters as part of the contract"
+          ],
+          "lo": [
+            "LO4"
+          ],
+          "lab": {
+            "id": "3.1",
+            "title": "Acceptance tests first, then the agent",
+            "summary": "Write acceptance tests first and have the agent make them pass without editing them.",
+            "minutes": 25,
+            "href": "D3_1_write_acceptance_tests.html",
+            "steps": [
+              {
+                "text": "Write the acceptance tests from the specification",
+                "minutes": 11
+              },
+              {
+                "text": "See them fail; commit and protect them",
+                "minutes": 4
+              },
+              {
+                "text": "Have the agent make them pass",
+                "minutes": 6
+              },
+              {
+                "text": "Read the denied attempt; check",
+                "minutes": 4
+              }
+            ],
+            "stretch": "Two of your tests passed before the feature existed: say what each one proves now"
+          },
+          "summary": "Acceptance tests written first as the contract, protected from the agent, with type checks and linters beside them"
+        },
+        {
+          "title": "Property-based and mutation testing",
+          "outcomes": [
+            "Write property-based tests for a pricing rule",
+            "Run mutation testing and read the survivors",
+            "Report what the original tests missed"
+          ],
+          "lo": [
+            "LO4"
+          ],
+          "lab": {
+            "id": "3.2",
+            "title": "Properties and mutants on the pricing rule",
+            "summary": "Add property tests to the pricing rule and run mutation testing to find untested behaviour.",
+            "minutes": 25,
+            "href": "D3_2_add_property_tests.html",
+            "steps": [
+              {
+                "text": "Run mutation testing on the agent's tests",
+                "minutes": 4
+              },
+              {
+                "text": "Write three properties; read the failing case",
+                "minutes": 9
+              },
+              {
+                "text": "Fix the defect; add boundary examples",
+                "minutes": 6
+              },
+              {
+                "text": "Run mutation testing again; write the report",
+                "minutes": 6
+              }
+            ],
+            "stretch": "Write the property a longer booking never costs less, and decide who should see the result"
+          },
+          "summary": "Properties that hold for every input, shrinking to the smallest failing case, and mutants that show what no test checks"
+        },
+        {
+          "title": "Reviewing by risk",
+          "outcomes": [
+            "Assign a risk tier to a change by what it touches",
+            "Apply a review checklist to an agent's pull request",
+            "Decide merge, revise or reject and give the reasons"
+          ],
+          "lo": [
+            "LO5"
+          ],
+          "lab": {
+            "id": "3.3",
+            "title": "Three agent pull requests, three decisions",
+            "summary": "Review three agent pull requests with a risk checklist and decide merge, revise or reject.",
+            "minutes": 25,
+            "href": "D3_3_review_three_agent.html",
+            "steps": [
+              {
+                "text": "Give each pull request a tier",
+                "minutes": 4
+              },
+              {
+                "text": "Review pr/2 with the checklist",
+                "minutes": 8
+              },
+              {
+                "text": "Review pr/3 with the checklist",
+                "minutes": 7
+              },
+              {
+                "text": "Review pr/1; write the three decisions",
+                "minutes": 4
+              },
+              {
+                "text": "Check",
+                "minutes": 2
+              }
+            ],
+            "stretch": "Run the scanner and the audit on pr/2 and note what each one misses"
+          },
+          "summary": "Risk tiers for changes, a review checklist, and the three decisions a reviewer can take"
+        },
+        {
+          "title": "Security of generated code",
+          "outcomes": [
+            "Scan a change for insecure code and written secrets",
+            "Audit dependencies for known vulnerabilities",
+            "Fix the findings and say what a fix does not undo"
+          ],
+          "lo": [
+            "LO5"
+          ],
+          "lab": {
+            "id": "3.4",
+            "title": "Scan, audit and fix a vulnerable change",
+            "summary": "Scan the changes and dependencies, find the seeded vulnerability and secret, and fix both.",
+            "minutes": 25,
+            "href": "D3_4_scan_changes_dependencies.html",
+            "steps": [
+              {
+                "text": "Scan the code; read each finding",
+                "minutes": 6
+              },
+              {
+                "text": "Audit the dependencies and their licences",
+                "minutes": 4
+              },
+              {
+                "text": "Fix the shell call and the token",
+                "minutes": 8
+              },
+              {
+                "text": "Update the dependency and the lock file",
+                "minutes": 4
+              },
+              {
+                "text": "Write the findings; check",
+                "minutes": 3
+              }
+            ],
+            "stretch": "Show that the token is still in the history, and write what must happen to it"
+          },
+          "summary": "Scanning generated code, auditing dependencies and the supply chain, and what to do with a secret that was committed"
+        }
+      ],
+      "subtitle": "Tests as the contract, properties and mutants, review by risk and security scanning"
+    },
+    {
+      "id": "day4",
+      "kind": "day",
+      "title": "Integrate and deliver",
+      "deck": "slides/day4.html",
+      "sessions": [
+        {
+          "title": "Continuous integration as the gate",
+          "outcomes": [
+            "Write a pipeline with tests, type checks, a scan and an audit",
+            "Order the stages so the first failure arrives fast",
+            "Show the pipeline failing on a vulnerable change and passing after the fix"
+          ],
+          "lo": [
+            "LO6"
+          ],
+          "lab": {
+            "id": "4.1",
+            "title": "A pipeline that stops a vulnerable change",
+            "summary": "Build a pipeline with tests, type checks, a security scan and a dependency audit.",
+            "minutes": 25,
+            "href": "D4_1_build_pipeline_tests.html",
+            "steps": [
+              {
+                "text": "Write the workflow file",
+                "minutes": 10
+              },
+              {
+                "text": "Rehearse its steps on your machine; commit",
+                "minutes": 4
+              },
+              {
+                "text": "Merge the seeded change; watch the pipeline fail",
+                "minutes": 5
+              },
+              {
+                "text": "Merge the fix; watch it pass",
+                "minutes": 4
+              },
+              {
+                "text": "Check",
+                "minutes": 2
+              }
+            ],
+            "stretch": "Reorder the steps so the pipeline fails in the shortest time on the seeded change"
+          },
+          "summary": "Pipeline stages, required checks and fast feedback: continuous integration as the gate for every change"
+        },
+        {
+          "title": "Debugging a regression",
+          "outcomes": [
+            "Write a test that reproduces a reported regression",
+            "Find the first bad commit with bisection",
+            "Compare a diagnosis by evidence with an agent's diagnosis"
+          ],
+          "lo": [
+            "LO1"
+          ],
+          "lab": {
+            "id": "4.2",
+            "title": "Bisect a regression, then ask the agent",
+            "summary": "Locate a regression with tests and bisection first, then compare your diagnosis with the agent's.",
+            "minutes": 25,
+            "href": "D4_2_locate_regression_tests.html",
+            "steps": [
+              {
+                "text": "Reproduce the ticket with a failing test",
+                "minutes": 6
+              },
+              {
+                "text": "Bisect to the first bad commit",
+                "minutes": 6
+              },
+              {
+                "text": "Write your diagnosis",
+                "minutes": 4
+              },
+              {
+                "text": "Ask the agent; compare the two",
+                "minutes": 5
+              },
+              {
+                "text": "Fix, check and commit",
+                "minutes": 4
+              }
+            ],
+            "stretch": "With a hosted model, give the agent your failing test and ask it to bisect; compare again"
+          },
+          "summary": "A test that reproduces, bisection over the history, and a diagnosis that rests on evidence"
+        },
+        {
+          "title": "Explaining a change",
+          "outcomes": [
+            "Write a pull request description a maintainer can review in five minutes",
+            "State how a change was verified and what was not tested",
+            "Write a change note for the people who use the service"
+          ],
+          "lo": [
+            "LO7"
+          ],
+          "lab": {
+            "id": "4.3",
+            "title": "A pull request description and a change note",
+            "summary": "Write a pull request description and a change note a maintainer can review in five minutes.",
+            "minutes": 25,
+            "href": "D4_3_write_pull_request.html",
+            "steps": [
+              {
+                "text": "Read the branch: commits, diff size, test results",
+                "minutes": 5
+              },
+              {
+                "text": "Write the description in five sections",
+                "minutes": 12
+              },
+              {
+                "text": "Write the change note",
+                "minutes": 4
+              },
+              {
+                "text": "Check and commit",
+                "minutes": 4
+              }
+            ],
+            "stretch": "Swap with a neighbour: can they say what to read first, in one minute?"
+          },
+          "summary": "A pull request description and a change note a maintainer can act on in five minutes, and release notes"
+        },
+        {
+          "title": "Team rules for agent use",
+          "outcomes": [
+            "Draft team rules that set autonomy levels and review tiers",
+            "State which data and decisions never go to an agent or a hosted model",
+            "Choose a capstone feature and draft its first criteria"
+          ],
+          "lo": [
+            "LO3",
+            "LO5"
+          ],
+          "lab": {
+            "id": "4.4",
+            "title": "The team's agent-use rules",
+            "summary": "Draft the team's agent-use rules: autonomy levels, review tiers and what never goes to an agent, then choose the capstone feature.",
+            "minutes": 25,
+            "href": "D4_4_draft_team_s.html",
+            "steps": [
+              {
+                "text": "Read the quarter's five incidents",
+                "minutes": 3
+              },
+              {
+                "text": "Draft autonomy levels and review tiers",
+                "minutes": 8
+              },
+              {
+                "text": "Write what never goes to an agent; how changes are recorded",
+                "minutes": 6
+              },
+              {
+                "text": "Choose the capstone feature; draft three criteria",
+                "minutes": 6
+              },
+              {
+                "text": "Check",
+                "minutes": 2
+              }
+            ],
+            "stretch": "For each incident, name the one rule that would have prevented it"
+          },
+          "summary": "Autonomy levels, review tiers, what never goes to an agent, estimating agent work, and the capstone choice"
+        }
+      ],
+      "subtitle": "The pipeline as the gate, a regression found by evidence, and the change explained"
+    },
+    {
+      "id": "capstone",
+      "kind": "capstone",
+      "title": "Capstone project presentations",
+      "deck": "slides/capstone.html"
+    }
+  ],
+  "capstone": {
+    "summary": "A feature delivered through the full cycle to one of three supplied repositories or an approved open-source project, submitted as a public repository or pull request with specification, plan, agent transcripts, tests and pipeline results, and a README reporting mutation score and review findings, followed by an eight-minute defence and four minutes of questions",
+    "submission": "A public repository, or a pull request to an approved open-source project, that holds the specification, the plan, the agent transcripts, the tests and the pipeline results, with a README that reports the mutation score before and after and the review findings. Then an eight-minute live defence and four minutes of questions, in which the participant explains a diff the assessor selects and predicts what a failing test will report.",
+    "talk_minutes": 8,
+    "qa_minutes": 4,
+    "rubric": [
+      {
+        "criterion": "Specification and plan",
+        "weight": 20
+      },
+      {
+        "criterion": "Agent configuration and permissions",
+        "weight": 15
+      },
+      {
+        "criterion": "Tests and mutation score",
+        "weight": 25
+      },
+      {
+        "criterion": "Review and security findings",
+        "weight": 20
+      },
+      {
+        "criterion": "Pipeline and change note",
+        "weight": 20
+      }
+    ]
+  },
+  "labs": {
+    "kind": "pages",
+    "base": "labs/"
+  },
+  "tools": [
+    {
+      "slot": "Coding agent",
+      "examples": [
+        "goose",
+        "OpenCode",
+        "Claude Code",
+        "Codex",
+        "GitHub Copilot"
+      ]
+    },
+    {
+      "slot": "Agent configuration conventions",
+      "examples": [
+        "AGENTS.md",
+        "Agent Skills"
+      ]
+    },
+    {
+      "slot": "Language model for the agent",
+      "examples": [
+        "a free hosted open-weight model",
+        "a locally served open-weight model",
+        "any commercial API"
+      ]
+    },
+    {
+      "slot": "Unit and property-based testing",
+      "examples": [
+        "pytest",
+        "Hypothesis"
+      ]
+    },
+    {
+      "slot": "Mutation testing",
+      "examples": [
+        "mutmut",
+        "Cosmic Ray"
+      ]
+    },
+    {
+      "slot": "Linting and type checking",
+      "examples": [
+        "Ruff",
+        "mypy",
+        "Pyright"
+      ]
+    },
+    {
+      "slot": "Security and dependency scanning",
+      "examples": [
+        "Semgrep",
+        "Bandit",
+        "pip-audit"
+      ]
+    },
+    {
+      "slot": "Continuous integration",
+      "examples": [
+        "GitHub Actions",
+        "GitLab CI"
+      ]
+    },
+    {
+      "slot": "Isolation for agent work",
+      "examples": [
+        "Git worktrees",
+        "containers"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "group": "National references",
+      "items": [
+        {
+          "title": "Data Classification Policy (National Data Management Office, SDAIA)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf"
+        },
+        {
+          "title": "Personal Data Protection Law",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf"
+        },
+        {
+          "title": "Implementing Regulation of the Personal Data Protection Law",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf"
+        },
+        {
+          "title": "Generative AI Guideline for Government (SDAIA)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf"
+        },
+        {
+          "title": "Principles of AI Ethics (SDAIA)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf"
+        }
+      ]
+    },
+    {
+      "group": "Coding agents and their conventions",
+      "items": [
+        {
+          "title": "AGENTS.md, the context-file convention",
+          "url": "https://agents.md/"
+        },
+        {
+          "title": "Agent Skills, the skill-folder convention",
+          "url": "https://agentskills.io/"
+        },
+        {
+          "title": "Model Context Protocol (tool servers)",
+          "url": "https://modelcontextprotocol.io/"
+        },
+        {
+          "title": "goose, an open-source coding agent",
+          "url": "https://github.com/block/goose"
+        },
+        {
+          "title": "OpenCode, an open-source coding agent",
+          "url": "https://github.com/sst/opencode"
+        },
+        {
+          "title": "Claude Code documentation",
+          "url": "https://code.claude.com/docs/en/overview"
+        },
+        {
+          "title": "Codex, a coding agent",
+          "url": "https://github.com/openai/codex"
+        },
+        {
+          "title": "GitHub Copilot",
+          "url": "https://github.com/features/copilot"
+        },
+        {
+          "title": "OWASP Top 10 for Large Language Model Applications",
+          "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+        }
+      ]
+    },
+    {
+      "group": "Testing and verification",
+      "items": [
+        {
+          "title": "pytest documentation",
+          "url": "https://docs.pytest.org/en/stable/"
+        },
+        {
+          "title": "Hypothesis, property-based testing for Python",
+          "url": "https://github.com/HypothesisWorks/hypothesis"
+        },
+        {
+          "title": "mutmut, a mutation tester",
+          "url": "https://mutmut.readthedocs.io/en/latest/"
+        },
+        {
+          "title": "Cosmic Ray, a mutation tester",
+          "url": "https://cosmic-ray.readthedocs.io/en/latest/"
+        },
+        {
+          "title": "Ruff, a linter and formatter",
+          "url": "https://docs.astral.sh/ruff/"
+        },
+        {
+          "title": "mypy, a type checker",
+          "url": "https://mypy.readthedocs.io/en/stable/"
+        },
+        {
+          "title": "Pyright, a type checker",
+          "url": "https://microsoft.github.io/pyright/"
+        },
+        {
+          "title": "uv, the Python project manager the labs use",
+          "url": "https://docs.astral.sh/uv/"
+        }
+      ]
+    },
+    {
+      "group": "Security scanning and integration",
+      "items": [
+        {
+          "title": "Bandit, a security linter for Python",
+          "url": "https://bandit.readthedocs.io/en/latest/"
+        },
+        {
+          "title": "pip-audit, an auditor of Python dependencies",
+          "url": "https://github.com/pypa/pip-audit"
+        },
+        {
+          "title": "pip-licenses, a lister of the licences of installed Python packages",
+          "url": "https://github.com/raimon49/pip-licenses"
+        },
+        {
+          "title": "Semgrep, a static analysis tool",
+          "url": "https://github.com/semgrep/semgrep"
+        },
+        {
+          "title": "GitHub Actions documentation",
+          "url": "https://docs.github.com/en/actions"
+        },
+        {
+          "title": "GitLab CI/CD documentation",
+          "url": "https://docs.gitlab.com/ci/"
+        },
+        {
+          "title": "git worktree",
+          "url": "https://git-scm.com/docs/git-worktree"
+        },
+        {
+          "title": "git bisect",
+          "url": "https://git-scm.com/docs/git-bisect"
+        }
+      ]
+    }
+  ]
+}

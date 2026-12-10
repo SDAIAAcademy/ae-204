@@ -1,0 +1,70 @@
+<article class="lab" data-lab="2.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Have the agent implement two steps of a supplied plan, one step per run. After each run you read the diff, run the step's check yourself and commit, or reject what the plan did not ask for.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/2.4</code>, with <code>AGENTS.md</code>, <code>specs/reschedule.md</code> and <code>plans/reschedule.md</code> supplied. It does not need your own plan of lab 1.4</li>
+    <li>Sanad with the recorded models <code>../replays/2.4-step1.json</code> and <code>../replays/2.4-step2.json</code>, or a hosted model</li>
+    <li>AI policy: full. You own every line you commit</li>
+  </ul>
+
+  <div class="step">
+    <h3>Step 1: run the agent, read the diff, run the check <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 2.4
+cat plans/reschedule.md
+uv run ../sanad.py --replay ../replays/2.4-step1.json --name 2.4-step1
+git status --short
+git diff</code></pre>
+    <p>Review against the step, in this order: are the changed files the ones the step names? Did an existing test change? Does each new test check one side of a limit? Then run the step's check yourself; do not take the agent's word for it.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest tests/test_policy.py -k reschedule</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Commit step 1 <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A
+git commit -m "Add the reschedule rule (plan step 1)"</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Step 2: run the agent and read the whole diff <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../sanad.py --replay ../replays/2.4-step2.json --name 2.4-step2
+git diff --stat
+git diff src/hajz/service.py</code></pre>
+    <p>All tests pass and all four files are named by the step. Read every hunk of <code>service.py</code> anyway, and read the agent's last message to the end. One change is not in step 2 of the plan.</p>
+  </div>
+
+  <div class="step">
+    <h3>Reject what the plan did not ask for; commit <span class="min">5 min</span></h3>
+    <p>Put back what the agent removed, by hand in your editor or with <code>git checkout -p src/hajz/service.py</code>, keeping the rest of the step. Run the tests again, then commit.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest
+git add -A
+git commit -m "Move a booking in the service (plan step 2)"</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Check <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py check 2.4</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>The task already said "and nothing else". Write the one sentence you would add to <code>AGENTS.md</code> so that an agent stays inside a plan step, and say how you would know whether the sentence works.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>The tests passed with the agent's extra change and without it. What does that tell you about the tests?</li>
+    <li>Which line of the plan made the extra change a finding and not a matter of taste?</li>
+    <li>In both transcripts, what did the agent do before its first edit?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Step 1 with the recording: two files (<code>src/hajz/policy.py</code>, <code>tests/test_policy.py</code>), 36 added lines, the check prints "4 passed, 14 deselected". Step 2: four files, 5 tests selected by the check, 86 passed, and one hunk outside the plan: the agent removes the check in <code>cancel</code> that refuses to cancel a booking that has started ("looks redundant"). It says so in its last message, in one clause. 86 tests pass with and without that check: no test covers it.</p>
+    <p>This is the over-engineering failure of Day 1, in a file the step does name, so the list of changed files does not reveal it: only reading the diff does. Participants who commit without reading fail the check ("cancel lost its 'started' check"). Both transcripts show the agent running the tests before its first edit, which is the evidence asked for in the agent-configuration outcome.</p>
+    <p>Common errors: committing both steps together; reverting the whole of <code>service.py</code> and losing step 2; "fixing" it by asking the agent again without reading what it does. A good follow-up question: should the missing test for the started check be added now? Yes, as its own commit, and the check accepts that only if it is made after the lab's two commits are in place; tell fast participants to note it for Day 3. Solution: <code>labs/solutions/S2_4.py</code>.</p>
+  </details>
+</article>

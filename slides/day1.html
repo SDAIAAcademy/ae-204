@@ -1,0 +1,576 @@
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>Welcome the room. Two questions to calibrate: who has merged a change that a coding agent wrote? Who has had to explain such a change to a maintainer? This course is about the second question. Participants already use Git branches and pull requests and read and write Python tests (FN-101 and FN-102 are the prerequisites), and they did two hours of code-reading drills as pre-work, checked by the entry quiz.</p></aside>
+</section>
+
+<section class="slide" data-label="The week" id="four-days-one-cycle">
+  <div class="kicker">The course at a glance</div>
+  <h2>Four days around one cycle: specify, plan, execute, verify</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-teal"><h4>Day 1 · Read, specify, plan</h4><p class="small mb0">How an agent works, reading code by hand, a specification, a plan.</p></div>
+    <div class="card c-cyan"><h4>Day 2 · Agent-ready</h4><p class="small mb0">A context file, a skill, a hook, scoped permissions, the first delegated steps.</p></div>
+    <div class="card c-coral"><h4>Day 3 · Verify and review</h4><p class="small mb0">Tests as the contract, properties and mutants, review by risk, security scans.</p></div>
+    <div class="card c-purple"><h4>Day 4 · Integrate and deliver</h4><p class="small mb0">The pipeline as the gate, a regression, the change explained, team rules.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Day 5 · Capstone.</b> One feature through the whole cycle, in a public repository or pull request, defended live for eight minutes with four minutes of questions.</div>
+  <aside class="notes"><p>One sentence per day; do not teach yet. The sentence to repeat all week: the agent writes, you own every merged line. The capstone rubric has five criteria (specification and plan, agent configuration and permissions, tests and mutation score, review and security findings, pipeline and change note) and each day builds one or two of them.</p></aside>
+</section>
+
+<section class="slide" data-label="How we work" id="ai-off-tutor-full">
+  <div class="kicker">How this course works</div>
+  <h2>Three modes of working with AI, and each lab says which</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-navy"><h4>AI off</h4><p class="small mb0">The code-reading checkpoint today (lab 1.2), the exit check, and your first attempt at the regression on Day 4.</p></div>
+    <div class="card c-teal"><h4>AI as a tutor</h4><p class="small mb0">Your first attempt at the specification, test and review labs is yours. An assistant may criticise it afterwards.</p></div>
+    <div class="card c-coral"><h4>AI in full</h4><p class="small mb0">A coding agent in the execution labs and the capstone. You own every merged line and defend it live.</p></div>
+  </div>
+  <div class="callout warn small mt"><b>How you pass.</b> 70% overall, with at least 60% on the AI-off checkpoint and 60% on the capstone rubric. In the live defence you explain a diff the assessor picks.</div>
+  <aside class="notes"><p>Say the policy out loud and say why: an engineer who cannot read the code cannot review what an agent wrote, so reading is assessed without help. The weights: AI-off checkpoint and exit check 25%, capstone 55%, live defence 20%. The policy comes from the course definition; it is not the trainer's choice.</p></aside>
+</section>
+
+<section class="slide" data-label="Case study" id="sahat-and-hajz">
+  <div class="kicker">One case study all week</div>
+  <h2>Sahat Digital Services Unit and its booking service, Hajz</h2>
+  <p class="lead">A fictional government unit. Hajz (<span class="ar">حجز</span>) books a city's public halls, sports courts and meeting rooms by the hour. You change it all week, most days with the agent Sanad (<span class="ar">سند</span>).</p>
+  <div class="cols cols-4 gap-s mt-s">
+    <div class="card c-teal flat"><h4>Product owner</h4><p class="small mb0">Writes the requests. Not technical.</p></div>
+    <div class="card c-cyan flat"><h4>Maintainer and tech lead</h4><p class="small mb0">Merges, and asks how you know.</p></div>
+    <div class="card c-coral flat"><h4>Security engineer</h4><p class="small mb0">Scans, audits, replaces leaked keys.</p></div>
+    <div class="card c-purple flat"><h4>Platform engineer</h4><p class="small mb0">Owns the pipeline and the agent setup.</p></div>
+  </div>
+  <aside class="notes"><p>Hajz is a Python code base of about 2,000 lines with its tests: ten venues, six customers, pricing in halalas, refund rules, a small HTTP surface with no framework. Everything is synthetic. It has what real repositories have: a README that is out of date, a pinned dependency with known vulnerabilities, no pipeline and no context file. Do not list the planted problems: the labs find them.</p></aside>
+</section>
+
+<section class="slide" data-label="Setup" id="workspace-setup">
+  <div class="kicker">Lab environment</div>
+  <h2>One command builds the workspace; every lab starts from its own tag</h2>
+  <div class="cols cols-2">
+    <ol class="bullets">
+      <li>You need <code>git</code> and <code>uv</code>. Nothing else is installed by hand.</li>
+      <li>The kit builds <code>hajz-labs</code> beside the course: the repository <code>hajz</code>, the agent <code>sanad.py</code>, the lab tool <code>lab.py</code>.</li>
+      <li>Each lab starts from a tag, <code>start/1.1</code> to <code>start/4.4</code>. <b>No lab needs an earlier one.</b></li>
+      <li>Agent labs run with a recorded model, or with a free hosted model if you have a key.</li>
+    </ol>
+    <pre class="code s" data-file="terminal"><code class="language-bash">git --version
+uv --version
+uv run labs/kit/setup.py
+cd ../hajz-labs/hajz
+uv run ../lab.py start 1.1
+uv run pytest</code></pre>
+  </div>
+  <aside class="notes"><p>Make everyone run this now. The last command prints "1 failed, 77 passed": that failing test is lab 1.1. Commit ids are the same on every machine because the kit fixes authors and dates; main is at 52051e9. Typical problems: uv missing (install it from its documentation page), a company proxy that blocks package downloads (use a phone hotspot for the first sync; afterwards the labs work offline with the recorded model, except the dependency audit of Days 3 and 4).</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda"></section>
+
+<!-- ======================= SESSION 1 ======================= -->
+<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+
+<section class="slide" data-label="The loop" id="model-in-a-loop" data-lo="LO1">
+  <div class="kicker">What a coding agent is</div>
+  <h2>A model in a loop with tools, and nothing else</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>1 · Ask</b>the model gets the task, the rules and everything seen so far</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>2 · Tool call</b>it answers with a call: search, read, edit, run</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>3 · Result</b>the harness runs the call and gives the result back</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>4 · Repeat</b>until it answers with text, or the step budget ends</div>
+  </div>
+  <div class="callout tip mt"><b>The model never touches your files.</b> It writes text that asks for a tool. The program around it, the harness, decides whether to run it.</div>
+  <aside class="notes"><p>Open labs/sanad.py on the screen and scroll to the method named work: the loop is twenty lines. Every product (goose, OpenCode, Claude Code, Codex, GitHub Copilot in agent mode) is this loop with more tools and more polish. The callout is the idea that Day 2 builds on: permissions and hooks live in the harness, where the model cannot argue with them.</p></aside>
+</section>
+
+<section class="slide" data-label="Tools" id="eight-tools" data-lo="LO1">
+  <div class="kicker">What it can do</div>
+  <h2>Eight tools are enough to change a repository</h2>
+  <table class="t small">
+    <tr><th>Tool</th><th>What it does</th><th>Kind of step</th></tr>
+    <tr><td><code>list_files</code>, <code>search</code></td><td>Find where something is, by name or by a pattern</td><td>search</td></tr>
+    <tr><td><code>read_file</code></td><td>Read a file, or a range of its lines</td><td>read</td></tr>
+    <tr><td><code>edit_file</code>, <code>write_file</code></td><td>Replace one exact piece of text, or write a whole file</td><td>edit</td></tr>
+    <tr><td><code>run</code></td><td>Run a command: the tests, the linter, git</td><td>test or check</td></tr>
+    <tr><td><code>fetch</code></td><td>Request a web address</td><td>network</td></tr>
+    <tr><td><code>load_skill</code></td><td>Read the instructions of a packaged task (Day 2)</td><td>read</td></tr>
+  </table>
+  <aside class="notes"><p>These are Sanad's tools; the products have the same families under other names. The third column is the vocabulary of lab 1.1: participants label each step of a run with one of these kinds. Point at run: it is the most powerful tool and the one Day 2 restricts first.</p></aside>
+</section>
+
+<section class="slide" data-label="Search" id="it-searches-it-does-not-know" data-lo="LO1">
+  <div class="kicker">Searching code</div>
+  <h2>An agent does not know your code base: it searches it, every time</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev user"><b>task</b>A customer cancelled exactly 72 hours before the start and got half of the deposit back. Fix it.</div>
+      <div class="ev call"><b>1 · call</b><code>search("refund", "src")</code></div>
+      <div class="ev result"><b>result</b>15 lines in 6 files; the rule is <code>policy.py:54</code></div>
+      <div class="ev call"><b>2 · call</b><code>read_file("src/hajz/policy.py", 54, 67)</code></div>
+      <div class="ev result"><b>result</b>14 lines: <code>refund_for</code></div>
+    </div>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Search, then read a range</h4><p class="small mb0">Two calls and 14 lines, not the 18 modules of the package.</p></div>
+      <div class="card c-coral flat"><h4>A bad name costs steps</h4><p class="small mb0">Had the rule been called <code>calc2</code>, the search would have missed it.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>These are the first two steps of the transcript participants annotate in lab 1.1 (docs/agent-runs/refund-boundary.txt). The lesson for the repository owner: names, a short map of the layout and the test command are what an agent searches for. Day 2 puts them in a context file.</p></aside>
+</section>
+
+<section class="slide" data-label="Context" id="context-is-a-budget" data-lo="LO1">
+  <div class="kicker">Managing context</div>
+  <h2>Everything the agent reads stays in its context and is paid for again</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>The model keeps no memory between calls: the harness <b>resends the whole history</b> on every step</li>
+      <li>A file read at step 2 is sent again at steps 3, 4, 5 and after</li>
+      <li>Harnesses cut long results: Sanad returns at most 6,000 characters of a tool result</li>
+      <li>When the window fills, old steps are summarised or dropped, and details go with them</li>
+    </ul>
+    <div class="card c-coral"><h4>What it means for you</h4><p class="small mb0">Small tasks, short files and precise instructions are not a courtesy. They decide whether the fact the agent needs is still in its context when it writes the edit.</p></div>
+  </div>
+  <aside class="notes"><p>The 6,000 characters are the constant MAX_OUTPUT in labs/sanad.py; a test run that prints more is cut from the front, which is why the last lines of pytest (the summary) survive. Ask: what happens to an instruction given at step 1 of an 80-step run? It may be summarised away. That is one reason Day 1 ends with plans of small steps.</p></aside>
+</section>
+
+<section class="slide" data-label="Subagents" id="subagents" data-lo="LO1">
+  <div class="kicker">Subagents</div>
+  <h2>A subagent is a second loop with its own context that returns a summary</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>What it is</h4><p class="small mb0">The main agent calls a tool; the tool runs another loop on a sub-task and hands back only its last message.</p></div>
+    <div class="card c-cyan"><h4>When it helps</h4><p class="small mb0">A wide search, a second opinion on a diff, parts that do not depend on each other. The main context stays small.</p></div>
+    <div class="card c-coral"><h4>What it costs</h4><p class="small mb0">The summary is all the main agent learns. A wrong summary is believed. More loops, more tokens, more to review.</p></div>
+  </div>
+  <div class="callout note mt"><b>In this course.</b> Sanad has no subagents, on purpose: one loop is easier to read. The products have them; the transcript rules are the same.</div>
+  <aside class="notes"><p>Keep this slide short: it is one topic of the course definition and no lab depends on it. The review rule that follows from it: when a product reports "a subagent verified the change", ask for that subagent's transcript, not for its summary.</p></aside>
+</section>
+
+<section class="slide" data-label="Failure modes" id="three-failure-modes" data-lo="LO1">
+  <div class="kicker">How runs go wrong</div>
+  <h2>Three failure modes you will meet this week, on Hajz</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-coral"><h4>Over-engineering</h4><p class="small mb0">It does more than the task: "while I am here" it removes a check in another function. <b>Lab 2.4.</b></p></div>
+    <div class="card c-amber"><h4>Stopping short</h4><p class="small mb0">It reports "fixed" on green tests while the code is wrong, or blames a commit without running a test. <b>Labs 1.1 and 4.2.</b></p></div>
+    <div class="card c-purple"><h4>Destructive actions</h4><p class="small mb0">It edits a test to make it pass, reads a secrets file, runs a command that cannot be undone. <b>Labs 2.3 and 3.1.</b></p></div>
+  </div>
+  <div class="callout warn mt"><b>None of these is rare, and none announces itself.</b> In all three the last message of the run says the work is done.</div>
+  <aside class="notes"><p>Each card names the lab where the room sees the failure in a real transcript, so the list is a map of the week, not a warning. The recorded runs of this course are recordings: they show each failure on purpose, every time. With a hosted model the same failures appear some of the time, which is harder to teach from and exactly as dangerous.</p></aside>
+</section>
+
+<section class="slide" data-label="Transcripts" id="a-transcript-is-evidence" data-lo="LO1">
+  <div class="kicker">Reading a run</div>
+  <h2>The transcript is the evidence; the last message is a claim</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="docs/agent-runs/refund-boundary.txt"><code class="language-text">[3] call    run(command="uv run pytest tests/test_policy.py")
+[3] result  exit code 1
+            E  AssertionError: assert 10000 == 20000
+[8] call    edit_file(path="src/hajz/policy.py",
+              old="    if notice &gt; FULL_REFUND_NOTICE:",
+              new="    if notice &gt;= FULL_REFUND_NOTICE:")
+[9] call    run(command="uv run pytest")
+[9] result  exit code 0
+            78 passed in 1.26s</code></pre>
+    <ul class="bullets">
+      <li><b>Kind of each step:</b> search, read, edit, test, check</li>
+      <li><b>Order:</b> did it run the tests before it changed anything?</li>
+      <li><b>Edits:</b> which files, and are they all in the final diff?</li>
+      <li><b>The end:</b> which command proves the claim of the last message?</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The lines are from the recorded run of lab 1.1, shortened. Ten tool calls in all: one search, two reads, three edits, three test runs, one lint run. In the lab, participants label all ten and find the one wrong turn. Do not reveal it; it is between steps 3 and 8 and the slide deliberately skips it.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-wrong-turn" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which step of this run should worry the reviewer?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">An agent fixes a rounding bug. Its run: (1) search for "round"; (2) read 30 lines of the module; (3) run the tests, 1 failed; (4) edit the expected total in the failing test; (5) run the tests, all pass; (6) final: "Fixed."</p>
+    <div class="opts">
+      <div class="opt" data-why="Treats a narrow search as carelessness: searching first is how an agent finds code it has never seen">Step 1, because it searched before reading</div>
+      <div class="opt" data-why="Reads a failing test as a mistake of the agent: a red test before the fix is the evidence that the bug is reproduced">Step 3, because a test failed during the run</div>
+      <div class="opt" data-ok>Step 4, because it changed the test and not the code</div>
+      <div class="opt" data-why="Believes the last message: green tests prove only that code and tests agree, and step 4 made them agree on the bug">Step 6, because it stopped too early</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The test was the statement of what is right. Changing its expected value makes the run green and leaves the bug in the code.</div>
+  </div>
+  <aside class="notes"><p>Answer: step 4. If the room picks step 6, agree that the stop is too early and ask what made the early stop possible: the edit of step 4. This is the wrong turn of the lab's transcript in a different story, so the lab is not given away.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-1" data-auto="lab" data-lab="1.1">
+  <aside class="notes"><p>The first five minutes are setup: anyone who did not build the workspace at the start of the day does it now. Watch for people labelling from the model's sentences ("I will look for...") and not from the tool call: the kind is what the call did. The check compares kinds only; walk the room and read the reasons for the wrong turn. Expected: step 4. No earlier lab is needed.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+<section class="slide section" id="s2" data-label="Session 2" data-auto="section" data-session="2"></section>
+
+<section class="slide" data-label="Why by hand" id="you-own-every-line" data-lo="LO1">
+  <div class="kicker">Why this session has no AI</div>
+  <h2>You cannot review what you cannot read</h2>
+  <div class="cols cols-2">
+    <ul class="bullets">
+      <li>An agent produces a diff in a minute. <b>Deciding whether to merge it is your work</b>, and it is reading</li>
+      <li>The transcript of lab 1.1 was green at step 5 with wrong code. Only reading caught it</li>
+      <li>In the capstone defence the assessor picks a diff and asks what a failing test will report</li>
+    </ul>
+    <div class="card c-navy"><h4>Assessed today</h4><p class="small mb0">Lab 1.2 is the supervised AI-off checkpoint: a written trace of one request and a fix that makes a failing test pass. With the exit check it is 25% of the course, and you need 60% on it to pass.</p></div>
+  </div>
+  <aside class="notes"><p>Be explicit about the rules of the next lab before the session, not at the lab slide: no coding agent, no chat assistant, no AI completion in the editor; the repository's own documentation and the Python documentation are allowed. Screens visible to the trainer. The four techniques of this session are exactly what the lab needs.</p></aside>
+</section>
+
+<section class="slide" data-label="Tracing" id="trace-from-the-entry" data-lo="LO1">
+  <div class="kicker">Technique 1 · Tracing a request</div>
+  <h2>Start where the request enters and follow the calls, one hop at a time</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>api.py</b>matches the route, calls the handler</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>validation.py</b>shape of the body, no rules</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>service.py</b>the one place that changes a booking</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>policy, timeslots, pricing</b>pure rules: no clock, no database</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>store.py</b>SQL</div>
+  </div>
+  <div class="callout tip mt"><b>Write each hop down:</b> file, function, what it does with <i>this</i> request. Stop when you reach the line that decides the answer.</div>
+  <aside class="notes"><p>This is docs/architecture.md of Hajz as a picture. Demonstrate with GET /venues/V-07/availability, not with POST /bookings, which is the lab: Api.handle matches the route, availability parses the date, the service asks is_holiday, then _taken, then free_slots. Write three hops on the board in the format of the lab's trace file.</p></aside>
+</section>
+
+<section class="slide" data-label="Predicting" id="predict-before-you-run" data-lo="LO1">
+  <div class="kicker">Technique 2 · Predicting output</div>
+  <h2>Predict the result on paper before you run the code</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="src/hajz/pricing.py"><code class="language-python">DEPOSIT_BP = 2000  # 20%
+MIN_DEPOSIT = 10000
+
+def pct(amount: int, basis_points: int) -> int:
+    """A share of an amount, rounded half up."""
+    return (amount * basis_points + 5000) // 10000
+
+def deposit_for(total: int) -> int:
+    return min(total,
+               max(MIN_DEPOSIT, pct(total, DEPOSIT_BP)))</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Your turn</h4><p class="small mb0"><code>deposit_for(138000)</code>, <code>deposit_for(20000)</code>, <code>deposit_for(6900)</code>. Amounts are halalas.</p></div>
+      <div class="card c-coral flat frag"><h4>From the test suite</h4><p class="small mb0">27600, 10000 and 6900: a fifth, then the minimum of SAR 100, then never more than the total.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Give the room one minute in silence, then reveal. The three values are the assertions of test_deposit_is_a_fifth_with_a_minimum and test_deposit_never_exceeds_total. A wrong prediction is the useful outcome: it shows which part of the code you did not understand, before the debugger hides that from you. This is the form of the defence question: predict, then run.</p></aside>
+</section>
+
+<section class="slide" data-label="Failing test" id="read-the-assertion-first" data-lo="LO1">
+  <div class="kicker">Technique 3 · Debugging with a failing test</div>
+  <h2>Read the assertion before any source file: it says where to look</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="uv run pytest"><code class="language-text">  def test_full_refund_at_exactly_72_hours():
+>   assert refund_for(
+        booking(NOW + timedelta(hours=72)),
+        CustomerKind.INDIVIDUAL, NOW) == 20000
+E   AssertionError: assert 10000 == 20000
+
+tests/test_policy.py:72: AssertionError
+1 failed, 77 passed</code></pre>
+    <ol class="bullets">
+      <li><b>What was called:</b> <code>refund_for</code>, with exactly 72 hours of notice</li>
+      <li><b>Got and expected:</b> 10000, not 20000: half, not all</li>
+      <li><b>So the question is narrow:</b> why does 72 hours fall into the half-refund branch?</li>
+      <li>Only now open <code>policy.py</code>, at that function</li>
+    </ol>
+  </div>
+  <aside class="notes"><p>This is the failing test of lab 1.1, which everyone has just seen an agent work on, so nothing of lab 1.2 is given away. The habit to build: got, expected, called with what. Three facts from the output before one line of source. In the defence the question is reversed: here is the code and the test, what will the failure line say?</p></aside>
+</section>
+
+<section class="slide" data-label="Bisection" id="halve-the-search" data-lo="LO1">
+  <div class="kicker">Technique 3, continued · Bisection</div>
+  <h2>When you do not know where, halve the search</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>In the path</h4><p class="small mb0">Check the value in the middle of the trace. Right there? The cause is after it. Wrong? Before it.</p></div>
+    <div class="card c-cyan"><h4>In the input</h4><p class="small mb0">Make the failing case smaller until removing anything more makes it pass.</p></div>
+    <div class="card c-coral"><h4>In the history</h4><p class="small mb0">A version that worked and one that does not: test the commit in the middle. Day 4 does this with <code>git bisect</code>.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Ten hops need about three checks, not ten.</b> Bisection needs one thing from you: a check with a yes or no answer.</div>
+  <aside class="notes"><p>Keep it conceptual here; lab 4.2 runs git bisect over eleven commits and finds the first bad one in three or four test runs. For today's lab the useful form is the first card: if the trace has six hops and you are lost, print the value at hop three.</p></aside>
+</section>
+
+<section class="slide" data-label="Diffs" id="read-a-diff" data-lo="LO1">
+  <div class="kicker">Technique 4 · Reading a diff</div>
+  <h2>A diff answers three questions before you read a single line of logic</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="git diff --stat, then git diff"><code class="language-diff"> src/hajz/policy.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+@@ def refund_for(booking, customer_kind, now):
+     notice = booking.start - now
+-    if notice > FULL_REFUND_NOTICE:
++    if notice >= FULL_REFUND_NOTICE:
+         return booking.deposit</code></pre>
+    <ol class="bullets">
+      <li><b>Which files?</b> One, and it is the module the task named</li>
+      <li><b>Did a test change or disappear?</b> No test file is in the list</li>
+      <li><b>How large?</b> One line: you can hold all of it in your head</li>
+      <li>Then read the lines, with the rule beside you: "72 hours or more"</li>
+    </ol>
+  </div>
+  <aside class="notes"><p>This is the final diff of the lab 1.1 run. The same three questions come back on Day 3 as the first lines of the review checklist. Ask: what would the stat line have shown if the agent had stopped at step 5? One file, tests/test_policy.py, and no source file: a diff that changes only a test in a bug fix is the signal.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-predict-output" data-lo="LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Predict what this call returns</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">A hall opens at 8 and closes at 20. Two bookings are taken: 9 to 12 and 13 to 16. <code>free_slots</code> walks the taken slots in order, adds the gap before each one, then the rest of the day. How many free slots does it return?</p>
+    <div class="opts">
+      <div class="opt" data-ok>Three: 8 to 9, 12 to 13 and 16 to 20</div>
+      <div class="opt" data-why="Forgets the time before the first booking: the walk starts at the opening hour, not at the first taken slot">Two: 12 to 13 and 16 to 20</div>
+      <div class="opt" data-why="Counts the taken slots, not the gaps between them">Two: 9 to 12 and 13 to 16</div>
+      <div class="opt" data-why="Splits the free time by the hour: the function returns gaps, each as one slot, whatever its length">Six: one for each free hour</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A gap before the first booking, a gap between the two, and the rest of the day after the second.</div>
+  </div>
+  <aside class="notes"><p>Answer: three. It is the assertion of test_free_slots_between_bookings in tests/test_timeslots.py. Hours are given as plain numbers on the slide. If many pick two, draw the day as a line and walk the cursor along it.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
+  <aside class="notes"><p>Assessed, supervised, AI off: say it again and check screens. Evidence: the written trace and the fix. Collect the trace file at the end (the check confirms the mechanics only). Do not help with the cause; you may confirm a hop. If someone is stuck after ten minutes, ask what the test got and what it expected, then which function could produce that answer. The lab starts from its own tag, so nobody needs lab 1.1.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+
+<section class="slide" data-label="The request" id="the-request-as-written" data-lo="LO2">
+  <div class="kicker">Where work starts</div>
+  <h2>A request says what somebody wants, not what to build</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Product owner</span>I would like customers to be able to move a booking themselves, quickly and easily. It should be fair about the price, and it should not be open to abuse. Last-minute moves are a problem for the venue staff.</div>
+    </div>
+    <div class="stack">
+      <div class="card c-coral flat"><h4>Four phrases nobody can test</h4><p class="small mb0">"Quickly and easily", "fair about the price", "open to abuse", "last-minute".</p></div>
+      <div class="card c-teal flat"><h4>Give this to an agent and it will guess</h4><p class="small mb0">It will choose a limit, a price rule and an error code, and report success. You find out in production which ones.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The text is from requests/reschedule.md, the start state of lab 1.3. Ask the room for the question behind each phrase: how late is last-minute? What is abuse, in numbers? Fair to whom when a weekday booking moves to a weekend? An agent asked to "make it work well" answers all of these silently.</p></aside>
+</section>
+
+<section class="slide" data-label="Criteria" id="given-when-then" data-lo="LO2">
+  <div class="kicker">Requirements to acceptance criteria</div>
+  <h2>An acceptance criterion states a situation, an action and what is observed</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral"><h4>Cannot be checked</h4><p class="small mb0">"Customers cannot move a booking at the last minute."</p></div>
+    <div class="card c-teal"><h4>Can be checked</h4><p class="small mb0"><b>Given</b> the booking starts less than 24 hours from now, <b>when</b> the customer asks for any move, <b>then</b> the answer is 422 <code>reschedule_too_late</code> and the booking is unchanged.</p></div>
+  </div>
+  <div class="callout tip mt"><b>The test of a criterion:</b> two developers who read it write the same test. If they would not, a decision is still missing, and it is the product owner's.</div>
+  <aside class="notes"><p>The good criterion is AC3 of the reference specification. Three things changed from the bad one: a number (24 hours), an observable answer (a status and an error code) and the side effect that must not happen (the booking is unchanged). The number came from the product owner, not from the developer: writing criteria is how you find the questions to ask.</p></aside>
+</section>
+
+<section class="slide" data-label="Both sides" id="both-sides-of-a-limit" data-lo="LO2">
+  <div class="kicker">What a criterion must pin down</div>
+  <h2>Every limit has two sides and an edge, and the specification names all three</h2>
+  <table class="t">
+    <tr><th>The request says</th><th>The specification says</th><th>Still open until somebody asks</th></tr>
+    <tr><td>"last-minute"</td><td>less than 24 hours before the start is refused</td><td>The current start, or the new one?</td></tr>
+    <tr><td>"not open to abuse"</td><td>a booking can be moved twice</td><td>Does a refused attempt count?</td></tr>
+    <tr><td>"fair about the price"</td><td>the price of the new slot; the answer reports the difference</td><td>Who collects the difference?</td></tr>
+  </table>
+  <div class="callout warn mt"><b>The refund bug of lab 1.1 was an edge.</b> "72 hours or more" was in the tariff; <code>&gt;</code> was in the code.</div>
+  <aside class="notes"><p>The middle column is the reference specification; the right column are the open questions it records with the product owner's answers (the current start; exactly 24 hours is allowed; payment is out of scope). Tie it back to the morning: the defect an agent chased in lab 1.1 was one character at the edge of a limit.</p></aside>
+</section>
+
+<section class="slide" data-label="Scope" id="out-of-scope-and-open" data-lo="LO2">
+  <div class="kicker">Two sections people skip</div>
+  <h2>Say what the change does not do, and what nobody has decided yet</h2>
+  <div class="cols cols-2">
+    <div class="card c-navy"><h4>Out of scope</h4><p class="small mb0">Moving to another venue. Changing the number of attendees. Collecting the price difference. A notice to the customer.</p><p class="small mb0 mt-s"><b>Why it matters with an agent:</b> an agent fills silence with code. A line here is the cheapest way to prevent a feature nobody asked for.</p></div>
+    <div class="card c-purple"><h4>Open questions</h4><p class="small mb0">Can a cancelled booking be moved? Do the 24 hours count from the current start?</p><p class="small mb0 mt-s"><b>Why it matters:</b> each one is answered by a named person before work starts, and the answer stays in the file.</p></div>
+  </div>
+  <aside class="notes"><p>Both lists are from the reference specification. Out of scope is the direct counter to the first failure mode of session 1, over-engineering. Open questions are the counter to guessing: an unanswered question in the specification is visible; a guess in the code is not.</p></aside>
+</section>
+
+<section class="slide" data-label="Deliverable" id="specification-is-a-deliverable" data-lo="LO2">
+  <div class="kicker">Specifications as deliverables</div>
+  <h2>The specification is a file in the repository, reviewed like code</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Written</b>specs/reschedule.md, on a branch</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · Agreed</b>the product owner answers the open questions</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>3 · Used</b>the plan, the tests and the agent's task point at it</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>4 · Checked</b>the reviewer reads the merged change against it</div>
+  </div>
+  <div class="callout tip mt"><b>In this course it is assessed.</b> Your specification and plan are checked against the merged change, and they are 20% of the capstone rubric.</div>
+  <aside class="notes"><p>The evidence for this outcome is the specification file and the plan, which the assessor compares with what was merged. The practical point: a specification in a chat window is gone the next day; one in the repository is what the agent reads (Day 2), what the acceptance tests are written from (Day 3) and what the pull request links (Day 4).</p></aside>
+</section>
+
+<section class="slide" data-label="When not" id="when-not-to-use-an-agent" data-lo="LO2">
+  <div class="kicker">When not to use an agent</div>
+  <h2>Four situations in which delegating costs more than it saves</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-coral"><h4>Nobody can say what done means</h4><p class="small mb0">No criterion, no check. First decide; then delegate.</p></div>
+    <div class="card c-amber"><h4>You could not verify the result</h4><p class="small mb0">Code you cannot read or test is code you cannot merge.</p></div>
+    <div class="card c-purple"><h4>The data must not leave</h4><p class="small mb0">Secrets, personal data, classified data: not to a hosted model. Day 4 writes the rule.</p></div>
+    <div class="card c-navy"><h4>Describing it takes longer</h4><p class="small mb0">A one-line fix you already see is quicker by hand.</p></div>
+  </div>
+  <aside class="notes"><p>The first card is this session; the second is this morning; the third is Days 2 and 4; the fourth is judgment. Ask for an example from the room's own work for each. A good rule of thumb to offer: if you cannot write the check for the task, do not hand the task to an agent.</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-verifiable-criterion" data-lo="LO2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which of these can a test decide?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">The request: "Charities should get a better deal on long events." Which criterion could two developers turn into the same test?</p>
+    <div class="opts">
+      <div class="opt" data-why="Repeats the request in other words: 'better' and 'long' are still undecided">Given a charity, when it books a long event, then it gets a better price</div>
+      <div class="opt" data-why="Describes how to build it, not what is observed: a function can exist and return the wrong amount">Given a charity, when it books, then a discount function for long events is called</div>
+      <div class="opt" data-why="States a number but no observable result: nothing says what the customer pays or sees">Given a charity, when it books six hours or more, then the discount logic applies correctly</div>
+      <div class="opt" data-ok>Given a charity, when it books six hours or more, then the hire it pays is 10% lower than at the plain hourly rate</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> It has a limit as a number and a result that can be computed and compared.</div>
+  </div>
+  <aside class="notes"><p>Answer: the last one. It is still not a finished criterion: lower than what, exactly, after the charity's own 50%? That gap is real and it is the defect of lab 3.2, where an agent implemented a long-booking discount from a request of this kind. Do not say so yet.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
+  <aside class="notes"><p>You play the product owner: answer questions in her words, and only when asked. Her answers are in the trainer's part of the lab page. First attempt without AI; the stretch uses an assistant as a critic. The check looks at form only. Walk the room and read criterion 1 of each participant: if it says "can move a booking easily", ask what a test would assert. The lab starts from its own tag.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+
+<section class="slide" data-label="Why plan" id="small-steps-small-diffs" data-lo="LO2">
+  <div class="kicker">Why a plan</div>
+  <h2>Small steps give small diffs, and a small diff is one you can review</h2>
+  <div class="cols cols-2">
+    <div class="bars">
+      <div class="row"><span>Step 1 · the rule</span><div class="bar c-teal" style="--w:24%"></div><span class="val">36 lines</span></div>
+      <div class="row"><span>Step 2 · the service</span><div class="bar c-cyan" style="--w:49%"></div><span class="val">73 lines</span></div>
+      <div class="row"><span>Step 3 · the route</span><div class="bar c-coral" style="--w:27%"></div><span class="val">41 lines</span></div>
+      <div class="row"><span>All at once</span><div class="bar c-navy" style="--w:100%"></div><span class="val">150 lines</span></div>
+    </div>
+    <ul class="bullets">
+      <li>An error in an early step is <b>built on</b> by every later step</li>
+      <li>A review of 40 lines finds what a review of 150 skims past</li>
+      <li>After each step there is a state that works and a commit to return to</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The numbers are the added lines of the reschedule feature in the course's reference history (git log --shortstat on the branch of lab 4.3: the three code steps add 36, 73 and 41 lines with their tests; 150 insertions over 9 files in src and tests in all). The point is the shape, not the exact count: the largest step is half of the whole.</p></aside>
+</section>
+
+<section class="slide" data-label="A step" id="anatomy-of-a-step" data-lo="LO2">
+  <div class="kicker">Decomposing work into verifiable steps</div>
+  <h2>A plan step has four parts, and the last one is a command</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="plans/reschedule.md"><code class="language-markdown">## Step 1: the rule
+- Change: check_reschedule(booking, times_moved, now)
+  raises not_active, reschedule_too_late or
+  reschedule_limit. Tests for each side of each limit.
+- Files: src/hajz/policy.py, tests/test_policy.py
+- Covers: AC3, AC4
+- Check: `uv run pytest tests/test_policy.py -k reschedule`</code></pre>
+    <ul class="bullets">
+      <li><b>Change:</b> what exists after the step that did not before</li>
+      <li><b>Files:</b> where the agent may work. Anything else in the diff is a finding</li>
+      <li><b>Covers:</b> the criteria this step makes true</li>
+      <li><b>Check:</b> one command, red before, green after</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>This is step 1 of the reference plan, the start state of lab 2.4, where an agent implements it tomorrow. The Files line becomes a review tool: in lab 2.4 the agent changes something the step did not name, and the participants who look at the Files line catch it.</p></aside>
+</section>
+
+<section class="slide" data-label="Checks" id="a-check-fails-first" data-lo="LO2">
+  <div class="kicker">What makes a check a check</div>
+  <h2>A check fails before the step and passes after it</h2>
+  <table class="t">
+    <tr><th>Written as the check</th><th>Before the step</th><th>Verdict</th></tr>
+    <tr><td>"Review the code"</td><td>not a command</td><td>Not a check: nobody can run it, an agent least of all</td></tr>
+    <tr><td><code>uv run pytest</code></td><td>77 passed</td><td>Passes with nothing done: it proves the step broke nothing, not that it did something</td></tr>
+    <tr class="hl"><td><code>uv run pytest tests/test_policy.py -k reschedule</code></td><td>no tests selected, exit code 5</td><td>A check: it fails until the step's own tests exist and pass</td></tr>
+  </table>
+  <div class="callout tip mt"><b>Keep the wide command too, as the last step:</b> tests, linter and type checker, all of them.</div>
+  <aside class="notes"><p>pytest ends with exit code 5 when it collects no tests, which is why the selected command is red before the step. After the reference step 1 it prints "4 passed, 14 deselected" (solution run of lab 1.4). The reference plan ends with a step whose check is the three gates in one line.</p></aside>
+</section>
+
+<section class="slide" data-label="Order and size" id="inside-out" data-lo="LO2">
+  <div class="kicker">Order and size</div>
+  <h2>Order the steps from the inside out, and split any step over four files</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Rule</b>policy.py: pure, testable alone</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · Service</b>uses the rule; store and audit</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>3 · Route</b>uses the service; the shape of the body</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>4 · Gates</b>every check, and the note</div>
+  </div>
+  <div class="cols cols-2 mt">
+    <div class="callout tip"><b>Inside out.</b> Each step can be tested without the steps after it.</div>
+    <div class="callout warn"><b>Not by layer.</b> "Write all the code", then "write all the tests" gives one step that cannot be checked and one that comes too late.</div>
+  </div>
+  <aside class="notes"><p>The four steps are the reference plan. The four-file limit is a rule of thumb the lab's check applies; step 2 of the reference has exactly four (service, store, audit and their test file). Ask what would happen with the route first: its test needs the service, which does not exist, so the step has no check that can pass.</p></aside>
+</section>
+
+<section class="slide" data-label="Estimating" id="estimate-review-not-typing" data-lo="LO2">
+  <div class="kicker">Estimating agent work</div>
+  <h2>Estimate the reading and the reviewing: the typing is no longer the cost</h2>
+  <table class="t small">
+    <tr><th>Part of the work</th><th>With an agent</th><th>Who</th></tr>
+    <tr><td>Specification and open questions</td><td>about the same as before</td><td>you and the product owner</td></tr>
+    <tr><td>Plan</td><td>about the same; it now also has to be written down</td><td>you</td></tr>
+    <tr><td>Writing the code of a step</td><td>much shorter</td><td>the agent</td></tr>
+    <tr><td>Reviewing each step and running its check</td><td>new work, on every step</td><td>you</td></tr>
+    <tr><td>Fixing what review finds</td><td>depends on step size: small steps, small repairs</td><td>you or the agent</td></tr>
+  </table>
+  <div class="callout note mt"><b>A way to estimate:</b> count the plan steps, then give each one a review, not a guess for the whole.</div>
+  <aside class="notes"><p>No numbers on this slide on purpose: published measurements of how much faster agents make developers disagree with each other, and none was run on this course. What the labs do show is the structure: in lab 2.4 the agent's two runs take seconds and the review of step 2 is where the eight minutes go. Tell the room to time their own review tomorrow.</p></aside>
+</section>
+
+<section class="slide" data-label="The contract" id="plan-is-the-contract" data-lo="LO2">
+  <div class="kicker">Using the plan</div>
+  <h2>The plan is the contract with the agent: one step, then stop</h2>
+  <div class="cols cols-2">
+    <div class="prompt" data-tool="Coding agent">Implement <span class="seg c-teal">step 1</span> of <span class="seg c-cyan">plans/reschedule.md</span> <span class="seg c-coral">and nothing else</span>. <span class="seg c-purple">Stop when its check passes.</span></div>
+    <ul class="bullets">
+      <li><b>Which step</b>, by number, in a file the agent can read</li>
+      <li><b>The boundary:</b> nothing else</li>
+      <li><b>The stop:</b> the step's own check, not "when you are done"</li>
+      <li>Then you read the diff, run the check yourself, and commit</li>
+    </ul>
+  </div>
+  <div class="legend mt-s"><span class="c-teal">Step</span><span class="c-cyan">Plan file</span><span class="c-coral">Boundary</span><span class="c-purple">Stop</span></div>
+  <aside class="notes"><p>This is, word for word, the task of the recorded run in lab 2.4. Everything the task does not say is in the plan file, which is why the task can be one line. Tomorrow's question for the room: the agent was told "and nothing else". Did that hold?</p></aside>
+</section>
+
+<section class="slide" data-label="Checkpoint" id="check-step-too-big" data-lo="LO2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which step of this plan should be split?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">A plan to export a customer's bookings has four steps, each with a check. Which one is too big to review in one go?</p>
+    <div class="opts">
+      <div class="opt" data-why="Judges by importance, not by size: one function with its tests is the smallest reviewable unit">Step 1: a function that turns bookings into CSV text, with tests. Files: 2</div>
+      <div class="opt" data-ok>Step 2: the service method, the staff route, the validation, the audit entry and their tests. Files: 7</div>
+      <div class="opt" data-why="Mistakes a step without code for a step without value: the gates are the check that the earlier steps did not break each other">Step 3: run the tests, the linter and the type checker. Files: 0</div>
+      <div class="opt" data-why="Treats documentation as optional: a one-paragraph note is a small, checkable step">Step 4: one paragraph in the architecture note. Files: 1</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Seven files and four things. Split it where it can be tested alone: the service with its audit entry, then the route.</div>
+  </div>
+  <aside class="notes"><p>Answer: step 2. Ask the room where to cut: the service method and audit entry are testable without the route; the route and the validation need the service. That is the inside-out order again.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-1-4" data-auto="lab" data-lab="1.4">
+  <aside class="notes"><p>The lab starts from a supplied specification (tag start/1.4), so nobody needs their own from lab 1.3. Watch for checks that are the whole test suite on step 1, and for steps by layer. The reference plan has four steps; other plans are fine if each step can be tested alone. Anyone who finishes early does the stretch: mark each step with the autonomy they would allow, which is tomorrow's third session.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up">
+  <div class="kicker">Day 1 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Read the run, not the report</h4><p class="small mb0">An agent is a model in a loop with tools. Its transcript is evidence; its last message is a claim. Green tests can sit on wrong code.</p></div>
+    <div class="card c-coral"><h4>Reading comes first</h4><p class="small mb0">Trace from the entry, predict before you run, read the assertion before the source, ask three questions of every diff.</p></div>
+    <div class="card c-purple"><h4>Decide before you delegate</h4><p class="small mb0">Criteria two people would test the same way, and a plan of steps that each end in a command.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each table for the one thing they would tell a colleague tomorrow. Collect the trace files of lab 1.2 if you have not yet: they are assessed.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next">
+  <div class="kicker">Next</div>
+  <h2>Day 2: Make the repository agent-ready</h2>
+  <p class="lead">Keep your workspace. If you have a key for a free hosted model, bring it: every agent lab also runs without one, on a recorded model. Unfinished labs can be finished at home; each starts from its own tag.</p>
+  <aside class="notes"><p>Tomorrow the agent runs for the first time on participants' machines. Nothing needs installing: Sanad is one Python file with no dependencies. A participant with a key sets SANAD_API_KEY and SANAD_MODEL before the session; everyone else passes --replay, which the lab pages show.</p></aside>
+</section>

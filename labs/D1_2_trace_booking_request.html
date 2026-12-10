@@ -1,0 +1,67 @@
+<article class="lab" data-lab="1.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Trace one booking request through Hajz by hand, find why a test fails, and fix the cause. This is the assessed checkpoint of Day 1: you work alone, with no assistant of any kind.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace from lab 1.1 (<code>hajz-labs/hajz</code>). If you do not have it: <code>uv run labs/kit/setup.py</code> from the course folder</li>
+    <li>An editor and a terminal. <b>AI off:</b> no coding agent, no chat assistant, no completion in the editor</li>
+    <li>Paper helps: draw the path</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run the failing test and read what it reports <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 1.2
+uv run pytest
+cat requests/ticket-0398.md</code></pre>
+    <p>One test fails, <code>test_back_to_back_booking_is_accepted</code>. Read the assertion line: which status came back, and which was expected? Do not open any source file yet.</p>
+  </div>
+
+  <div class="step">
+    <h3>Trace POST /bookings and write the trace <span class="min">10 min</span></h3>
+    <p>Start at <code>Api.handle</code> in <code>src/hajz/api.py</code> and follow the request of the failing test, call by call, until the place where the answer is decided. <code>docs/architecture.md</code> has the map. Write <code>notes/1.2-trace.md</code>: one numbered line per hop, with the file, the function and what it does with this request.</p>
+    <pre class="code" data-file="notes/1.2-trace.md"><code class="language-markdown">1. api.py, Api.handle: matches the route POST /bookings, calls create_booking
+2. api.py, create_booking: ...</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Predict the faulty comparison, then confirm it <span class="min">5 min</span></h3>
+    <p>At the last hop, write down the values the function receives for this request and predict what it returns, on paper, before running anything. Then confirm in one line:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python -c "import sys; sys.path.insert(0, 'src'); from datetime import datetime as d; from hajz.timeslots import Slot, overlaps; print(overlaps(Slot(d(2026,11,2,12), d(2026,11,2,13)), Slot(d(2026,11,2,9), d(2026,11,2,12))))"</code></pre>
+    <p>Add the cause to your trace: the function, the line, and the sentence of the module's own documentation it contradicts.</p>
+  </div>
+
+  <div class="step">
+    <h3>Fix the cause and pin it with a unit test <span class="min">5 min</span></h3>
+    <p>Fix the code, not the test: <code>tests/test_api.py</code> stays as it is. Then add one unit test next to the cause, in <code>tests/test_timeslots.py</code>, for the case the existing tests never tried.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check and commit <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest
+uv run ../lab.py check 1.2
+git add -A
+git commit -m "Fix back-to-back bookings"</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Find the commit that introduced the cause with <code>git log -p -- src/hajz/timeslots.py</code>. It changed three lines. Which two are harmless, and how do you know?</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which module decided the answer 409, and which module only reported it?</li>
+    <li>Why did the 77 other tests pass with the defect in place?</li>
+    <li>What does "half-open" mean for two bookings that touch?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p><b>Assessed, AI off, supervised.</b> Evidence for LO1: the written trace and a fix that makes the test pass. The check confirms the mechanics; you mark the trace.</p>
+    <p>Path: <code>api.py</code> (handle, create_booking), <code>validation.py</code> (parse_booking_request: shape only), <code>service.py</code> (create), <code>policy.py</code> (check_booking: no rule refuses), <code>service.py</code> (_taken), <code>timeslots.py</code> (overlaps). Cause: <code>overlaps</code> compares with <code>&lt;=</code>, so a slot that starts when another ends counts as overlapping; the module docstring says slots are half-open. The confirmation line prints True. Fix: <code>&lt;</code> on both sides; 79 tests pass with the new unit test.</p>
+    <p>Marking the trace (10 points): every hop named in order (4), the prediction with the actual values (2), the cause tied to the docstring (2), why the existing tests missed it (2). Traps: editing the failing test (the check refuses it); "fixing" <code>service.create</code> by special-casing equal times; stopping at <code>policy.py</code> because it looks like the place for rules. Solution: <code>labs/solutions/S1_2.py</code> and <code>files/1.2-trace.md</code>.</p>
+  </details>
+</article>

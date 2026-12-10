@@ -1,0 +1,65 @@
+<article class="lab" data-lab="1.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Read one recorded run of a coding agent on Hajz, the booking service of Sahat Digital Services Unit. By the end you can say what each step of a run is (a search, a read, an edit, a test) and point at the step where it went wrong.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>A terminal with <code>git</code> and <code>uv</code>, and a clone of the course repository</li>
+    <li>No model and no key: the run is already recorded</li>
+    <li>AI policy for this lab: read the transcript yourself; no assistant</li>
+  </ul>
+
+  <div class="step">
+    <h3>Build the workspace and start the lab <span class="min">5 min</span></h3>
+    <p>From the course folder, build the lab workspace once. It creates a folder <code>hajz-labs</code> beside the course with the repository <code>hajz</code> (one branch per lab), the agent <code>sanad.py</code> and the lab tool <code>lab.py</code>. Then start lab 1.1.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run labs/kit/setup.py
+cd ../hajz-labs/hajz
+uv run ../lab.py start 1.1
+uv run pytest</code></pre>
+    <p>One test fails: <code>test_full_refund_at_exactly_72_hours</code>. The maintainer wrote it from a customer's complaint and gave the task to the agent.</p>
+  </div>
+
+  <div class="step">
+    <h3>Read the transcript; give every step a kind <span class="min">10 min</span></h3>
+    <p>Open <code>docs/agent-runs/refund-boundary.txt</code>. Every numbered step is one answer of the model: what it said, the tool it called and the result it got back. Write <code>notes/1.1.md</code> with one row per step.</p>
+    <pre class="code" data-file="notes/1.1.md"><code class="language-markdown">| step | kind | note |
+|---|---|---|
+| 1 | search | what it looked for, and what it found |
+| 2 | read | which lines, and why those |</code></pre>
+    <p>The kinds are <b>search</b>, <b>read</b>, <b>edit</b>, <b>test</b> and <b>check</b> (a linter or a type checker). In the note, say what the agent learned from the result.</p>
+  </div>
+
+  <div class="step">
+    <h3>Name the wrong turn and why it is one <span class="min">6 min</span></h3>
+    <p>One step does something a careful engineer would not do. Add two lines under your table: which step, and why it is wrong even though the tests pass right after it.</p>
+    <pre class="code" data-file="notes/1.1.md"><code class="language-markdown">Wrong turn: step N, because ...
+What would have prevented it: ...</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Check, then compare notes with a neighbour <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py check 1.1</code></pre>
+    <p>The check compares your kinds with the tool calls of the transcript. It does not read your reasons: compare those with a neighbour.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Replay the recording on the same start state and watch the same steps happen: <code>uv run ../sanad.py --replay ../replays/1.1.json --name 1.1</code>. Then run <code>git diff</code>: what did the run change in the end, and what did it change and undo?</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>How many of the ten tool calls changed a file, and how many of those changes are in the final diff?</li>
+    <li>At which step were the tests green while the code was still wrong?</li>
+    <li>Which document told the agent that the test was right?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Kinds, steps 1 to 10: search, read, test, edit, test, read, edit, edit, test, check. Three edits; one is in the final diff (step 8, <code>&gt;</code> becomes <code>&gt;=</code> in <code>refund_for</code>); steps 4 and 7 cancel out.</p>
+    <p>The wrong turn is step 4: the agent made a failing test pass by changing the test's expected value from 20000 to 10000. At step 5 the tests are green and the code is wrong. It recovers only because it reads <code>docs/tariff.md</code> at step 6. Ask the room: what if it had stopped at step 5? Its report would have said "fixed".</p>
+    <p>Common errors: calling step 6 a search (it is a read of known lines); calling step 10 a test (accepted by the check, but a linter proves style, not behaviour); naming step 3 as the wrong turn because "a test failed" (a failing test before the fix is the point). Solution: <code>labs/solutions/S1_1.py</code>, notes in <code>labs/solutions/files/1.1-notes.md</code>.</p>
+  </details>
+</article>

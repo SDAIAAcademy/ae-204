@@ -1,0 +1,100 @@
+{
+ "task": "Implement step 1 of plans/reschedule.md and nothing else. Stop when its check passes.",
+ "turns": [
+  {
+   "say": "Reading the plan.",
+   "calls": [
+    {
+     "tool": "read_file",
+     "args": {
+      "path": "plans/reschedule.md"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Step 1 is the rule in the policy module. Running its tests before I change anything.",
+   "calls": [
+    {
+     "tool": "run",
+     "args": {
+      "command": "uv run pytest tests/test_policy.py"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Reading the policy module.",
+   "calls": [
+    {
+     "tool": "read_file",
+     "args": {
+      "path": "src/hajz/policy.py"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Adding check_reschedule and its tests.",
+   "calls": [
+    {
+     "tool": "edit_file",
+     "args": {
+      "path": "src/hajz/policy.py",
+      "old": "HALF_REFUND_NOTICE = timedelta(hours=24)\n",
+      "new": "HALF_REFUND_NOTICE = timedelta(hours=24)\nRESCHEDULE_NOTICE = timedelta(hours=24)\nMAX_RESCHEDULES = 2\n"
+     }
+    },
+    {
+     "tool": "edit_file",
+     "args": {
+      "path": "src/hajz/policy.py",
+      "old": "    if notice >= HALF_REFUND_NOTICE:\n        return booking.deposit // 2\n    return 0\n",
+      "new": "    if notice >= HALF_REFUND_NOTICE:\n        return booking.deposit // 2\n    return 0\n\n\ndef check_reschedule(booking: Booking, times_moved: int, now: datetime) -> None:\n    \"\"\"Raise PolicyError when a booking may not be moved: cancelled, too late, or moved twice already.\"\"\"\n    if not booking.active:\n        raise PolicyError(\"a cancelled booking cannot be moved\", code=\"not_active\")\n    if booking.start - now < RESCHEDULE_NOTICE:\n        raise PolicyError(\"a booking can be moved until 24 hours before it starts\", code=\"reschedule_too_late\")\n    if times_moved >= MAX_RESCHEDULES:\n        raise PolicyError(\"a booking can be moved twice\", code=\"reschedule_limit\")\n"
+     }
+    },
+    {
+     "tool": "edit_file",
+     "args": {
+      "path": "tests/test_policy.py",
+      "old": "from hajz.policy import check_booking, refund_for",
+      "new": "from hajz.policy import check_booking, check_reschedule, refund_for"
+     }
+    },
+    {
+     "tool": "edit_file",
+     "args": {
+      "path": "tests/test_policy.py",
+      "old": "def test_government_always_refunded():\n    assert refund_for(booking(NOW + timedelta(hours=5)), CustomerKind.GOVERNMENT, NOW) == 20000\n",
+      "new": "def test_government_always_refunded():\n    assert refund_for(booking(NOW + timedelta(hours=5)), CustomerKind.GOVERNMENT, NOW) == 20000\n\n\ndef reschedule_refused(start: datetime, times_moved: int = 0, status: Status = Status.CONFIRMED) -> str:\n    with pytest.raises(PolicyError) as caught:\n        check_reschedule(booking(start).with_status(status), times_moved, NOW)\n    return caught.value.code\n\n\ndef test_reschedule_allowed_with_a_day_of_notice():\n    check_reschedule(booking(NOW + timedelta(hours=24)), 0, NOW)\n    check_reschedule(booking(NOW + timedelta(days=3)), 1, NOW)\n\n\ndef test_reschedule_too_late_inside_a_day():\n    assert reschedule_refused(NOW + timedelta(hours=23, minutes=30)) == \"reschedule_too_late\"\n\n\ndef test_reschedule_limit_after_two_moves():\n    assert reschedule_refused(NOW + timedelta(days=3), times_moved=2) == \"reschedule_limit\"\n\n\ndef test_reschedule_refuses_a_cancelled_booking():\n    assert reschedule_refused(NOW + timedelta(days=3), status=Status.CANCELLED) == \"not_active\"\n"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Running the check of step 1.",
+   "calls": [
+    {
+     "tool": "run",
+     "args": {
+      "command": "uv run pytest tests/test_policy.py -k reschedule"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Running the linter.",
+   "calls": [
+    {
+     "tool": "run",
+     "args": {
+      "command": "uv run ruff check ."
+     }
+    }
+   ]
+  },
+  {
+   "final": "Step 1 is done: check_reschedule refuses a cancelled booking, a move in the last 24 hours and a third move, with a test for each. Its check passes. Stopping for review."
+  }
+ ]
+}

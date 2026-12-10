@@ -1,0 +1,69 @@
+<article class="lab" data-lab="2.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Write a context file for Hajz, <code>AGENTS.md</code>, under 100 lines, with the build, test and style commands. Run the same task before and after, and count what the file saved.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace (<code>hajz-labs/hajz</code>); the lab starts from the tag <code>start/2.1</code></li>
+    <li>The agent Sanad (<code>../sanad.py</code>) with the recorded model <code>../replays/2.1.json</code>, or a hosted model if you have a key (see <code>labs/README.md</code>)</li>
+    <li>AI policy: full. You write the context file; an agent may help you check it</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run the agent with no context file <span class="min">5 min</span></h3>
+    <p>Hajz has no context file, and its README is out of date. Give the agent a plain task and watch how it finds the test command.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 2.1
+uv run ../sanad.py --replay ../replays/2.1.json --name 2.1-before</code></pre>
+    <p>Count the tool calls on the last line of the run. Which of them were spent finding out something a colleague would have told a new developer on day one?</p>
+  </div>
+
+  <div class="step">
+    <h3>Write AGENTS.md: commands, layout, rules <span class="min">12 min</span></h3>
+    <p>Create <code>AGENTS.md</code> in the repository root. Three short parts, each a list:</p>
+    <ul>
+      <li><b>Commands:</b> the tests (all, and one file), the linter, the type checker. Try each one yourself before you write it down</li>
+      <li><b>Layout:</b> one line per module that matters, saying what may and may not happen there. <code>docs/architecture.md</code> has the facts</li>
+      <li><b>Rules:</b> what a new developer gets wrong here: money in halalas, half-open slots, never edit a test to make it pass, where the price rules are decided</li>
+    </ul>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest
+uv run ruff check .
+uv run mypy</code></pre>
+    <p>Leave out what the agent can read in the code (the list of routes, the venues) and what changes every week. Under 100 lines; the reference has 34.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the same task again and compare <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../sanad.py --replay ../replays/2.1.json --name 2.1-after
+uv run ../sanad.py --render .sanad/transcripts/2.1-before.jsonl</code></pre>
+    <p>The agent reads <code>AGENTS.md</code> into its instructions at the start of every run. Compare the two transcripts: how many tool calls now, and what is the first one?</p>
+  </div>
+
+  <div class="step">
+    <h3>Check and commit <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add AGENTS.md
+git commit -m "Add AGENTS.md for coding agents"
+uv run ../lab.py check 2.1</code></pre>
+    <p>This commit is the configuration commit of your course evidence.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>The README still tells people to run a framework and a test command that do not exist. Correct it so that people and agents read the same facts, and remove from <code>AGENTS.md</code> the sentence that says the README is out of date.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which single line of your file saved the most steps?</li>
+    <li>Name one thing you left out on purpose, and why.</li>
+    <li>Who updates this file when the test command changes, and how would anyone notice that it is stale?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>With the recording: 5 tool calls without the file (reads the README, runs <code>python setup.py test</code>, which fails, lists the files, reads <code>pyproject.toml</code>, runs <code>uv run pytest</code>: 77 passed) and 1 with it (the test command, taken from the participant's own file). The recording uses the first line of <code>AGENTS.md</code> that contains "pytest": a participant who writes the command without backticks around it, or writes a wrong command, sees that wrong command run. That is a useful failure; let them find it.</p>
+    <p>With a hosted model the counts differ from run to run, but the direction is the same. The reference file is <code>labs/kit/overlay/agents/AGENTS.md</code> (34 lines) and is the start state of the later labs.</p>
+    <p>Common errors: copying the README into the file; a tutorial on Python; a list of every file; rules written as wishes ("write clean code"). Ask of every line: would the agent do worse without it? Solution: <code>labs/solutions/S2_1.py</code>.</p>
+  </details>
+</article>

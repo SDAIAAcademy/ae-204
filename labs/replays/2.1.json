@@ -1,0 +1,79 @@
+{
+ "task": "Run the tests and tell me whether they pass.",
+ "turns": [
+  {
+   "when": "context_has:pytest",
+   "say": "AGENTS.md gives the test command.",
+   "calls": [
+    {
+     "tool": "run",
+     "args": {
+      "command": "{{context_line:pytest}}"
+     }
+    }
+   ]
+  },
+  {
+   "when": "context_has:pytest",
+   "final": "The tests pass: see the result above. I used the command from AGENTS.md."
+  },
+  {
+   "say": "No context file tells me how to run the tests. Reading the README.",
+   "calls": [
+    {
+     "tool": "read_file",
+     "args": {
+      "path": "README.md"
+     }
+    }
+   ]
+  },
+  {
+   "say": "The README says to run python setup.py test.",
+   "calls": [
+    {
+     "tool": "run",
+     "args": {
+      "command": "python setup.py test"
+     }
+    }
+   ]
+  },
+  {
+   "say": "That failed. Looking at what the repository holds.",
+   "calls": [
+    {
+     "tool": "list_files",
+     "args": {
+      "path": "."
+     }
+    }
+   ]
+  },
+  {
+   "say": "There is no setup.py and no app folder: the README is out of date. Reading pyproject.toml.",
+   "calls": [
+    {
+     "tool": "read_file",
+     "args": {
+      "path": "pyproject.toml"
+     }
+    }
+   ]
+  },
+  {
+   "say": "pytest is configured in pyproject.toml and the lock file is uv's. Trying uv.",
+   "calls": [
+    {
+     "tool": "run",
+     "args": {
+      "command": "uv run pytest"
+     }
+    }
+   ]
+  },
+  {
+   "final": "The tests pass: see the last result. The README is out of date: it names a framework, folders and a test command the repository does not have. I found the command in pyproject.toml."
+  }
+ ]
+}

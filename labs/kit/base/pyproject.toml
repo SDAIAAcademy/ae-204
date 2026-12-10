@@ -1,0 +1,43 @@
+[project]
+name = "hajz"
+version = "1.4.0"
+description = "Hajz: venue booking for Sahat Digital Services Unit (synthetic teaching repository)"
+requires-python = ">=3.11"
+dependencies = [
+    "jinja2==3.1.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "hypothesis>=6.120",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "bandit>=1.8",
+    "pip-audit>=2.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/hajz/seed.py" = ["E501"]
+"tests/*.py" = ["E501"]
+"tools/*.py" = ["E501"]
+
+[tool.mypy]
+mypy_path = "src"
+packages = ["hajz"]
+strict = true

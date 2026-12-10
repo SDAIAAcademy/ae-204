@@ -1,0 +1,106 @@
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>Today is theirs: keep your own talking to the opening and the closing. Confirm the running order and that each participant's repository or pull request opens on the room's screen. Each defence is eight minutes and four minutes of questions; in the questions you select a diff from the participant's history and a test, and they answer without an assistant.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-label="Agenda">
+  <div class="kicker">Capstone</div>
+  <h2>How the presentations run</h2>
+  <div class="agenda">
+    <div class="item now"><div><b>Build and final prep</b><small>one feature through specify, plan, execute and verify; then the rubric and a last rehearsal</small></div></div>
+    <div class="item"><div><b>Defences</b><small>eight minutes each, then four minutes of questions on a diff and a test</small></div></div>
+    <div class="item"><div><b>Review and closing</b><small>peer feedback, the trainer's review, the follow-up task</small></div></div>
+  </div>
+  <aside class="notes"><p>The building happens in the first part of the day, in the repository each participant chose at the end of Day 4. Walk the room during the build and ask each person for their specification before they run an agent. Submissions are public repositories or pull requests; check the links before the defences start.</p></aside>
+</section>
+
+<section class="slide" id="rubric" data-label="The rubric">
+  <div class="kicker">How presentations are scored</div>
+  <h2>The rubric</h2>
+  <div class="bars">
+    <div class="row"><span>Specification and plan</span><div class="bar c-teal" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Agent configuration and permissions</span><div class="bar c-cyan" style="--w:60%"></div><span class="val">15%</span></div>
+    <div class="row"><span>Tests and mutation score</span><div class="bar c-coral" style="--w:100%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Review and security findings</span><div class="bar c-purple" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Pipeline and change note</span><div class="bar c-amber" style="--w:80%"></div><span class="val">20%</span></div>
+  </div>
+  <div class="callout tip mt"><b>Evidence, not claims.</b> Each criterion is scored from what the repository holds: files, commits, transcripts and pipeline runs.</div>
+  <aside class="notes"><p>Walk through each criterion with what full marks look like. Specification and plan: criteria a test can decide, steps with a check each. Agent configuration: a context file under 100 lines, one skill, permission settings, and a transcript in which the agent runs the tests before it proposes a change. Tests: unit and property tests, the mutation score before and after, each survivor explained. Review and security: findings by tier, scanner and audit results, what was rejected. Pipeline and change note: a pipeline that ran, a description and a note. The capstone is 55% of the course mark and the live defence 20%.</p></aside>
+</section>
+
+<section class="slide" id="format" data-label="Format">
+  <div class="kicker">Format</div>
+  <h2>8 minutes to present, 4 to answer</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>1 · The feature</h4><p class="small mb0">The request, your criteria, and the plan. Show the repository, not slides.</p></div>
+    <div class="card c-cyan"><h4>2 · One decision</h4><p class="small mb0">A design decision you took against the agent's first proposal, and one finding of your review.</p></div>
+    <div class="card c-coral"><h4>3 · The evidence</h4><p class="small mb0">The mutation score before and after, the pipeline run, the change note.</p></div>
+  </div>
+  <div class="cols cols-2 mt">
+    <div class="callout warn"><b>The four minutes.</b> The assessor selects a diff from your history and you explain it; then a test, and you say what its failure will report. No assistant.</div>
+    <div class="callout note"><b>Peer feedback.</b> After each defence, everyone writes one strength, one question and one suggestion.</div>
+  </div>
+  <aside class="notes"><p>The eight minutes follow the capstone guide in labs/capstone/README.md. For the questions, choose the diff before the defence: prefer a commit the agent wrote, in the part with the highest review tier. Choose a test with a boundary and ask what the failure message would show if the limit were off by one. A participant who cannot explain a line they merged has not met the course's central claim, whatever the repository looks like.</p></aside>
+</section>
+
+<section class="slide order" id="running-order" data-label="Running order">
+  <div class="kicker">Running order</div>
+  <h2>Who presents when</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Presenter</th><th>Project</th></tr>
+    <tr><td>1</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>2</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>3</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>4</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>5</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>6</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>7</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><td>8</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+  </table>
+  <aside class="notes">Type the names in at the start; the fields can be edited live and are not saved, so keep the list in your notes too.</aside>
+</section>
+
+<section class="slide dark" id="final-prep" data-label="Before the first presentation">
+  <div class="kicker">Before the first presentation</div>
+  <h1>Final prep · 20 minutes</h1>
+  <div class="timer" data-minutes="20"></div>
+  <p class="lead">Rehearse once, record a backup, try the demo on this screen.</p>
+  <aside class="notes">Press T to start the timer. Breaks are not slides: press B when the room needs one.</aside>
+</section>
+
+<section class="slide dark presenting" id="now-presenting" data-label="Now presenting">
+  <div class="kicker center">Now presenting</div>
+  <div class="center"><input placeholder="Presenter · project"></div>
+  <div class="timers mt">
+    <div><h3>Talk and demo</h3><div class="timer" data-minutes="8"></div></div>
+    <div><h3>Questions</h3><div class="timer" data-minutes="4"></div></div>
+  </div>
+  <aside class="notes">Type the presenter's name and press T to start the talk timer; start the second timer for the questions. Reuse this slide for every presenter.</aside>
+</section>
+
+<section class="slide" id="review" data-label="Trainer review">
+  <div class="kicker">Trainer review</div>
+  <h2>What the presentations showed</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several projects got right.</p></div>
+    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most projects would fix next.</p></div>
+    <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
+  </div>
+  <aside class="notes">Fill these in from your scoring notes during the last break. Name projects for strengths; keep gaps anonymous.</aside>
+</section>
+
+<section class="slide" id="what-next" data-label="After the course">
+  <div class="kicker">After the course</div>
+  <h2>Keep going</h2>
+  <ul class="bullets">
+    <li><b>The follow-up task:</b> within three weeks, one reviewed pull request to an open-source project or to a repository of your organisation, made the way you worked this week</li>
+    <li><b>Take the four files home:</b> a context file, one skill, permission settings and a pipeline for your team's repository, and a first draft of its rules</li>
+    <li><b>Next Academy courses:</b> AE-302 Agentic Systems Engineering: Loops, Context and Harnesses, if you want to build agents; AE-308 Securing Language Model and Agent Applications, if you will defend them</li>
+  </ul>
+  <aside class="notes"><p>The follow-up task is part of the course definition and is tracked: say how participants send you the link to their pull request. Their capstone repository stays public as their own evidence. The two courses named are suggestions from the AI Engineering track at the next level.</p></aside>
+</section>
+
+<section class="slide dark" id="thanks" data-label="Thank you">
+  <div class="kicker">SDAIA Academy</div>
+  <h1>Thank you</h1>
+  <p class="lead">Software Engineering with Coding Agents</p>
+</section>

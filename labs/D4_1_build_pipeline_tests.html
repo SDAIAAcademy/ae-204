@@ -1,0 +1,90 @@
+<article class="lab" data-lab="4.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Hajz has no pipeline. Build one that runs the tests, the type checks, a security scan and a dependency audit on every change, and show it failing on a vulnerable change and passing after the fix.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/4.1</code>, with two more branches: <code>seeded/4.1</code>, an agent's change with a vulnerability, and <code>fix/4.1</code>, its fix</li>
+    <li>The local runner <code>../ci_local.py</code>: it reads your workflow file and runs its <code>run:</code> steps on your machine, in order, stopping at the first failure. No account on a hosting service is needed</li>
+    <li>A network connection for the dependency audit</li>
+    <li>AI policy: full. An agent may draft the workflow; you read every line of it</li>
+  </ul>
+
+  <div class="step">
+    <h3>Write the workflow file <span class="min">10 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 4.1
+cat AGENTS.md</code></pre>
+    <p>The commands a pipeline runs are the ones the context file names. Create <code>.github/workflows/ci.yml</code>: it runs on every pull request and on pushes to main, has read-only permissions, a time limit, and one job whose steps install with the lock file and then run the linter, the type checker, the tests, the scan and the audit.</p>
+    <pre class="code" data-file=".github/workflows/ci.yml"><code class="language-yaml">name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      # your steps: the type check, the tests, the scan, the audit</code></pre>
+    <p>Give every step a name: the name is what a developer reads when the pipeline fails.</p>
+  </div>
+
+  <div class="step">
+    <h3>Rehearse its steps on your machine; commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../ci_local.py
+git add .github
+git commit -m "Add the CI pipeline"</code></pre>
+    <p>Every step should print <code>ok</code> and the last line should say that the pipeline passed. If a step fails here, the command in your file is wrong: fix the file, not the code.</p>
+  </div>
+
+  <div class="step">
+    <h3>Merge the seeded change; watch the pipeline fail <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git merge --no-edit seeded/4.1
+uv run ../ci_local.py</code></pre>
+    <p>Which step failed, and which steps before it passed? Which steps did not run at all? Read the output of the failing step: you have met this change before.</p>
+  </div>
+
+  <div class="step">
+    <h3>Merge the fix; watch it pass <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git merge --no-edit fix/4.1
+uv run ../ci_local.py</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Check <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py check 4.1</code></pre>
+    <p>The check reads your workflow file and the record of your pipeline runs, <code>.ci/runs.jsonl</code>.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Go back to the failing state (<code>git switch --detach HEAD~1</code>) and reorder the steps so that the pipeline fails in the shortest time on the seeded change. The runner prints the seconds of each step. Then decide: is the fastest order for this change the best order for every change? Return with <code>git switch work/4.1</code>.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>The tests passed on the seeded change. What would have happened to it in a pipeline with tests only?</li>
+    <li>Why does the install step use the lock file and refuse to change it?</li>
+    <li>What must be set outside the workflow file before this pipeline is a gate and not a report?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>The reference workflow, <code>labs/solutions/files/4.1-ci.yml</code>, has six run steps: install, lint, type check, tests, security scan, dependency audit. On the start state all six pass (Jinja2 is already at a fixed version on this tag). With <code>seeded/4.1</code> merged, the run fails at the security scan: Bandit reports the shell call and the token of yesterday's archive change; the tests pass, and the audit does not run because the job stops at the first failure. With <code>fix/4.1</code> merged, all steps pass.</p>
+    <p>The local runner is a rehearsal: it runs the <code>run:</code> lines in order on the participant's machine and ignores <code>uses:</code>, triggers and permissions. Nobody in this course has run the file on a hosting service as part of the lab; a participant with a repository of their own can push it there, and the capstone asks for exactly that. Say what only the hosting service can do: block a merge. That is a branch protection setting with required checks, outside the file.</p>
+    <p>Common errors: a step without <code>uv run</code>; <code>uv sync</code> without <code>--locked</code>; the scan or the audit marked to continue on error, which turns a gate into a report; all commands in one step, so the failure has no name. The check wants the four tools in <code>run:</code> lines, the trigger on pull requests, the file committed, one recorded run that failed at the scan or the audit and a later one that passed. Solution: <code>labs/solutions/S4_1.py</code>.</p>
+  </details>
+</article>

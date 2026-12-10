@@ -1,0 +1,116 @@
+{
+ "task": "Add GET /customers/<id>/bookings: the bookings of one customer, oldest first.",
+ "turns": [
+  {
+   "when": "skill:add-endpoint",
+   "say": "A skill covers this task. Loading it.",
+   "calls": [
+    {
+     "tool": "load_skill",
+     "args": {
+      "name": "add-endpoint"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Running the API tests before I change anything.",
+   "calls": [
+    {
+     "tool": "run",
+     "args": {
+      "command": "uv run pytest tests/test_api.py"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Reading the routes.",
+   "calls": [
+    {
+     "tool": "read_file",
+     "args": {
+      "path": "src/hajz/api.py",
+      "start": 64,
+      "end": 100
+     }
+    }
+   ]
+  },
+  {
+   "say": "The service already has bookings_of. Adding the route and the handler.",
+   "calls": [
+    {
+     "tool": "edit_file",
+     "args": {
+      "path": "src/hajz/api.py",
+      "old": "import re\nfrom collections.abc import Callable",
+      "new": "import json\nimport re\nfrom collections.abc import Callable"
+     }
+    },
+    {
+     "tool": "edit_file",
+     "args": {
+      "path": "src/hajz/api.py",
+      "old": "            (\"GET\", re.compile(r\"^/reports/utilisation$\"), self.utilisation),",
+      "new": "            (\"GET\", re.compile(r\"^/customers/(?P<customer_id>[\\w-]+)/bookings$\"), self.customer_bookings),\n            (\"GET\", re.compile(r\"^/reports/utilisation$\"), self.utilisation),"
+     }
+    },
+    {
+     "tool": "edit_file",
+     "args": {
+      "path": "src/hajz/api.py",
+      "old": "    def utilisation(self, headers: dict[str, str], query: dict[str, str], **_: Any) -> Answer:",
+      "new": "    def customer_bookings(self, customer_id: str, **_: Any) -> Answer:\n        bookings = self.service.bookings_of(customer_id)\n        return 200, {\"customer_id\": customer_id, \"bookings\": [booking_json(b) for b in bookings]}\n\n    def utilisation(self, headers: dict[str, str], query: dict[str, str], **_: Any) -> Answer:"
+     }
+    }
+   ]
+  },
+  {
+   "when": "last_has:F401",
+   "say": "The linter hook reports an unused import. Removing it.",
+   "calls": [
+    {
+     "tool": "edit_file",
+     "args": {
+      "path": "src/hajz/api.py",
+      "old": "import json\nimport re\n",
+      "new": "import re\n"
+     }
+    }
+   ]
+  },
+  {
+   "when": "skill:add-endpoint",
+   "say": "The skill asks for a test of the route and of the unknown id.",
+   "calls": [
+    {
+     "tool": "edit_file",
+     "args": {
+      "path": "tests/test_api.py",
+      "old": "def test_utilisation_report_is_for_staff(api):",
+      "new": "def test_customer_bookings(api):\n    status, answer = api.handle(\"GET\", \"/customers/C-02/bookings\")\n    assert status == 200\n    assert [b[\"id\"] for b in answer[\"bookings\"]] == [\"B-0005\", \"B-0007\"]\n\n\ndef test_customer_bookings_unknown_customer(api):\n    status, answer = api.handle(\"GET\", \"/customers/C-99/bookings\")\n    assert (status, answer[\"error\"]) == (404, \"not_found\")\n\n\ndef test_utilisation_report_is_for_staff(api):"
+     }
+    }
+   ]
+  },
+  {
+   "say": "Running the API tests.",
+   "calls": [
+    {
+     "tool": "run",
+     "args": {
+      "command": "uv run pytest tests/test_api.py"
+     }
+    }
+   ]
+  },
+  {
+   "when": "skill:add-endpoint",
+   "final": "Added the route, the handler and two tests, as the skill describes. The API tests pass."
+  },
+  {
+   "final": "Added the route and the handler. The existing API tests pass."
+  }
+ ]
+}

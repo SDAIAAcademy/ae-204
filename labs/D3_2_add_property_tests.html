@@ -1,0 +1,85 @@
+<article class="lab" data-lab="3.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>An agent added a discount for long bookings to the pricing rule and wrote two example tests; everything is green. Add property tests, run mutation testing before and after, and report what the original tests missed.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/3.2</code>: the agent's change is the last commit, and the product owner's request is <code>requests/long-bookings.md</code></li>
+    <li>Hypothesis, already a development dependency, and the mutation tool of the repository, <code>tools/mutate.py</code></li>
+    <li>AI policy: tutor. Your first properties are your own. No agent runs in this lab</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run mutation testing on the agent's tests <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 3.2
+cat requests/long-bookings.md
+git show --stat HEAD
+uv run pytest tests/test_pricing.py
+uv run python tools/mutate.py src/hajz/pricing.py --tests tests/test_pricing.py</code></pre>
+    <p>The tool changes one small thing in <code>pricing.py</code> at a time (a number, a comparison, an operator) and runs the tests. A mutant that no test notices has survived. Write down the score and read the list of survivors: each line is a behaviour no test checks.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write three properties; read the failing case <span class="min">9 min</span></h3>
+    <p>Create <code>tests/test_pricing_properties.py</code>. A property is a statement that holds for every booking; Hypothesis looks for a booking that breaks it. Take the statements from the request and the tariff, not from the code.</p>
+    <pre class="code" data-file="tests/test_pricing_properties.py"><code class="language-python">from datetime import datetime, timedelta
+from hypothesis import given, strategies as st
+from hajz import seed
+from hajz.models import CustomerKind
+from hajz.pricing import quote
+from hajz.timeslots import Slot
+
+venues = st.sampled_from(seed.VENUES)
+kinds = st.sampled_from(list(CustomerKind))
+
+@st.composite
+def slots(draw):
+    day = draw(st.integers(min_value=2, max_value=28))
+    start = draw(st.integers(min_value=12, max_value=44))  # half hours
+    length = draw(st.integers(min_value=1, max_value=46 - start))
+    begin = datetime(2026, 11, day) + timedelta(minutes=30 * start)
+    return Slot(begin, begin + timedelta(minutes=30 * length))
+
+@given(venues, kinds, slots(), st.integers(min_value=1, max_value=500))
+def test_no_price_is_negative(venue, kind, when, people):
+    assert quote(venue, kind, when, people).total >= 0</code></pre>
+    <p>Add two more: a government body pays the cleaning fee and nothing else; a charity never pays more than a company for the same booking. Run the file. Hypothesis prints the smallest booking it found that breaks a property: read who books, for how long, and what the total is.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest tests/test_pricing_properties.py</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Fix the defect; add boundary examples <span class="min">6 min</span></h3>
+    <p>Read the line of <code>quote</code> that adds the two discounts, and the request again: the long-booking discount applies to what the customer pays after their own discount. Fix that line by hand. Then add an example test on each side of a limit the survivors pointed at: six hours exactly and just under; the end of the peak window; 100 and 101 attendees.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Run mutation testing again; write the report <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/mutate.py src/hajz/pricing.py --tests tests/test_pricing.py tests/test_pricing_properties.py</code></pre>
+    <p>Write <code>reports/3.2-mutation.md</code>: one line that starts with <b>Before</b> and one that starts with <b>After</b>, each with its score as a percentage; what the original tests missed; and for every mutant that still survives, its number (as <code>#20</code>) and why you leave it. Then commit and check.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A
+git commit -m "Test the long-booking discount with properties"
+uv run ../lab.py check 3.2</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write the property "a longer booking never costs less" for the same venue, customer and start. It fails, and the code is doing what the request says. Decide who should see the result, and put one sentence for that person in your report.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>The agent's two tests passed and covered the new lines. Why did they not find the defect?</li>
+    <li>Where did each of your properties come from: the code, the request or the tariff?</li>
+    <li>What is the difference between a surviving mutant you kill and one you explain?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Before: 41 mutants, 33 killed, 8 survived, 80%, with the agent's 12 tests. The defect: the agent took both discounts from the full hire and added them, so a government body with six hours or more gets 110% off. Hypothesis shrinks to six hours in Al-Rawdah Community Hall (V-01) with a total of -27600 halalas, SAR -276.00; a charity gets 60% off where the request says 55%. The agent's two examples used a company only. The fix is one line: the long discount is taken from the hire minus the customer's own discount.</p>
+    <p>After, with the reference file (4 properties, 5 boundary tests): 88 tests pass; 42 mutants, 41 killed, 98%. The survivor, #20, changes the rounding constant in <code>pct</code> from 5000 to 5001: it is an equivalent mutant for this tariff, because every rate is a multiple of 500 basis points. Participants' numbers differ with their tests; the check wants a higher score after than before and every survivor of the last run named in the report.</p>
+    <p>Common errors: properties that repeat the code's formula (they pass on wrong code); a strategy that produces slots outside opening hours; chasing 100% by writing a test for the equivalent mutant; fixing the defect by asking an agent before understanding the failing case. The stretch is a product question (the price drops at six hours by design), not a defect: it goes to the product owner. Reference files: <code>labs/solutions/files/3.2-test_pricing_properties.py</code> and <code>3.2-mutation.md</code>. Solution: <code>labs/solutions/S3_2.py</code>.</p>
+  </details>
+</article>
