@@ -1,0 +1,70 @@
+<article class="lab" data-lab="3.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>During an incident the on-call engineer lowers a timeout and the security engineer rotates the model key, both while Hajz Assist runs. Make both changes take effect without a restart, keep the key out of the repository, the log and every error body, and measure failed calls and leaked copies of the key before and after.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/3.4</code>: Hajz with Hajz Assist, which reads <code>assist.json</code> once (<code>settings.current</code>) and builds its model client with the key from that file (<code>app.build</code>)</li>
+    <li>The secret store in <code>src/hajz/assist/secret_store.py</code>: one file per secret, in the folder named by <code>HAJZ_SECRETS_DIR</code>, or <code>.secrets/</code>, which git ignores</li>
+    <li>The measurement works on copies: it changes the timeout from 5 to 1.5 seconds while the service runs, rotates the key from A to B with both valid, revokes A, and counts failed calls and copies of a key in the log and the error bodies</li>
+    <li>AI policy: full. The keys in this lab are synthetic; never paste a real key into a prompt or a transcript</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run the rotation scenario and read the failures <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 3.4
+uv run python tools/measure.py 3.4</code></pre>
+    <p>Read the table: the timeout after the file changed, failed calls while both keys work and after the old key is revoked, copies of a key, and whether <code>assist.json</code> holds a key. Then find in the code where the key is read, and the two places in <code>client.py</code> where it is written out.</p>
+  </div>
+
+  <div class="step">
+    <h3>Re-read the settings when their file changes <span class="min">6 min</span></h3>
+    <p>Change <code>current</code> in <code>settings.py</code> so that it remembers the modification time of the file it read, and loads the file again when that time changes. Keep <code>forget</code> working: the measurement calls it when it points the service at its own copy of the file. Measure again: the timeout should now be 1.5 seconds.</p>
+  </div>
+
+  <div class="step">
+    <h3>Read the key from the secret store at each use <span class="min">6 min</span></h3>
+    <p>In <code>app.build</code>, give <code>ModelClient</code> a function that asks a <code>SecretStore</code> for <code>"model_key"</code>, instead of the key itself: the client calls that function for each request. Remove <code>model_key</code> from <code>assist.json</code>. For your own runs, put a synthetic key in the store and check that git ignores it:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">echo standin-key-A &gt; .secrets/model_key
+git check-ignore .secrets/model_key
+git status --short</code></pre>
+    <p>Measure again: no failed call after the revoke, and no key in <code>assist.json</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Redact the key in the log and the error body <span class="min">5 min</span></h3>
+    <p>In <code>ModelClient.post</code>, log the headers with the value of <code>Authorization</code> replaced by a fixed mask, and let the message of <code>ModelRejected</code> name the status only. Measure again: 0 copies of a key.</p>
+  </div>
+
+  <div class="step">
+    <h3>Measure again, check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 3.4
+git grep standin-key- -- src tests assist.json
+uv run pytest
+git add -A
+git commit -m "Assist: settings follow the file, the key comes from the store and is never logged"
+uv run ../lab.py check 3.4</code></pre>
+    <p><code>git grep</code> should print nothing, and <code>git status</code> should not list <code>.secrets/model_key</code>.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>The key is still in the history of <code>assist.json</code> (<code>git log -p -- assist.json</code>). Work on a copy of the repository, remove it from the history with a tool such as git filter-repo, and write two sentences on why the key must still be rotated and revoked.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which settings of Hajz Assist would you still read only at start, and why?</li>
+    <li>Why must the old key stay valid for a while after the new one is in the store, and how would you know when nothing uses it any more?</li>
+    <li>A teammate suggests a higher log level instead of masking the header. What happens at the next incident?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Before: the timeout stays at 5.0 seconds after the file changes; 0 failed calls while both keys work; 10 of 10 calls fail after key A is revoked, because the key was read once at start; 31 copies of a key in the log and the error bodies (21 calls log their headers with the key, and the 10 failed calls return a 500 whose stack trace holds the error message with the key); <code>assist.json</code> holds the key. After: timeout 1.5 seconds, 0 failed calls after the revoke, 0 copies, no key in <code>assist.json</code>, and <code>.secrets/</code> ignored by git.</p>
+    <p>Common errors: a key read from the store once and kept in a module variable, which is the same bug in a new place; a reload that crashes on a half-written file (a careful answer keeps the old settings and logs the error); a masked log line but a key still in the error message; a key removed from the file but still in tracked tests or documentation. Stretch: rewriting history does not reach clones, forks, backups or the log file a supplier already has, so the key is rotated and revoked first; the history clean-up is hygiene.</p>
+    <p>The check runs the measurement and wants the timeout at 1.5, 0 failures after the revoke, 0 copies of a key, no key in <code>assist.json</code>, no key in the tracked files under <code>src</code> and <code>tests</code>, and the tests to pass. Solution: <code>labs/solutions/S3_4.py</code>, with the settings module in <code>labs/solutions/files/3.4-settings.py</code> and the other changes in <code>labs/solutions/assist_fixes.py</code>.</p>
+  </details>
+</article>

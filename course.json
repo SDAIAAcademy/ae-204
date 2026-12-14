@@ -307,7 +307,7 @@
             ],
             "stretch": "Add the case of a model that answers 429 to Assist, and decide what Assist answers its own caller"
           },
-          "summary": "What a caller may do with each status code, error bodies without internals, and request and model version identifiers in every answer"
+          "summary": "What a caller may do with each status code, error bodies without internals, and ids in every answer"
         },
         {
           "title": "Validating model output before it is written",
@@ -347,9 +347,9 @@
                 "minutes": 4
               }
             ],
-            "stretch": "Find the request whose draft is valid in shape and still wrong for the venue, and say which check would catch it"
+            "stretch": "Find the requests whose drafts are valid in shape and still wrong for the venue, and say which check would catch them"
           },
-          "summary": "A schema check between the model and the database, one repair attempt with the errors, a review queue for the rest, and versions recorded with every row"
+          "summary": "A schema check before the database, one repair with the errors, a review queue, versions on every row"
         },
         {
           "title": "Deadlines, timeouts and cancellation",
@@ -391,7 +391,7 @@
             ],
             "stretch": "Give the model call a share of the time left instead of all of it, and measure what changes"
           },
-          "summary": "One deadline for the whole request, passed down every hop, each timeout taken from the time left, and no work or write after the caller has gone"
+          "summary": "One deadline passed down every hop, timeouts taken from the time left, no work after the caller has gone"
         },
         {
           "title": "Retries, backoff and retry budgets",
@@ -433,7 +433,7 @@
             ],
             "stretch": "Run the partial-failure scenario with a budget of 5% and of 20%, and explain the difference in successful requests"
           },
-          "summary": "Which failures to retry, exponential backoff with jitter, one layer that retries, and a budget that stops a retry storm"
+          "summary": "What to retry, backoff with jitter, one retrying layer, and a budget against retry storms"
         }
       ],
       "subtitle": "What a caller may rely on, what is written to the database, and how one slow or failing model call is contained"
@@ -484,7 +484,7 @@
             ],
             "stretch": "Show the dead-letter jobs to the staff app and decide who empties that queue"
           },
-          "summary": "Accepting work while the model is down: a durable queue, 202 and a job id, workers that are safe to run twice, and a dead-letter state"
+          "summary": "Work accepted while the model is down: a durable queue, 202 and a job id, safe reruns, dead letters"
         },
         {
           "title": "Batch endpoints, rate limits and connection pools",
@@ -526,7 +526,7 @@
             ],
             "stretch": "Find the batch size at which one batch call would pass the deadline of the interactive path, and say why batches stay off that path"
           },
-          "summary": "Requests per second against items per request, pacing under a provider's limit, and reusing connections instead of opening one per call"
+          "summary": "Items per request against requests per second, pacing under a limit, and reused connections"
         },
         {
           "title": "Caching by input, and streaming through a gateway",
@@ -568,7 +568,7 @@
             ],
             "stretch": "Decide whether a draft for a request that names a date of tomorrow may be cached, and for how long"
           },
-          "summary": "A cache key that holds the model and prompt versions, what a cache must never serve, and the gateway setting that turns a stream into one late reply"
+          "summary": "Cache keys with the model and prompt versions, what never to cache, and gateways that hold back streams"
         },
         {
           "title": "Configuration and secrets at run time",
@@ -610,7 +610,7 @@
             ],
             "stretch": "Remove the key from the history of assist.json and say why the key must still be rotated"
           },
-          "summary": "What is read once at start and what is read while running, secrets from a store, rotation without a restart, and logs and errors that carry no secret"
+          "summary": "Settings read while running, secrets from a store, rotation without a restart, no secret in logs"
         }
       ],
       "subtitle": "Keeping work through an outage, staying inside a provider's limits, reusing what was already computed, and changing settings and secrets without a restart"
@@ -661,7 +661,7 @@
             ],
             "stretch": "Write the change that lets the service accept the new version, and the contract result that must come first"
           },
-          "summary": "Stubs that keep tests fast, a contract check that calls the real hosted model, pinned model versions, and stubs refreshed from real answers"
+          "summary": "Fast stubs, a contract check against the real hosted model, pinned versions, stubs refreshed from real answers"
         },
         {
           "title": "Continuous integration as the gate",
@@ -703,7 +703,7 @@
             ],
             "stretch": "Reorder the steps so the pipeline fails in the shortest time on the seeded change"
           },
-          "summary": "Every change through one pipeline: an install from the lock file, tests, types, scans and an audit, a red run that blocks the merge, and contract checks on a schedule"
+          "summary": "Install from the lock file, every check on every change, and a red run that blocks the merge"
         },
         {
           "title": "Migrating behind a facade",
@@ -745,7 +745,7 @@
             ],
             "stretch": "Write the condition, in agreement and in volume, under which the legacy parser can be switched off"
           },
-          "summary": "Strangler-style migration: a facade in front of the old path, the new path in shadow, every input and both outputs kept and compared, and traffic moved slice by slice"
+          "summary": "A facade before the old path, the new path in shadow, inputs and outputs compared, traffic moved by slices"
         },
         {
           "title": "A regression in production: roll back, then debug",
@@ -788,7 +788,7 @@
             ],
             "stretch": "With a hosted model, give the agent your failing test and ask it to bisect; compare again"
           },
-          "summary": "Roll back when the cause is unknown, fix forward only when it is known and small, then a test that reproduces and bisection over the history"
+          "summary": "Roll back when the cause is unknown, fix forward when it is known; then reproduce and bisect"
         }
       ],
       "subtitle": "Contract checks against the hosted model, the pipeline as the gate, migration behind a facade, and rollback or fix-forward when a regression appears"
@@ -801,7 +801,7 @@
     }
   ],
   "capstone": {
-    "summary": "One model-backed integration hardened end to end, on Hajz Assist or one of two supplied services, submitted as a public repository or pull request with contract and fault tests, a pipeline and a README that reports results measured before and after under injected faults, followed by an eight-minute defence and four minutes of questions",
+    "summary": "One model-backed integration hardened end to end, on Hajz Assist with one of three supplied requests or on an approved open-source service, submitted as a public repository or pull request with contract and fault tests, a pipeline and a README that reports results measured before and after under injected faults, followed by an eight-minute defence and four minutes of questions",
     "submission": "A public repository, or a pull request to an approved open-source project, that holds the change, its contract and fault tests, a contract check against the hosted (or stand-in) model, the pipeline results, and a README that reports the measured results before and after under the injected faults, with each design decision and its reason. Then an eight-minute live defence and four minutes of questions, in which the participant explains a diff the assessor selects and predicts what a fault scenario will report.",
     "talk_minutes": 8,
     "qa_minutes": 4,

@@ -1,0 +1,72 @@
+<article class="lab" data-lab="3.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Each night Hajz Assist asks the model again about the stored requests. The provider allows 20 requests per second on a key the daytime service shares, and offers a batch endpoint of up to 50 texts per request. Make the re-check finish with no refusal, over as few connections as possible, and measure refusals, connections and time before and after.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/3.2</code>: Hajz with Hajz Assist and the re-check in <code>src/hajz/assist/recheck.py</code></li>
+    <li>The model client in <code>src/hajz/assist/client.py</code>: <code>ModelClient</code> has a <code>keep_alive</code> switch and a <code>batch(texts)</code> method</li>
+    <li>The stand-in's limits in this lab: 20 requests per second, 30 ms to open a connection, 10 ms per call, 2 ms per text in a batch</li>
+    <li>AI policy: full. Use Sanad or your own coding agent if you like; you own and explain every line</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run the re-check and read the refusals <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 3.2
+uv run python tools/measure.py 3.2</code></pre>
+    <p>100 texts, 100 requests, and some refused with 429. Your count depends on the speed of your laptop: between 19 and 40 is usual. Each refusal is a text without an answer in the morning. Read <code>recheck</code> and <code>one</code>: how many threads, how many calls per text, and what happens to a text whose call fails? Work out the rate the job sent at, from the requests and the seconds, and compare it with the limit.</p>
+  </div>
+
+  <div class="step">
+    <h3>Count the connections and what they cost <span class="min">4 min</span></h3>
+    <p>The table says 100 connections, and 30 ms to open each. Work out the share of the run spent opening connections. Then read <code>ModelClient.connection</code> and the end of <code>ModelClient.post</code>: when is a connection closed?</p>
+  </div>
+
+  <div class="step">
+    <h3>Reuse one keep-alive connection <span class="min">6 min</span></h3>
+    <p>In <code>make_client</code>, build the client with <code>keep_alive=True</code>. Each thread now keeps its own connection open between calls. Measure again.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 3.2</code></pre>
+    <p>The connections drop to 8, and the refusals rise, to about 80. Explain why before you go on: what did faster calls do to the number of requests in each second?</p>
+  </div>
+
+  <div class="step">
+    <h3>Send batches of 50 inside the limit <span class="min">6 min</span></h3>
+    <p>Rewrite <code>recheck</code> so that it:</p>
+    <ul>
+      <li>splits the texts into batches of at most 50 and sends them one after the other, from one thread, with <code>client.batch</code>; the answer's <code>"outputs"</code> holds one string per text, in order</li>
+      <li>sends no more than 10 requests per second: half the provider's limit, because the daytime service uses the same key</li>
+      <li>gives <code>None</code> to every text of a batch whose call fails, so that the list still has one answer per text, in order</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h3>Measure again, check and commit <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 3.2
+uv run pytest
+git add -A
+git commit -m "Re-check: batches of 50, paced under the limit, one kept-alive connection"
+uv run ../lab.py check 3.2</code></pre>
+    <p>Expect 2 requests, 1 connection, 0 refused, 0 texts without an answer, and well under a second.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>On the stand-in, one batch call takes about 10 ms plus 2 ms per text. Find the batch size at which one batch call would pass the 800 ms deadline of the interactive path (lab 2.3), and say in two sentences why batches stay off that path even when they are small.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why did keep-alive alone raise the refusals, when it made every call faster?</li>
+    <li>Tonight there are 3,000 texts. How many batch requests is that, and how many seconds at 10 requests per second?</li>
+    <li>When would you send single calls even though a batch endpoint exists?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Before: 100 requests, 100 connections (3.0 s of connection setup), 19 to 40 refused and as many texts without an answer, 3 to 4.7 seconds; the count depends on the laptop, and a faster laptop is refused more. Keep-alive only: 100 requests, 8 connections (0.24 s of setup), about 80 refused, 0.4 to 1.6 seconds: the calls now arrive so fast that most of them land in the first second. After: 2 requests, 1 connection, 0 refused, 0 without an answer, about 0.4 seconds.</p>
+    <p>Check-yourself 2: 3,000 / 50 = 60 requests, 6 seconds at 10 per second. Stretch: 10 + 2n &gt; 800 when n is above 395 texts on the stand-in; a real model takes seconds for a large batch, and a person waiting on the counter must not wait for other people's texts. Some providers run batches asynchronously with a delivery window of hours.</p>
+    <p>Common errors: batches still sent from the thread pool, which is still too fast for the limit; pacing only after a 429; a failed batch whose 50 texts vanish from the list, so the answers no longer line up with the texts; a client built per batch, which opens a new connection each time. The check runs the measurement and wants 0 refused, 0 without an answer, at most 10 requests and at most 5 connections, and the tests to pass. Solution: <code>labs/solutions/S3_2.py</code>, with the module in <code>labs/solutions/files/3.2-recheck.py</code>.</p>
+  </details>
+</article>

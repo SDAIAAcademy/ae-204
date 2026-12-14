@@ -1,6 +1,6 @@
-# Software Engineering with Coding Agents: notes for coding agents
+# Software Engineering and Integration for AI Services: notes for coding agents
 
-This repository is one SDAIA Academy course: **Software Engineering with Coding Agents** (`coding-agents`, catalog code AE-204). It holds content only.
+This repository is one SDAIA Academy course: **Software Engineering and Integration for AI Services** (`ae-204`, catalog code AE-204). It holds content only.
 The SDAIA Academy engine (major version 1) turns it into a static site: slide decks
 with speaker notes and a presenter view, the course page, lab pages, a practice page and Markdown
 for AI assistants. The repository is public, and so is everything in it.

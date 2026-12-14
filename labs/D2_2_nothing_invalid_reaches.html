@@ -1,0 +1,77 @@
+<article class="lab" data-lab="2.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The extractor writes whatever the model answers. Run 120 booking requests through it and count the invalid drafts it writes today. Then check every answer against the schema before the write, repair it once with the errors, send what still fails to the review queue, and record the request id and the versions on every row. Measure until no invalid draft is written.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/2.2</code>: Hajz with Hajz Assist (<code>src/hajz/assist/</code>, described in <code>docs/assist.md</code>), its stand-in model and <code>tools/measure.py</code></li>
+    <li><code>schema.py</code>, whose docstring states the six keys and their rules and whose <code>check</code> accepts everything; <code>Extractor.run</code> in <code>extract.py</code>; <code>save_draft</code> and <code>save_review</code> in <code>store.py</code></li>
+    <li>AI policy: full. Use Sanad or your own coding agent if you like; read every rule it writes against the docstring before you measure</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run the 120 requests and count the invalid rows <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 2.2
+uv run python tools/measure.py 2.2</code></pre>
+    <p>The tool sends 120 requests, in Arabic and English, through the extractor and the stand-in model, then checks every stored draft with a validator of its own. Read the table and the invalid rows printed under it. Which three kinds of mistake does the model make? How many rows carry a request id and the versions?</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the schema check <span class="min">7 min</span></h3>
+    <p>Write <code>check(draft)</code> in <code>schema.py</code> from its docstring: one short sentence per problem, an empty list for a draft that may be written. Anything that is not a dictionary is a problem; a missing key and an extra key are problems; <code>True</code> is not a whole number, although Python says <code>isinstance(True, int)</code>; a date must parse with <code>date.fromisoformat</code> and be written as ten characters.</p>
+    <p>Test it in a new file <code>tests/assist/test_schema.py</code>, one test per kind of problem, starting from a good draft:</p>
+    <pre class="code" data-file="tests/assist/test_schema.py"><code class="language-python">from hajz.assist.schema import check
+
+GOOD = {"venue_id": "V-07", "date": "2026-11-03", "start_hour": 10,
+        "hours": 2, "attendees": 9, "purpose": "meeting"}
+
+def test_a_good_draft_has_no_problems():
+    assert check(GOOD) == []
+
+def test_a_date_written_day_first_is_refused():
+    ...</code></pre>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest tests/assist/test_schema.py</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Add one repair call that sends the errors back <span class="min">6 min</span></h3>
+    <p>In <code>Extractor.run</code>, parse the answer and check it. When there are problems, call the model once more with the same messages, the model's answer as an <code>assistant</code> message, and a <code>user</code> message that begins <code>Validation errors:</code> and lists the problems. Check the second answer the same way. One repair, never a loop: each one is a paid call inside the caller's time.</p>
+  </div>
+
+  <div class="step">
+    <h3>Send what still fails to the review queue <span class="min">4 min</span></h3>
+    <p>When the repaired answer still has problems, write it with <code>save_review</code>: the request, the raw answer and the problems. Otherwise write it with <code>save_draft</code>. Pass <code>request_id</code>, <code>model_version</code> (from the reply's <code>model</code> field) and <code>prompt_version</code> to both, and return <code>status</code> <code>"review"</code> or <code>"draft"</code> so the caller can tell them apart.</p>
+  </div>
+
+  <div class="step">
+    <h3>Measure again, check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 2.2
+uv run pytest
+git add -A
+git commit -m "Assist: check model output before the write, repair once, review the rest"
+uv run ../lab.py check 2.2</code></pre>
+    <p>The check wants no invalid draft, at least one row in the review queue, no row without its request id and versions, at most 140 model calls, at least four tests in <code>tests/assist/test_schema.py</code>, and every test green.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Find the requests whose drafts are valid in shape and still wrong for the venue (there are two among the 120), and say which check would catch them. Compare each draft's <code>attendees</code> with the venue's capacity in <code>hajz.seed</code>, and look for an existing function of Hajz that already refuses such a booking. Should such a draft be repaired by the model, or reviewed by a person?</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>How many model calls did one repair add, in percent? What would a second repair have added, and recovered?</li>
+    <li>Two requests still fail after the repair. Why is a second repair not the answer, and what does the person who reviews them see?</li>
+    <li>A new prompt version goes live next week. Which query tells you whether it raised the review rate?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Before: 120 drafts written, 9 invalid (3 dates written day first, 4 attendees in words such as "about 5", 2 with <code>venue_id</code> null), 0 in review, 120 rows without request id or versions, 120 model calls. After the reference: 118 drafts, 0 invalid, 2 in review, 0 unversioned, 129 calls: 9 repairs, of which 7 succeed. The stand-in does not plant its repairable faults when a message contains "Validation errors", as a real model usually corrects a format once told. It answers <code>venue_id</code> null again on the repair, as a model sometimes repeats a mistake whatever it is told, although both requests name V-01.</p>
+    <p>Examples to show: R-0072 answers <code>"06/12/2026"</code>; R-0037 answers <code>"about 5"</code>; R-0008 and R-0086 answer <code>venue_id</code> null and end in review.</p>
+    <p>Stretch: R-0012 asks for 45 people in V-09, which holds 35, and R-0049, in Arabic, for 30 in V-08, which holds 20. Both drafts pass the schema, because the model read the numbers correctly. <code>hajz.policy.check_booking</code> refuses them with <code>over_capacity</code>; it needs the venue table, so it runs after the schema. The right path is review with that reason: a model must not change a number the customer gave. A third, R-0086 (310 people in V-01, which holds 300), also has its venue missing and reaches review anyway.</p>
+    <p>Common errors: booleans accepted as numbers; a repair loop without a cap (the check fails above 140 calls); a repair message without the original request, so the model has nothing to read; versions written to drafts but not to review rows. Solution: <code>labs/solutions/S2_2.py</code>.</p>
+  </details>
+</article>

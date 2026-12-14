@@ -387,6 +387,17 @@ def lab_3_3() -> None:
         extractor.run(r.text, r.customer, request_id=r.id)
     calls = s.stats()["calls"]
     distinct = len({traffic.normalise(r.text) for r in requests[:60]}) + len({traffic.normalise(r.text) for r in requests[60:]})
+    main_hits, main_stale = hits, stale
+    # the team changes the prompt: an answer cached under the old prompt must not be served
+    original_prompt, stale_prompt, seen = extract.PROMPT_VERSION, 0, set()
+    extract.PROMPT_VERSION = "p-4"
+    for r in requests[60:70]:
+        before = hits
+        extractor.run(r.text, r.customer, request_id=r.id)
+        stale_prompt += hits > before and traffic.normalise(r.text) not in seen
+        seen.add(traffic.normalise(r.text))
+    extract.PROMPT_VERSION = original_prompt
+    hits, stale = main_hits, main_stale
     s.stop()
     s = start(latency_ms=20, chunk_ms=40)
     g = gateway.Gateway(s.url).start()
@@ -397,10 +408,11 @@ def lab_3_3() -> None:
     s.stop()
     table([["requests", 120], ["model calls", calls], ["answers served from the cache", hits],
            ["of which from the old model version", stale], ["calls if every repeat were found", distinct],
+           ["after a prompt change: answers of the old prompt served, of 10", stale_prompt],
            ["stream, direct: first byte (ms)", round(direct_first * 1000)], ["stream, direct: last byte (ms)", round(direct_total * 1000)],
            ["stream, through the gateway: first byte (ms)", round(via_first * 1000)], ["stream, through the gateway: last byte (ms)", round(via_total * 1000)]],
           ["measure", "value"])
-    RESULT.update(calls=calls, hits=hits, stale=stale, distinct=distinct, direct_first_ms=round(direct_first * 1000),
+    RESULT.update(calls=calls, hits=hits, stale=stale, stale_prompt=stale_prompt, distinct=distinct, direct_first_ms=round(direct_first * 1000),
                   via_first_ms=round(via_first * 1000), via_total_ms=round(via_total * 1000), streamed_ok="[DONE]" in streamed)
 
 

@@ -114,6 +114,6 @@ uv run labs/solutions/run_all.py    # all sixteen
 
 ## Capstone and pre-work
 
-`capstone/` holds the brief, the README template and two more small repositories of the same unit (Mawqif and Dawr), each with three feature requests. `prework/` holds the code-reading drills (predict the output, Parsons problems) to do before Day 1.
+`capstone/` holds the brief, the README template and three requests for Hajz Assist to choose from. `prework/` holds the code-reading drills (predict the output, Parsons problems) to do before Day 1.
 
 **Windows and long folder paths.** If a tool fails with "The filename or extension is too long", keep the virtual environment in a short folder: set `UV_PROJECT_ENVIRONMENT` to a short path before the first `uv run`.

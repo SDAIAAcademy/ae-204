@@ -1,0 +1,103 @@
+<article class="lab" data-lab="2.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The portal and the staff app branch on the status that Hajz Assist answers. Today it answers 500, with a stack trace, to almost everything. Make the endpoint pass eight contract cases: client errors as 4xx, server faults as 5xx with Retry-After when waiting helps, no stack trace in any body, and a request id and the model and prompt versions in every answer.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/2.1</code>: Hajz with Hajz Assist (<code>src/hajz/assist/</code>, described in <code>docs/assist.md</code>), its stand-in model and <code>tools/measure.py</code></li>
+    <li>The handler <code>Assist.handle</code> and <code>Assist.route</code> in <code>src/hajz/assist/service.py</code>, and the model client's three errors in <code>client.py</code>: <code>ModelUnavailable</code>, <code>ModelTimeout</code>, <code>ModelRejected</code></li>
+    <li>AI policy: full. Use Sanad or your own coding agent if you like; read every hunk against the case it fixes before you measure, and be ready to explain each status</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and run the contract cases <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 2.1
+uv run python tools/measure.py 2.1</code></pre>
+    <p>The tool starts the stand-in model, builds Assist, and sends eight requests: a valid one, one with the caller's <code>X-Request-Id</code>, a body that is not JSON, a body with no text, a text of 2,500 characters, a draft id that does not exist, one while the model is down, and one while it is slower than Assist's timeout. It prints the status each case wants, the status it got, and why it fails.</p>
+  </div>
+
+  <div class="step">
+    <h3>Read each failure: status, body and headers <span class="min">4 min</span></h3>
+    <p>For each failing case, decide two things before you touch the code: whose fault it is, the caller's or ours, and whether waiting can help. That pair gives the status. Then open <code>service.py</code> and find the line that turns every exception into the same answer. What does the body of that answer contain, and who can read it?</p>
+  </div>
+
+  <div class="step">
+    <h3>Map each error to its status in the handler <span class="min">8 min</span></h3>
+    <p>In <code>service.py</code>:</p>
+    <ul>
+      <li>Check the request before the model call. A body that is not a JSON object is 400; a missing or empty <code>text</code>, or one longer than <code>MAX_TEXT</code>, is 422. A small exception class of your own with a status, a code and a message keeps this in one place</li>
+      <li>An unknown draft is 404, not an <code>assert</code></li>
+      <li>In <code>handle</code>, map the model client's errors: <code>ModelUnavailable</code> to 503 with <code>Retry-After</code> taken from the error's <code>retry_after</code>, <code>ModelTimeout</code> to 504, <code>ModelRejected</code> to 502</li>
+      <li>Anything else is 500. Log the exception; put only an error code, a sentence and the request id in the body</li>
+    </ul>
+    <p>Write the tests as you go, in a new file <code>tests/assist/test_service.py</code>, with a stub model that answers or raises the error you give it, so they run without the stand-in:</p>
+    <pre class="code" data-file="tests/assist/test_service.py"><code class="language-python">import json
+from types import SimpleNamespace
+
+from hajz.assist.client import ModelTimeout, ModelUnavailable
+from hajz.assist.extract import Extractor
+from hajz.assist.jobs import MemoryQueue
+from hajz.assist.service import Assist
+from hajz.assist.store import AssistStore
+
+GOOD = {"venue_id": "V-07", "date": "2026-11-03", "start_hour": 10,
+        "hours": 2, "attendees": 9, "purpose": "meeting"}
+
+class Model:
+    def __init__(self, error=None):
+        self.model, self.error = "m-2026-09", error
+
+    def chat(self, messages, **_):
+        if self.error:
+            raise self.error
+        return {"model": self.model,
+                "choices": [{"message": {"content": json.dumps(GOOD)}}]}
+
+def assist(error=None):
+    store = AssistStore()
+    return Assist(Extractor(Model(error), store), MemoryQueue(),
+                  lambda: SimpleNamespace(timeout_s=1.0), store)
+
+def test_a_body_that_is_not_json_is_the_callers_error():
+    status, _, body = assist().handle(
+        "POST", "/v1/booking-requests", b'{"text": ', {})
+    ...</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Add the request id and the version fields <span class="min">5 min</span></h3>
+    <p>In <code>handle</code>, take the caller's <code>X-Request-Id</code>, or make one such as <code>req-5f2c91a04be3</code>. Put it in every answer, in the body and in the <code>X-Request-Id</code> header, the errors included, and send it on to the model. Then make <code>Extractor.run</code> in <code>extract.py</code> return <code>model_version</code>, taken from the model's reply, and <code>prompt_version</code>, which is <code>PROMPT_VERSION</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the cases again, check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 2.1
+uv run pytest
+git add -A
+git commit -m "Assist: statuses callers can act on, request ids and versions"
+uv run ../lab.py check 2.1</code></pre>
+    <p>The check wants all eight cases passing, at least four tests in <code>tests/assist/test_service.py</code>, and every test green.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Add the case of a model that answers 429: a test whose stub raises <code>ModelUnavailable("limited", 429, 1)</code>, or by hand with <code>uv run python tools/assist.py standin rate_per_s=1</code> and <code>uv run python tools/assist.py serve</code> in a second terminal. Decide what Assist answers its own caller, 429 or 503, put the reason in the test's docstring, and make the test say so.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why is a text of 2,500 characters a 422 and a body that is not JSON a 400? What does the caller do differently?</li>
+    <li>The model's key has expired and the model answers 401. Which status does your handler answer, and why not 401?</li>
+    <li>Where does the stack trace go now? Find it, by its request id.</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Before: 0 of 8 cases pass. The valid request is 201 without <code>request_id</code> or versions; the caller's id is not echoed; the body that is not JSON, the missing text, the unknown draft, the model down and the model too slow all answer 500 with a traceback in <code>detail</code>; the text of 2,500 characters is accepted with 201, because <code>MAX_TEXT</code> is defined and never used. After the reference: 8 of 8, and the reference tests add five tests to <code>tests/assist/test_service.py</code>.</p>
+    <p>The reference raises its own <code>ApiError(status, code, message)</code> for 400, 404 and 422, maps <code>ModelUnavailable</code> to 503 with the model's Retry-After (2 seconds from the stand-in when it is down), <code>ModelTimeout</code> to 504 and <code>ModelRejected</code> to 502, and logs anything else as 500. <code>Extractor.run</code> returns the versions; the 2.2 lab writes them to the rows.</p>
+    <p>Stretch: the client turns the model's 429 into <code>ModelUnavailable</code> with <code>retry_after</code> 1, so the reference answers 503 with <code>Retry-After: 1</code>. The portal did nothing wrong; the limit is Assist's quota with the provider. A 429 is defensible only when the caller's own rate is the cause, which Assist cannot tell here.</p>
+    <p>Common errors: 400 and 422 swapped; <code>str(error)</code> in the body, which carries the model's message and, from the client's <code>ModelRejected</code>, the key (Day 3 removes that); a Retry-After hard-coded; the request id added to 201 answers only. A test that posts through the stand-in instead of a stub is slow and does not count against the four. Solution: <code>labs/solutions/S2_1.py</code>.</p>
+  </details>
+</article>

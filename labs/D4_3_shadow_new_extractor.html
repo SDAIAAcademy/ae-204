@@ -1,0 +1,67 @@
+<article class="lab" data-lab="4.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Every caller of Hajz depends on a legacy parser written for the English web form. Move request parsing to the model path without a switch-over day: keep one address for callers, run the new path in shadow, keep every input with both outputs, measure agreement by field and by language, and move one small slice with a written rule for moving it back.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/4.3</code>: Hajz Assist with the facade in <code>src/hajz/assist/facade.py</code>, the legacy parser in <code>legacy.py</code>, and the <code>comparisons</code> table in <code>store.py</code></li>
+    <li><code>tools/measure.py 4.3</code> sends 120 booking requests, 78 in English and 42 in Arabic, through the facade, with the stand-in as the hosted model</li>
+    <li>AI policy: full. An agent may write the shadow; the decision and its rule are yours</li>
+  </ul>
+
+  <div class="step">
+    <h3>Route every request through the facade <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 4.3
+uv run python tools/measure.py 4.3</code></pre>
+    <p>Read <code>Facade.handle</code>: callers have one entry point, and <code>ROUTING</code> gives each language the share the new path serves. Today every request goes to the legacy parser and nothing is kept. Read <code>legacy.parse</code> too: which fields can it read in an Arabic request?</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the new path in shadow; keep both outputs <span class="min">7 min</span></h3>
+    <p>Change <code>handle</code> so that, with <code>SHADOW = True</code>, the path that does not serve runs as well, and one row goes into <code>comparisons</code> per request: the text, the language, the legacy output, the new output and which path served. Use <code>self.store.execute</code> with an <code>INSERT</code>.</p>
+    <p>The shadow must never change the caller's answer: if the model fails while the legacy parser is serving, catch the model's error, keep it in the row, and answer as before.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 4.3</code></pre>
+    <p>Every request should now leave one comparison.</p>
+  </div>
+
+  <div class="step">
+    <h3>Calculate agreement by field and by language <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 4.3 --disagreements en
+uv run python tools/measure.py 4.3 --disagreements ar</code></pre>
+    <p>Read the agreement table, then the disagreements of each language. For each English one, which path is wrong? For the Arabic ones? Then work out one overall figure for all 120 requests on all six fields, and say what it hides.</p>
+  </div>
+
+  <div class="step">
+    <h3>Move one slice and write the decision <span class="min">5 min</span></h3>
+    <p>Set a small share for one language in <code>ROUTING</code>, keep the shadow on, and measure again: the routing lines show how many requests the new path now serves.</p>
+    <p>Create <code>notes/4.3-migration.md</code>: the agreement by language as percentages, what the disagreements are, the slice you moved and why that one, and a line that starts "Roll back:" and says when you would set the share back to 0, as a measure and a threshold. Add one sentence on what the other language needs instead of agreement.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check and commit <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest
+git add -A
+git commit -m "Facade: shadow the model path, keep comparisons, move one slice"
+uv run ../lab.py check 4.3</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write the condition, in agreement and in volume, under which the legacy parser can be switched off. Name the measure, the threshold, how much traffic and for how long, and who looks at the rows the condition does not cover.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>The overall agreement is under 60%. Why is that not a reason to stop the migration?</li>
+    <li>For Arabic, which path does the disagreement blame, and how do you know without trusting either?</li>
+    <li>What would a caller see if the shadow let the model's error through while the model was down?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>At the start the measure shows English 78 and Arabic 42 requests, all on the legacy path, and 0 comparisons. With the shadow on: 120 comparisons. English: all six fields agree on 91% (venue 97%, date 97%, attendees 96%, the rest 100%); the 7 disagreements are planted mistakes of the model path (a venue left out, a date written day first, attendees as "about N"), and the legacy parser is right each time. Arabic: venue 100%, date 98%, start hour 100%, hours, attendees and purpose 0%, all six 0%: the legacy parser only knows the English words. Overall 71 of 120, 59%. With <code>ROUTING</code> at 0.1 for English, 7 English requests are served by the new path, 71 by the legacy parser.</p>
+    <p>Common errors: a shadow that raises when the model fails; storing only the served output, or the outputs without the input; a random choice per call instead of the stable slice; moving Arabic on agreement, which cannot rise while the legacy parser cannot read Arabic; a note without a rule for moving back. The check wants 120 complete comparisons, one share strictly between 0 and 1, and a note with percentages and a rollback line. Reference: <code>labs/solutions/files/4.3-facade.py</code> and <code>4.3-migration.md</code>; solution: <code>labs/solutions/S4_3.py</code>.</p>
+  </details>
+</article>

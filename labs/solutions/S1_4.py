@@ -18,7 +18,8 @@ assert advisories and max(fix for _, fix in advisories) == "3.1.6", audit
 print(f"pip-audit: jinja2 3.1.2 has {len(advisories)} known vulnerabilities; the last is fixed in 3.1.6")
 
 licences = sh("uv run --with pip-licenses pip-licenses --packages Jinja2 MarkupSafe", repo)
-assert licences.count("BSD") == 2, licences
+rows = [line.split() for line in licences.splitlines() if line.split()[:1] in (["Jinja2"], ["MarkupSafe"])]
+assert len(rows) == 2 and all("BSD" in " ".join(row[2:]) for row in rows), licences
 print("pip-licenses: Jinja2 and MarkupSafe are under BSD licences")
 
 edit(repo, features.ARCHIVE_FIX)

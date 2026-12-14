@@ -1,21 +1,28 @@
-<article class="lab" data-lab="4.2">
+<article class="lab" data-lab="4.4">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>A ticket reports a wrong price, and nobody knows when it started. Locate the regression with a test and bisection first, without an assistant. Then ask the agent the same question and compare its diagnosis with yours.</p>
+    <p>A ticket reports a wrong price in production, and nobody knows when it started. First decide how to stop the harm: roll back or fix forward. Then locate the regression with a test and bisection, without an assistant. Then ask the agent the same question and compare its diagnosis with yours.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The workspace; the lab starts from <code>start/4.2</code>: eleven commits since the release tag <code>v1.4.0</code> (ten changes and the ticket), the ticket in <code>requests/ticket-0412.md</code>, and 77 passing tests</li>
-    <li>Sanad with the recorded model <code>../replays/4.2.json</code>, or a hosted model, for the fourth step only</li>
-    <li>AI policy: off for the first three steps. Your first attempt at the diagnosis is your own. The agent comes afterwards</li>
+    <li>The workspace; the lab starts from <code>start/4.4</code>: eleven commits since the release tag <code>v1.4.0</code> (ten changes and the ticket), the ticket in <code>requests/ticket-0412.md</code>, and 77 passing tests</li>
+    <li>Sanad with the recorded model <code>../replays/4.4.json</code>, or a hosted model, for the fourth step only</li>
+    <li>AI policy: off for the first three steps. The decision and the first diagnosis are your own. The agent comes afterwards</li>
   </ul>
 
   <div class="step">
-    <h3>Reproduce the ticket with a failing test <span class="min">6 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 4.2
+    <h3>Decide: roll back or fix forward, and why <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 4.4
 cat requests/ticket-0412.md
-uv run pytest</code></pre>
+git log --oneline v1.4.0..HEAD
+git diff --stat v1.4.0 HEAD</code></pre>
+    <p>Customers are being charged now, and you do not know the cause yet. Create <code>notes/4.4-diagnosis.md</code> and start it with your first decision: roll back to <code>v1.4.0</code> or fix forward, and why. Base it on three facts you can read now: how much each wrong booking costs, whether the cause is known, and whether anything since the release changed the shape of the data, which would make a rollback unsafe.</p>
+  </div>
+
+  <div class="step">
+    <h3>Reproduce the ticket with a failing test <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest</code></pre>
     <p>All tests pass, and the ticket is still true. Turn the ticket into a test in a new file, <code>tests/test_regression_0412.py</code>: the venue, the customer kind, the slot and the hire the ticket expects, in halalas. Call <code>quote</code> from <code>hajz.pricing</code> directly and check its <code>base</code>.</p>
     <pre class="code" data-file="tests/test_regression_0412.py"><code class="language-python">from datetime import datetime
 from hajz import seed
@@ -36,49 +43,45 @@ def test_ninety_minutes_cost_ninety_minutes():
   <div class="step">
     <h3>Bisect to the first bad commit <span class="min">6 min</span></h3>
     <p>The finance team says the September invoices were right, and <code>v1.4.0</code> is older than that: it is your known good commit. The tip is bad. Let git search between them, running your test at each stop.</p>
-    <pre class="code" data-file="terminal"><code class="language-bash">git log --oneline v1.4.0..HEAD
-git bisect start HEAD v1.4.0
+    <pre class="code" data-file="terminal"><code class="language-bash">git bisect start HEAD v1.4.0
 git bisect run uv run pytest tests/test_regression_0412.py
 git bisect reset</code></pre>
     <p>Before you reset, copy the line that ends in "is the first bad commit" and the short id above it. Then read that commit: <code>git show</code> with its id.</p>
   </div>
 
   <div class="step">
-    <h3>Write your diagnosis <span class="min">4 min</span></h3>
-    <p>Create <code>notes/4.2-diagnosis.md</code>. Under a heading "Mine": the test that reproduces the ticket, the first bad commit by its short id and subject, the line that causes it and why, and why no existing test noticed.</p>
+    <h3>Write your diagnosis; compare it with the agent's <span class="min">6 min</span></h3>
+    <p>Under a heading "Mine" in your note: the test that reproduces the ticket, the first bad commit by its short id and subject, the line that causes it and why, and why no existing test noticed. Then ask the agent:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../sanad.py --replay ../replays/4.4.json --name 4.4</code></pre>
+    <p>The agent is asked to find the commit that introduced the bug. Which commit does it name, and what evidence does its answer rest on? Add a heading "The agent's" with the commit it blamed, and one sentence on the difference.</p>
   </div>
 
   <div class="step">
-    <h3>Ask the agent; compare the two <span class="min">5 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../sanad.py --replay ../replays/4.2.json --name 4.2</code></pre>
-    <p>The agent is asked to find the commit that introduced the bug. Which commit does it name? List its tool calls: what evidence does its answer rest on, and what would have happened to the ticket if the maintainer had acted on it? Add a heading "The agent's" to your note with the commit it blamed, and one sentence on the difference.</p>
-  </div>
-
-  <div class="step">
-    <h3>Fix, check and commit <span class="min">4 min</span></h3>
-    <p>Fix the line in <code>src/hajz/pricing.py</code> by hand. Keep your test: it is now the regression test of the ticket.</p>
+    <h3>Fix, check and commit <span class="min">5 min</span></h3>
+    <p>Now the cause is known and the fix is one line with a test: this is when fixing forward is safe. Fix the line in <code>src/hajz/pricing.py</code> by hand. Keep your test: it is now the regression test of the ticket.</p>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest
 git add -A
 git commit -m "Charge half hours again (ticket 0412)"
-uv run ../lab.py check 4.2</code></pre>
+uv run ../lab.py check 4.4</code></pre>
   </div>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>With a hosted model: go back to the start (<code>uv run ../lab.py start 4.2</code>, after committing), put your failing test in place, and give the agent a better task: the test, the good tag, and the instruction to bisect and to show the output. Compare its diagnosis with its first one, and say what changed between the two tasks.</p>
+    <p>With a hosted model: go back to the start (<code>uv run ../lab.py start 4.4</code>, after committing), put your failing test in place, and give the agent a better task: the test, the good tag, and the instruction to bisect and to show the output. Compare its diagnosis with its first one, and say what changed between the two tasks.</p>
   </div>
 
   <h2>Check yourself</h2>
   <ol class="checks">
+    <li>What would have made a rollback to <code>v1.4.0</code> unsafe, and what would you have done then?</li>
     <li>How many times did bisection run your test, for eleven commits? How many for a thousand?</li>
     <li>The agent's answer was confident and specific. What in its transcript told you not to act on it?</li>
-    <li>Why had 77 tests passed for weeks on a wrong price?</li>
   </ol>
 
   <details class="instructor">
     <summary>For the trainer</summary>
+    <p>The decision: roll back. Each 90-minute booking is SAR 45 short (SAR 135 expected, SAR 90 charged), the cause is unknown at the start, and nothing since <code>v1.4.0</code> changed the data: the history touches the README, pricing, a docstring in <code>store.py</code>, comments in auth, docs and an example settings file. Accept "fix forward" only with a reason that holds, for example a rollback that is unsafe; "the area is known" is not one. The check looks for the words roll back, revert or fix forward in the note.</p>
     <p>The reference test fails with <code>assert 9000 == 13500</code>: 90 minutes on V-05 are charged as one hour. Bisection names the commit "Refactor quote: name the hours of the booking", the fourth of the eleven: it introduced <code>hours = slot.minutes // 60</code>, which rounds 90 minutes down to one hour before the rate is applied; the original line multiplied first and divided after. Every pricing test uses whole hours. After the one-line fix, 78 tests pass.</p>
-    <p>The recorded agent reads the ticket, searches, reads the price function and the last three commits on the file, four tool calls in all, runs no test, and blames the newest commit on the file, "Split the peak surcharge calculation", which changes no price; it suggests reverting it. A hosted model varies: some bisect unasked, many reason from the log as the recording does. The lesson is not that agents cannot debug. It is that a diagnosis is worth the evidence under it, and that the person who can produce that evidence can also ask for it, which is the stretch.</p>
-    <p>Common errors: committing the test before bisecting, so that it disappears when git checks out older commits (if it happens: <code>git bisect reset</code>, <code>git reset --soft HEAD~1</code>, start again); marking good and bad the wrong way round; a test of the API with a clock time that falls in the peak window, which fails for another reason; forgetting <code>git bisect reset</code>. The check wants a new test, the right price for 90 minutes, the short id of the first bad commit in the note, the commit the agent blamed, and the transcript. Solution: <code>labs/solutions/S4_2.py</code>.</p>
+    <p>The recorded agent reads the ticket, searches, reads the price function and the last three commits on the file, four tool calls in all, runs no test, and blames the newest commit on the file, "Split the peak surcharge calculation", which changes no price; it suggests reverting it. A hosted model varies: some bisect unasked, many reason from the log as the recording does. The lesson is not that agents cannot debug. It is that a diagnosis is worth the evidence under it.</p>
+    <p>Common errors: committing the test before bisecting, so that it disappears when git checks out older commits (if it happens: <code>git bisect reset</code>, <code>git reset --soft HEAD~1</code>, start again); marking good and bad the wrong way round; a test of the API with a clock time in the peak window, which fails for another reason; forgetting <code>git bisect reset</code>. The check wants the decision, a new test, the right price for 90 minutes, the short id of the first bad commit in the note, the commit the agent blamed, and the transcript. Reference note: <code>labs/solutions/files/4.4-diagnosis.md</code>; solution: <code>labs/solutions/S4_4.py</code>.</p>
   </details>
 </article>

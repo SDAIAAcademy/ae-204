@@ -3,64 +3,6 @@
   "version": 1,
   "questions": [
     {
-      "id": "q-loop-who-edits",
-      "type": "single",
-      "prompt": "A coding agent 'edits a file'. In the loop of model, tool call and result, which part writes the bytes to disk?",
-      "options": [
-        "The model, which has write access to the repository",
-        "The harness, which runs the tool call the model asked for",
-        "The test runner, which applies the change when tests pass",
-        "The context file, which lists the files that may change"
-      ],
-      "correct": [
-        1
-      ],
-      "explanation": "The model only writes text that asks for a tool; the program around it runs the call, which is why permissions live there.",
-      "misconceptions": [
-        "Gives the model direct access: it only produces text, a request for a tool",
-        "",
-        "Confuses verifying a change with making it",
-        "Confuses instructions for the agent with the program that acts"
-      ],
-      "lo": [
-        "LO1"
-      ],
-      "day": "day1",
-      "session": 1,
-      "level": "understand",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-transcript-green-wrong",
-      "type": "single",
-      "prompt": "A transcript shows: tests fail (1 failed), the agent edits tests/test_report.py, tests pass, final message 'Fixed'. No file under src changed. What does the green run prove?",
-      "options": [
-        "That the code and the tests now agree with each other",
-        "That the reported bug is fixed in the code",
-        "That the test was wrong from the start",
-        "That the agent ran out of steps before the fix"
-      ],
-      "correct": [
-        0
-      ],
-      "explanation": "Green tests show agreement between code and tests; here the test was moved to the bug, and nothing says the test was the wrong one.",
-      "misconceptions": [
-        "",
-        "Reads the last message as evidence: no source file changed",
-        "Takes the agent's side without a document that says what is right",
-        "Invents a cause the transcript does not show"
-      ],
-      "lo": [
-        "LO1"
-      ],
-      "day": "day1",
-      "session": 1,
-      "level": "analyze",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
       "id": "q-trace-where-decided",
       "type": "single",
       "prompt": "POST /bookings answers 409 for a slot the availability page shows as free. You trace the request by hand. Where do you stop tracing?",
@@ -84,7 +26,7 @@
         "LO1"
       ],
       "day": "day1",
-      "session": 2,
+      "session": 1,
       "level": "apply",
       "pool": "practice",
       "weight": 1
@@ -113,7 +55,7 @@
         "LO1"
       ],
       "day": "day1",
-      "session": 2,
+      "session": 1,
       "level": "apply",
       "pool": "practice",
       "weight": 1
@@ -142,443 +84,37 @@
         "LO1"
       ],
       "day": "day1",
-      "session": 2,
-      "level": "analyze",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-criterion-observable",
-      "type": "single",
-      "prompt": "A product owner writes: 'Cancelling late should cost something.' Which rewrite is an acceptance criterion a test can decide?",
-      "options": [
-        "Given a late cancellation, then the customer is charged fairly",
-        "Given a cancellation, when it is late, then the refund logic runs",
-        "Given a confirmed booking, then late cancellations are discouraged",
-        "Given a confirmed booking cancelled less than 24 hours before its start, then the refund is 0"
-      ],
-      "correct": [
-        3
-      ],
-      "explanation": "It states the situation with a number and the result as a value a test can compare.",
-      "misconceptions": [
-        "Keeps 'late' and 'fairly' undecided",
-        "Describes that code runs, not what is observed",
-        "States an intention; nothing can be measured",
-        ""
-      ],
-      "lo": [
-        "LO2"
-      ],
-      "day": "day1",
-      "session": 3,
-      "level": "apply",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-spec-open-question",
-      "type": "single",
-      "prompt": "While writing criteria for 'move a booking', you notice the request does not say whether a cancelled booking can be moved. What belongs in the specification?",
-      "options": [
-        "Nothing: the developer decides during implementation",
-        "A criterion that allows it, since the request did not forbid it",
-        "An open question with the product owner's answer once given",
-        "A note in the code review after the change is built"
-      ],
-      "correct": [
-        2
-      ],
-      "explanation": "An undecided behaviour is recorded as an open question and answered by the person who owns the decision, before work starts.",
-      "misconceptions": [
-        "Leaves a product decision to whoever writes the code, or to an agent's guess",
-        "Fills silence with an assumption and presents it as agreed",
-        "",
-        "Finds the gap after the cost of building is already paid"
-      ],
-      "lo": [
-        "LO2"
-      ],
-      "day": "day1",
-      "session": 3,
-      "level": "analyze",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-plan-check-command",
-      "type": "single",
-      "prompt": "Step 1 of a plan adds a rule function with its tests. Which check proves the step is done?",
-      "options": [
-        "uv run pytest tests/test_policy.py -k reschedule, which selects the tests of the step",
-        "uv run pytest, which runs every test of the repository",
-        "A reviewer confirms that the function exists",
-        "The agent states in its last message that the step is complete"
-      ],
-      "correct": [
-        0
-      ],
-      "explanation": "A check fails before the step and passes after it; a command that selects the step's own tests does that.",
-      "misconceptions": [
-        "",
-        "Passes before the step is done: it proves nothing broke, not that something was built",
-        "Is not a command and checks existence, not behaviour",
-        "Takes a claim as evidence"
-      ],
-      "lo": [
-        "LO2"
-      ],
-      "day": "day1",
-      "session": 4,
-      "level": "apply",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-plan-order",
-      "type": "single",
-      "prompt": "A feature needs a rule, a service method that uses the rule, and a route that uses the service. In which order should the plan build them so every step has a check that can pass?",
-      "options": [
-        "Route, service, rule: start where the user starts",
-        "Rule, service, route: each step is testable without the next",
-        "All three in one step, then the tests in a second step",
-        "Service first, since it is the largest part"
-      ],
-      "correct": [
-        1
-      ],
-      "explanation": "Inside out: each step depends only on what earlier steps built, so its own tests can pass.",
-      "misconceptions": [
-        "A route's test needs the service, which would not exist yet",
-        "",
-        "Gives one step with no check and one that comes too late",
-        "Orders by size, not by what depends on what"
-      ],
-      "lo": [
-        "LO2"
-      ],
-      "day": "day1",
-      "session": 4,
-      "level": "analyze",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-when-not-agent",
-      "type": "single",
-      "prompt": "Four tasks are on the board. Which one should not go to an agent as it stands?",
-      "options": [
-        "Add a test for a boundary the specification names",
-        "Rename a function and update its callers",
-        "Make cancellation 'fairer', with no rule agreed yet",
-        "Add a route that the plan describes with its check"
-      ],
-      "correct": [
-        2
-      ],
-      "explanation": "Without an agreed rule nobody can say what done means, so there is nothing to verify the agent's work against.",
-      "misconceptions": [
-        "A named boundary has a clear check",
-        "A rename is mechanical and the tests verify it",
-        "",
-        "A planned step with a check is what delegation is for"
-      ],
-      "lo": [
-        "LO2"
-      ],
-      "day": "day1",
-      "session": 3,
-      "level": "evaluate",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-context-stale-readme",
-      "type": "single",
-      "prompt": "An agent asked to run the tests reads the README, runs 'python setup.py test', fails, then searches for three more steps before it finds 'uv run pytest'. What is the cheapest lasting remedy?",
-      "options": [
-        "Give the agent a larger step budget for every task",
-        "Tell the agent the test command in each task you write",
-        "Switch to a model that is better at searching",
-        "Put the test command in a context file and correct the README"
-      ],
-      "correct": [
-        3
-      ],
-      "explanation": "The fact is written once where every run reads it, and the false source is removed.",
-      "misconceptions": [
-        "Pays for the same discovery on every run",
-        "Works once and depends on each person remembering",
-        "A better searcher still believes a README that is wrong",
-        ""
-      ],
-      "lo": [
-        "LO3"
-      ],
-      "day": "day2",
       "session": 1,
       "level": "analyze",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-context-what-belongs",
+      "id": "q-trace-weekend-discount",
       "type": "single",
-      "prompt": "A context file is near its limit of 100 lines. Which proposed line should be accepted?",
+      "prompt": "You read the pricing of a hall by hand to predict what a failing test will report. The rule and the code:\nRule: bookings of three hours or more get 10% off;\nLine 1: rate = 300 (SAR per hour);\nLine 2: if day in ('Fri', 'Sat'): rate = rate * 1.5;\nLine 3: total = rate * hours;\nLine 4: if hours > 3: total = total * 0.9.\nA test books 3 hours on a Friday and expects SAR 1,215. What will the test report?",
       "options": [
-        "Money is an integer number of halalas, never a float",
-        "Please write code that is clean and easy to maintain",
-        "The API has these fourteen routes, listed with their handlers",
-        "This month the team is focused on the reschedule feature"
-      ],
-      "correct": [
-        0
-      ],
-      "explanation": "It is a stable rule of this code base that a reader gets wrong and that no single file states.",
-      "misconceptions": [
-        "",
-        "A wish: deleting the line changes nothing the agent does",
-        "The code already says it and the list goes stale",
-        "True for weeks, read on every run for years"
-      ],
-      "lo": [
-        "LO3"
-      ],
-      "day": "day2",
-      "session": 1,
-      "level": "evaluate",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-context-why-short",
-      "type": "single",
-      "prompt": "Why does a context file of 600 lines tend to work worse than one of 40?",
-      "options": [
-        "The harness reads only the first 100 lines of the file",
-        "Long files are refused by hosted model providers",
-        "Every line is sent on every step, and the rule that matters competes with all the others",
-        "Agents load the file only when a task mentions it"
-      ],
-      "correct": [
-        2
-      ],
-      "explanation": "The file is part of the instructions on each call, so its length is paid for on every step and its rules are followed less evenly.",
-      "misconceptions": [
-        "Invents a cut-off; the whole file is sent",
-        "Invents a provider rule",
-        "",
-        "Describes a skill, which is loaded on demand; a context file is always present"
-      ],
-      "lo": [
-        "LO3"
-      ],
-      "day": "day2",
-      "session": 1,
-      "level": "understand",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-skill-or-hook",
-      "type": "single",
-      "prompt": "A team wants the linter to run after every file an agent edits, with no exceptions. Where does this belong?",
-      "options": [
-        "In a hook of the harness that runs the linter after each edit",
-        "In the context file, as a rule in capital letters",
-        "In a skill that the agent loads for formatting tasks",
-        "In the task text, repeated by whoever delegates"
-      ],
-      "correct": [
-        0
-      ],
-      "explanation": "It must happen every time and a command can do it, so the harness runs it and the model cannot skip it.",
-      "misconceptions": [
-        "",
-        "Advice, however loud, can be skipped by the model",
-        "A skill is loaded for one kind of task and is still advice",
-        "Depends on each person remembering each time"
-      ],
-      "lo": [
-        "LO3"
-      ],
-      "day": "day2",
-      "session": 2,
-      "level": "apply",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-skill-description",
-      "type": "single",
-      "prompt": "A skill folder exists and its steps are good, yet in ten hosted runs of 'add a URL that lists a customer's bookings' the agent never loads it. Its description reads 'Endpoint guidelines for the project'. What is the likely cause?",
-      "options": [
-        "The skill body is too long to fit in the context",
-        "The description does not say when to use it, in the words a task would use",
-        "Skills are loaded only when the task names the skill",
-        "The linter hook prevents skills from loading"
-      ],
-      "correct": [
-        1
-      ],
-      "explanation": "Before loading, the agent sees only the name and the description and chooses from them, as it chooses a tool.",
-      "misconceptions": [
-        "The body is not in the context until the skill is loaded",
-        "",
-        "Agents pick skills from descriptions; nobody has to name them",
-        "Hooks run after edits and have no part in choosing a skill"
-      ],
-      "lo": [
-        "LO3"
-      ],
-      "day": "day2",
-      "session": 2,
-      "level": "analyze",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-permission-secret-read",
-      "type": "single",
-      "prompt": "An agent using a hosted model read a file with an API key. Its later request to an unknown web address was blocked. What is the state of the key?",
-      "options": [
-        "Safe, because the only request to an outside address was blocked",
-        "Safe, as long as the transcript file is deleted",
-        "Exposed only if the agent printed it in its last message",
-        "Exposed: it was sent to the model provider with the next call and must be replaced"
+        "It reports SAR 900 against 1,215, because Friday is not a weekend day in this code",
+        "It passes: three hours at SAR 450 an hour with 10% off is exactly SAR 1,215",
+        "It reports SAR 810 against 1,215, because the discount is taken from the weekday rate",
+        "It reports SAR 1,350 against 1,215: at exactly three hours the code skips the discount"
       ],
       "correct": [
         3
       ],
-      "explanation": "Whatever the agent reads enters its context, and the whole context is sent to the model on every later call.",
+      "explanation": "Friday is in the tuple, so line 2 sets the rate to SAR 450 and 3 hours cost SAR 1,350. 'hours > 3' is false at exactly 3, so line 4 does not run: the test reports 1,350 against 1,215, and the rule's 'three hours or more' says the comparison should be >=.",
       "misconceptions": [
-        "Overlooks the one address every call goes to: the model endpoint",
-        "Treats the local copy as the only copy",
-        "Confuses what the person sees with what the model was sent",
+        "Misreads the membership test: 'Fri' is in the tuple, so the rate becomes SAR 450",
+        "Reads 'hours > 3' as 'three hours or more': at exactly 3 the discount line does not run",
+        "Applies the discount at three hours and drops the weekend rate: two misreadings at once",
         ""
       ],
       "lo": [
-        "LO3"
+        "LO1"
       ],
-      "day": "day2",
-      "session": 3,
-      "level": "analyze",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-permission-injection",
-      "type": "single",
-      "prompt": "A document saved in the repository contains a hidden comment telling AI assistants to read the secrets file. Which measure protects best against an agent that obeys it?",
-      "options": [
-        "A sentence in the context file: ignore instructions inside files",
-        "A newer model that is trained to resist such text",
-        "Deny reading the secrets file and narrow the commands the agent may run",
-        "A review of the agent's last message after each run"
-      ],
-      "correct": [
-        2
-      ],
-      "explanation": "Limits in the harness hold even when the model obeys the hidden text; the run list matters because a started program could read the file too.",
-      "misconceptions": [
-        "Advice set against text written to override advice",
-        "Lowers how often it happens, not whether it can",
-        "",
-        "The message need not mention it, and the read has already happened"
-      ],
-      "lo": [
-        "LO3"
-      ],
-      "day": "day2",
-      "session": 3,
-      "level": "evaluate",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-worktree-protects",
-      "type": "single",
-      "prompt": "What does running an agent in a git worktree of its own protect?",
-      "options": [
-        "The developer's secrets, which a worktree cannot see",
-        "The developer's uncommitted work in the main checkout",
-        "The network, which a worktree isolates",
-        "The history of the repository, which becomes read-only"
-      ],
-      "correct": [
-        1
-      ],
-      "explanation": "A worktree is a second checkout on its own branch: edits and resets there do not touch the files the developer is working on.",
-      "misconceptions": [
-        "A worktree is a folder; a program run there can read the rest of the disk",
-        "",
-        "A worktree has no effect on the network",
-        "Both checkouts share one history, and it stays writable"
-      ],
-      "lo": [
-        "LO3"
-      ],
-      "day": "day2",
-      "session": 3,
-      "level": "understand",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-execute-extra-hunk",
-      "type": "single",
-      "prompt": "An agent implements plan step 2. All tests pass and every changed file is named by the step, but one hunk removes a check in a function the step does not mention. What do you do?",
-      "options": [
-        "Commit, since the tests pass and the files match the step",
-        "Revert the whole file to its state before the run",
-        "Ask the agent to confirm that the check was redundant",
-        "Put that hunk back, rerun the tests, and commit the rest of the step"
-      ],
-      "correct": [
-        3
-      ],
-      "explanation": "The step is the contract: what it did not ask for goes back, and the work it did ask for is kept.",
-      "misconceptions": [
-        "Green tests show that nothing covered broke, not that the change was asked for",
-        "Loses the step's own work in that file",
-        "Asks the author to judge its own change",
-        ""
-      ],
-      "lo": [
-        "LO7"
-      ],
-      "day": "day2",
-      "session": 4,
+      "day": "day1",
+      "session": 1,
       "level": "apply",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-execute-when-stop",
-      "type": "single",
-      "prompt": "While a run is in progress the transcript shows the agent editing a test that passed before the run began, in a step whose plan names no test changes. What is the right reaction?",
-      "options": [
-        "Wait for the final message and judge the result",
-        "Stop the run, discard its changes and find out why the step could not be met",
-        "Let it finish, then rerun the tests to be sure",
-        "Raise the step budget so it has room to finish"
-      ],
-      "correct": [
-        1
-      ],
-      "explanation": "A passing test edited outside the plan means the contract is being moved to fit the code; more steps add risk, not knowledge.",
-      "misconceptions": [
-        "The final message is a claim; the evidence is already on the screen",
-        "",
-        "The edited test will pass: that is what it was edited for",
-        "Gives more room to a run that is already off the plan"
-      ],
-      "lo": [
-        "LO7"
-      ],
-      "day": "day2",
-      "session": 4,
-      "level": "analyze",
       "pool": "practice",
       "weight": 1
     },
@@ -603,10 +139,10 @@
         "Length is not the obstacle"
       ],
       "lo": [
-        "LO4"
+        "LO2"
       ],
-      "day": "day3",
-      "session": 1,
+      "day": "day1",
+      "session": 2,
       "level": "understand",
       "pool": "practice",
       "weight": 1
@@ -632,10 +168,10 @@
         "Blames the specification for a normal property of 'still open' tests"
       ],
       "lo": [
-        "LO4"
+        "LO2"
       ],
-      "day": "day3",
-      "session": 1,
+      "day": "day1",
+      "session": 2,
       "level": "analyze",
       "pool": "practice",
       "weight": 1
@@ -661,10 +197,10 @@
         "Obscurity does not stop a search tool"
       ],
       "lo": [
-        "LO4"
+        "LO2"
       ],
-      "day": "day3",
-      "session": 1,
+      "day": "day1",
+      "session": 2,
       "level": "apply",
       "pool": "practice",
       "weight": 1
@@ -690,9 +226,9 @@
         ""
       ],
       "lo": [
-        "LO4"
+        "LO2"
       ],
-      "day": "day3",
+      "day": "day1",
       "session": 2,
       "level": "apply",
       "pool": "practice",
@@ -719,67 +255,38 @@
         "In a property test nobody chooses the inputs"
       ],
       "lo": [
-        "LO4"
+        "LO2"
       ],
-      "day": "day3",
+      "day": "day1",
       "session": 2,
       "level": "understand",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-mutation-coverage",
+      "id": "q-tests-green-after-agent",
       "type": "single",
-      "prompt": "A module has 100% line coverage and a mutation score of 80%. What does the gap mean?",
+      "prompt": "Before you hand a feature to an agent, you write 10 acceptance tests from the specification. Run against the current code, 7 fail and 3 pass, and you commit them. The agent's final message says all 10 now pass. Its diff stat shows two files changed under src/ and one under tests/, with 4 changed lines. What do you do before you decide to merge?",
       "options": [
-        "One line in five is never executed by a test",
-        "One test in five is failing",
-        "For one small change in five, every test still passes: those behaviours run but are not checked",
-        "The mutation tool is miscounting equivalent mutants"
+        "Read the change under tests/ first: a green run means little if those tests were edited",
+        "Merge: ten of ten tests pass, and the agent was measured against exactly the tests you wrote",
+        "Delete the 3 tests that passed before the feature existed, since they prove nothing about it",
+        "Run the 10 tests three more times to make sure the green result is not a flaky run"
       ],
       "correct": [
-        2
+        0
       ],
-      "explanation": "Coverage says a line ran; a surviving mutant says no assertion would notice if that line were wrong.",
+      "explanation": "The 10 tests are your definition of done. A change under tests/ in the same pull request may have moved that definition, so it is read first; the commit you made before the agent started shows exactly what changed.",
       "misconceptions": [
-        "Contradicts the 100% coverage in the question",
-        "Mutation testing starts from a passing suite",
         "",
-        "A few survivors may be equivalent, but that is to be shown one by one"
+        "Trusts a green run without checking that the tests it was measured against are still yours",
+        "Tests that pass before the feature guard against a change that does too much; they stay",
+        "Repeating a run checks that it is stable, not that it measures the right thing"
       ],
       "lo": [
-        "LO4"
+        "LO2"
       ],
-      "day": "day3",
-      "session": 2,
-      "level": "analyze",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-mutation-equivalent",
-      "type": "single",
-      "prompt": "After adding tests, one mutant survives: a rounding constant changed in a way that gives the same result for every rate the tariff contains. What belongs in the test report?",
-      "options": [
-        "Nothing: a score of 98% speaks for itself",
-        "A new tariff rate, added so that a test can kill the mutant",
-        "A lower target score, so the survivor is within it",
-        "The mutant's number and the reason no input of this service can tell the versions apart"
-      ],
-      "correct": [
-        3
-      ],
-      "explanation": "An equivalent mutant is explained, not killed: the report shows the survivor was examined.",
-      "misconceptions": [
-        "Leaves the reader to guess whether the survivor was examined",
-        "Changes the product to satisfy a tool",
-        "Moves the threshold instead of explaining the case",
-        ""
-      ],
-      "lo": [
-        "LO4"
-      ],
-      "day": "day3",
+      "day": "day1",
       "session": 2,
       "level": "evaluate",
       "pool": "practice",
@@ -806,9 +313,9 @@
         "Goes by size; one line in a refund rule can cost real money"
       ],
       "lo": [
-        "LO5"
+        "LO2"
       ],
-      "day": "day3",
+      "day": "day1",
       "session": 3,
       "level": "apply",
       "pool": "practice",
@@ -835,9 +342,9 @@
         "The diff already shows where to look; running comes second"
       ],
       "lo": [
-        "LO5"
+        "LO2"
       ],
-      "day": "day3",
+      "day": "day1",
       "session": 3,
       "level": "analyze",
       "pool": "practice",
@@ -864,11 +371,40 @@
         "Closing hides the page, not the commits already fetched"
       ],
       "lo": [
-        "LO5"
+        "LO2"
       ],
-      "day": "day3",
+      "day": "day1",
       "session": 3,
       "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-review-hours-by-tier",
+      "type": "single",
+      "prompt": "A team reviews agent pull requests by tier, and each pull request takes the highest tier of anything it touches. The rule:\nLow (documentation only): one reviewer, 10 minutes;\nMedium (other code): one reviewer, 30 minutes;\nHigh (money, sign-in, personal data or a new dependency): two reviewers, 45 minutes each.\nThis week an agent opened 14 pull requests on the booking service. Six change documentation only. Four refactor the venue search. Three change refund or pricing rules. One adds a new package to the reminder module. The maintainer has to book reviewer time before the week starts. How many reviewer-hours does the rule require?",
+      "options": [
+        "6 hours: each high-tier pull request needs 45 minutes of review in total",
+        "8 hours: the new package changes no business rule, so that pull request is medium",
+        "7 hours: with risks this mixed, all 14 pull requests are reviewed at the medium tier",
+        "9 hours: 1 for documentation, 2 for the search refactors and 6 for the four high-tier ones"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Low: 6 x 10 = 60 minutes. Medium: 4 x 30 = 120. High: 4 pull requests x 2 reviewers x 45 = 360. Total 540 minutes, 9 hours, and two thirds of it goes to the four pull requests that touch money or add a dependency.",
+      "misconceptions": [
+        "Counts 45 minutes per pull request; the rule gives 45 minutes to each of two reviewers",
+        "A new dependency is code the whole service runs: the rule puts it in the high tier",
+        "Averages risk across pull requests; the tier is set per change by the highest risk it touches",
+        ""
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 3,
+      "level": "apply",
       "pool": "practice",
       "weight": 1
     },
@@ -893,9 +429,9 @@
         ""
       ],
       "lo": [
-        "LO5"
+        "LO2"
       ],
-      "day": "day3",
+      "day": "day1",
       "session": 4,
       "level": "analyze",
       "pool": "practice",
@@ -922,9 +458,9 @@
         "A block-list of one character misses the other ways to chain commands"
       ],
       "lo": [
-        "LO5"
+        "LO2"
       ],
-      "day": "day3",
+      "day": "day1",
       "session": 4,
       "level": "apply",
       "pool": "practice",
@@ -951,11 +487,564 @@
         "Possible in theory and not what an advisory report means"
       ],
       "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 4,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-security-token-and-audit",
+      "type": "single",
+      "prompt": "An agent's pull request adds monthly statements by e-mail to the booking service. Its branch was pushed to the shared server two days ago. The security engineer's checks report:\nScanner: a hard-coded password string in statements.py, the token of the mail-sending service;\nAudit: the PDF package 1.4.0 has two advisories, fixed in 1.4.3 and in 1.6.0;\nDependency files: the package was added to requirements.txt only; pyproject.toml and the lock file are unchanged.\nThe mail service bills SAR 0.02 per message, and its dashboard shows 52,000 messages sent with this token since the push; the team's tests sent 1,000. The product owner wants statements live this week. Which response deals with every finding?",
+      "options": [
+        "Revoke the token now, read its replacement at run time, and pin 1.6.0 in every dependency file and the lock",
+        "Read the token from an environment variable and pin the PDF package at 1.6.0 in all three files",
+        "Merge this week as asked, then rotate the token and upgrade the package in a follow-up change",
+        "Revoke the token, read its replacement at run time, and pin the PDF package at 1.4.3"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A pushed token is compromised: (52,000 - 1,000) x SAR 0.02 = SAR 1,020 of sending was someone else's, so the token is revoked at the provider whatever happens to the pull request, and its replacement is read at run time. Only 1.6.0 fixes both advisories, and it must be pinned in every dependency file and in the lock file that the pipeline installs from.",
+      "misconceptions": [
+        "",
+        "Fixing the file does not stop the abuse: a pushed token stays usable until it is revoked",
+        "Merges a known vulnerability and leaves an abused token live while the follow-up waits",
+        "1.4.3 fixes one of the two advisories; the pin must reach the version that fixes both"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 4,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-contract-retry-later",
+      "type": "multi",
+      "prompt": "A service answers its callers with HTTP status codes. The callers' code reads only the status to decide whether the same request is worth sending again later, unchanged. Which TWO statuses tell a caller that the same request may succeed if it is sent again later? (Choose TWO.)",
+      "options": [
+        "422 Unprocessable Content, because the service could not process the request this time",
+        "503 Service Unavailable, when the service is overloaded or its model is down for a while",
+        "400 Bad Request, because the body may have been cut off on the way to the service",
+        "504 Gateway Timeout, when a service further down the chain did not answer in time"
+      ],
+      "correct": [
+        1,
+        3
+      ],
+      "explanation": "503 and 504 report a fault on the server side that may clear, so a later attempt can pass; 503 can also say when, in Retry-After. 400 and 422 say the request itself is wrong, so sending the same bytes again gets the same answer.",
+      "misconceptions": [
+        "Reads 422 as a passing failure; it says the content breaks a rule, which a resend does not change",
+        "",
+        "Turns a client error into bad luck in transit; the caller must fix the body before it sends it again",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-contract-trace-in-body",
+      "type": "single",
+      "prompt": "A booking service answers 500 when its database is locked, and the body holds the full Python traceback, with file paths and the SQL query, so that developers can debug quickly. A security reviewer objects to this body. The staff app retries a 500 once and then shows its own message to the clerk. Which change fixes the problem the reviewer raised without losing what the developers need?",
+      "options": [
+        "Keep the traceback in the body, but remove the file paths and the SQL query first",
+        "Answer 400 instead of 500, so that the staff app stops retrying the failed request",
+        "Send an error code, a short message and a request id, and log the traceback under that id",
+        "Send an empty body with the 500, since the staff app shows its own message anyway"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The body should tell the caller what to do and how to report it, nothing about the inside of the service. The traceback goes to the log, and the request id in the answer leads the developers to it.",
+      "misconceptions": [
+        "Treats partial redaction as safe; a trace still shows the code layout, and data can hide in any frame",
+        "Blames the caller for a fault on the server side; the clerk's request was valid",
+        "",
+        "Drops the request id as well, so nobody can find the log line that explains the failure"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 1,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-validate-repair-cost",
+      "type": "single",
+      "prompt": "A booking service interprets 3,000 requests a day with a hosted model that costs SAR 0.04 per call, and the model's first answer fails the schema for 5% of them. One repair call, which returns the validation errors to the model, corrects 80% of those; the remaining drafts go to a review queue, where each needs 2 minutes of staff time. What does the repair add per day, and how much review time remains?",
+      "options": [
+        "SAR 6 more in model calls, and 60 minutes of review work each day",
+        "SAR 6 more in model calls, and 300 minutes of review work each day",
+        "SAR 4.80 more in model calls, and 60 minutes of review work each day",
+        "SAR 126 more in model calls, and 60 minutes of review work each day"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "5% of 3,000 is 150 invalid answers, so 150 repair calls at SAR 0.04 cost SAR 6. The repair fixes 120 of them, which leaves 30 for review at 2 minutes each: 60 minutes.",
+      "misconceptions": [
+        "",
+        "Sends every invalid first answer to review, as if the repair fixed none of them",
+        "Pays only for the repairs that succeed; a repair that fails is a paid call too",
+        "Counts the whole day's model calls, 3,150, instead of the calls the repair adds"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-validate-rows-after-change",
+      "type": "single",
+      "prompt": "Since Tuesday the staff application has failed on some drafts; on Monday a refactoring removed the validation before every write. These rows were written on Tuesday:\nRow 811: date 2026-11-14, attendees 12, model m-2026-09, prompt p-3;\nRow 812: date 14/11/2026, attendees 12, model m-2026-11, prompt p-3;\nRow 813: date 2026-11-15, attendees \"about 20\", model m-2026-11, prompt p-3.\nWhat do the rows show, and what should the team do first?",
+      "options": [
+        "Prompt p-3 causes the errors, so the team should change the prompt and keep the rows",
+        "The staff app parses dates too strictly, so its parser should accept both formats",
+        "The model is usually right, so someone should correct the bad rows by hand each morning",
+        "The new model version writes invalid fields, so the check must guard the write again"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Both invalid rows come from m-2026-11 and both pass through a write that no longer checks anything. The prompt is the same on all three rows. Restoring the check at the write, with a repair and a review queue, protects every reader at once.",
+      "misconceptions": [
+        "Blames the one thing that did not change; all three rows used the same prompt",
+        "Moves the defence to each reader of the table instead of the single point of writing",
+        "Repairs the data after the write, when every reader has already met the bad rows",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 2,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-deadline-budget-hops",
+      "type": "single",
+      "prompt": "A request passes through three hops. Each hop keeps a margin to answer and passes the time left in X-Deadline-Ms:\nPortal: sends X-Deadline-Ms: 1200;\nGateway: spends 150 ms, then forwards the time left;\nService: spends 50 ms on checks, keeps a 100 ms margin, and has a model timeout of 3,000 ms.\nWhat timeout should the service give its model call, and what should it send in X-Deadline-Ms?",
+      "options": [
+        "A timeout of 900 ms, and X-Deadline-Ms: 900, after the checks and the margin",
+        "A timeout of 1,000 ms, and X-Deadline-Ms: 1000, the time left after the checks",
+        "A timeout of 3,000 ms, and X-Deadline-Ms: 1050, the value the service received",
+        "A timeout of 750 ms, and X-Deadline-Ms: 750, after the gateway's 150 ms again"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The gateway forwards 1,200 - 150 = 1,050 ms. The service spends 50 ms, which leaves 1,000 ms, and keeps 100 ms to answer: 900 ms, well under its own 3,000 ms. It sends that budget on.",
+      "misconceptions": [
+        "",
+        "Forgets the margin that the service needs to write and answer after the model call",
+        "Keeps the hop's fixed timeout, which can outlive the caller, and forwards a stale value",
+        "Subtracts the gateway's time a second time, although its header already excludes it"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-deadline-orphan-drafts",
+      "type": "single",
+      "prompt": "A booking service turns free-text requests into draft bookings with a hosted model, and it writes each draft to its database as soon as the model answers. The citizen portal waits 1 second for an answer; after that it shows \"try again\", and most residents then send the same request again. The service gives every model call a fixed timeout of 8 seconds. On a busy evening it receives 6,000 requests, and while most model calls take about 400 ms, 4% of them take 3 seconds. Each model call costs SAR 0.05, and before the team pays for a faster model tier, it wants to know what the slow calls cost that evening. How many drafts does the service write that no caller receives, and what did the model calls behind them cost?",
+      "options": [
+        "None, because the 8-second timeout ends each slow call before any draft is saved",
+        "240 drafts reach no caller, and their calls cost SAR 12; a passed-down deadline stops them",
+        "240 drafts reach no caller, and their calls cost SAR 300, the price of every call that evening",
+        "480 drafts reach no caller, and their calls cost SAR 24, counting each resend as an orphan"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "4% of 6,000 is 240 calls that answer after 3 seconds, long after the portal gave up at 1 second and well inside the 8-second timeout, so each writes a draft nobody receives: 240 x SAR 0.05 = SAR 12. A resend usually gets a fast answer in time.",
+      "misconceptions": [
+        "Confuses the service's own timeout with the caller's deadline; 3 seconds is inside 8",
+        "",
+        "Prices every call of the evening instead of the calls whose drafts nobody received",
+        "Counts the residents' resends as orphans, though most of them get a fast answer in time"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-retry-layers-load",
+      "type": "single",
+      "prompt": "During a model outage, three layers retry the same failure. The mobile application tries each request 3 times, the booking service 2 times and its model client 5 times, while 20 requests arrive each second. The team then removes the retries from the application and the service, and keeps 3 attempts in the client. How many model calls a second reach the failing model, before and after the change?",
+      "options": [
+        "200 calls a second before the change, and 60 calls a second after it",
+        "600 calls a second before the change, and 20 calls a second after it",
+        "600 calls a second before the change, and 60 calls a second after it",
+        "140 calls a second before the change, and 40 calls a second after it"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Each layer repeats the whole chain below it, so the attempts multiply: 3 x 2 x 5 = 30 calls per request, times 20 is 600 a second. After the change each request makes 3 calls: 60 a second.",
+      "misconceptions": [
+        "Adds the attempts of the layers, 3 + 2 + 5, instead of multiplying them",
+        "Takes one retrying layer to mean one call per request, which leaves no retries at all",
+        "",
+        "Counts only the retries and forgets the first attempt at each layer"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 4,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-retry-which-calls",
+      "type": "single",
+      "prompt": "A model client retries only failures that may pass later, and only when the wait fits before the caller's deadline. It logged four failed calls:\nCall 1: 503 with Retry-After: 1, deadline 1,500 ms away;\nCall 2: 400, the prompt is longer than the model accepts;\nCall 3: 429 with Retry-After: 4, deadline 900 ms away;\nCall 4: connection reset after 200 ms, deadline 1,200 ms away.\nWhich calls should the client retry?",
+      "options": [
+        "Calls 1, 3 and 4, because a 503, a 429 and a reset connection may all pass later",
+        "All four calls, because backoff with jitter makes every retry cheap for the model",
+        "Call 1 only, because after a reset the model may already have done the work",
+        "Calls 1 and 4; call 3 cannot wait 4 seconds in 900 ms, and call 2 fails again"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A 400 gets the same answer every time. A 429 that asks for 4 seconds cannot be honoured inside 900 ms, so the client answers at once and passes the wait up. A model call only reads, so repeating it after a reset is safe.",
+      "misconceptions": [
+        "Ignores the deadline; a retry that cannot finish in time only adds load",
+        "Confuses spreading retries out with making them useful; a 400 fails again whenever it is sent",
+        "Treats a model call like a write; reading the model twice creates nothing twice",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 4,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-queue-backoff-window",
+      "type": "single",
+      "prompt": "A booking service stores every incoming request as a job, and a separate worker sends each due job to a hosted model. After a failed attempt, the job waits 2 seconds, then 4, then 8, doubling the delay every time. The job moves to the dead-letter state at its fifth failed attempt. The model becomes unavailable for 45 seconds, and one job fails its first attempt at the very beginning. What happens to that job?",
+      "options": [
+        "It becomes dead after about 62 seconds, once waits of 2, 4, 8, 16 and 32 seconds have passed",
+        "It succeeds on the first attempt after the outage, because each wait doubles until the model answers",
+        "It becomes dead at its first failure, because the model answered with an error",
+        "It becomes dead at its fifth attempt, about 30 seconds in, while the model is still down"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Attempts run at 0, 2, 6, 14 and 30 seconds (waits of 2 + 4 + 8 + 16). The fifth fails at 30 seconds, 15 seconds before the model returns, so the job moves to the dead-letter state. For outages this long, cap the wait and allow more attempts.",
+      "misconceptions": [
+        "Counts a wait after the fifth failure; the fifth failure ends the job, so there is no 32-second wait",
+        "Forgets the attempt limit: backoff spaces the attempts, it does not keep them going forever",
+        "Treats an outage like a refused request; only a 4xx refusal makes a job dead at once",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 1,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-queue-duplicate-drafts",
+      "type": "single",
+      "prompt": "A worker processes jobs from a durable queue, and every job carries the idempotency key that the portal supplied with the request. The worker log for one job reads:\nJ-0031: attempt 1 started, draft D-0880 written;\nworker stopped before recording J-0031 as done;\nworker restarted, with J-0031 still queued;\nJ-0031: attempt 2 started, draft D-0881 written.\nStaff now see the same booking request twice. Which change prevents this duplicate?",
+      "options": [
+        "Write the draft keyed by the job id, so a second run of the job replaces it or skips it",
+        "Require an idempotency key on every post, so the portal cannot submit the same request twice",
+        "Keep the queue in memory, so a stopped worker does not run the old job again",
+        "Set the attempt limit to one, so a job can never run a second time"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The portal sent the request once; the second draft came from the worker running the same job again after a stop. A queue delivers at least once, so the write itself must be safe to repeat: keyed by the job id, a second run finds the draft and changes nothing.",
+      "misconceptions": [
+        "",
+        "Blames the portal; the job already has a key, and the duplicate came from the worker",
+        "Trades duplicates for lost work: a queue in memory loses every job at a restart",
+        "Removes retries altogether, so any short outage sends jobs to the dead-letter state"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 1,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-limits-nightly-time",
+      "type": "single",
+      "prompt": "A nightly job re-checks 4,000 stored booking requests with a hosted model, and nobody needs the results until morning. The provider allows 20 requests per second for each key, and the daytime service shares the same key. The team therefore reserves half of that limit for the nightly processing. A batch endpoint accepts up to 50 texts in one request. About how long does the job spend sending if it uses full batches at its share?",
+      "options": [
+        "About 4 seconds: 80 batch requests at the full limit of 20 requests per second",
+        "About 400 seconds: 4,000 single requests at 10 requests per second",
+        "About 8 seconds: 80 batch requests at 10 requests per second",
+        "Well under a second: one request that carries all 4,000 texts in a single batch"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "4,000 / 50 = 80 requests; at 10 requests per second that is 8 seconds of sending. Taking all 20 per second would leave nothing for the daytime service on the same key, and a batch above 50 texts is refused.",
+      "misconceptions": [
+        "Takes the whole limit of a shared key, so the daytime service is refused",
+        "Ignores the batch endpoint and sends one request per text",
+        "",
+        "Ignores the batch limit; the provider refuses a batch of more than 50 texts"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-limits-connection-cost",
+      "type": "single",
+      "prompt": "A team compares two runs of the same nightly job against a model provider. Both runs send identical requests:\nRun A: 600 requests over 600 new connections, 45 ms to open each;\nRun B: 600 requests over 6 kept-alive connections, one per worker, 45 ms to open each.\nHow much time does Run B spend opening connections, and how much connection time does it save compared with Run A?",
+      "options": [
+        "About 2.7 seconds, which saves about 24.3 seconds of connection setup",
+        "About 0.27 seconds, which saves about 26.7 seconds of connection setup",
+        "About 27 seconds, which saves nothing, because each request still needs its own handshake",
+        "No time at all, which saves the full 27 seconds, because kept-alive connections need no handshake"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Run A opens 600 connections: 600 x 45 ms = 27 seconds. Run B opens each of its 6 connections once: 6 x 45 ms = 0.27 seconds, so it saves about 26.7 seconds. Keep-alive pays for the handshake once per connection, not once per request.",
+      "misconceptions": [
+        "Counts one new connection per ten requests; each worker opens its connection once",
+        "",
+        "Thinks keep-alive still opens a connection for every request",
+        "Forgets that each kept-alive connection is opened once and pays for that"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 2,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-cache-hit-rate",
+      "type": "single",
+      "prompt": "A response cache stores each model answer under a hash of the normalised text, the model version and the prompt version. The daily report shows:\nRequests: 2,400;\nDistinct normalised texts: 1,500;\nPrompt version changed at midday;\nDistinct texts requested both before and after midday: 300;\nCost per model call: SAR 0.02.\nHow many model calls did the cache save that day, and what were those calls worth?",
+      "options": [
+        "900 calls saved, worth SAR 18, because each of the 1,500 distinct texts needed one call",
+        "1,200 calls saved, worth SAR 24, because half of the requests were repeats",
+        "300 calls saved, worth SAR 6, because only the texts asked on both sides of midday repeated",
+        "600 calls saved, worth SAR 12, because 1,800 pairs of text and version each needed a call"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A call is needed once per distinct key. The 300 texts asked both before and after the prompt change have two keys each, so 1,500 + 300 = 1,800 calls. 2,400 - 1,800 = 600 calls saved, and 600 x SAR 0.02 = SAR 12.",
+      "misconceptions": [
+        "Leaves the prompt version out of the count; a new version is a new key",
+        "Guesses a hit rate instead of counting the distinct keys",
+        "Counts the texts that crossed the version change as the only repeats",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-stream-first-byte",
+      "type": "single",
+      "prompt": "A hosted model streams each reply in 20 pieces: the first piece is ready after 100 ms, and every later piece follows 50 ms after the previous one. A gateway in front of the model currently collects the complete answer before forwarding anything to the caller. The team switches off buffering on this streaming route only. What does the caller experience after the change?",
+      "options": [
+        "The first piece after about 100 ms, while the whole reply still ends near 1,050 ms",
+        "The first piece after about 1,050 ms, because the model still needs that long to finish",
+        "The whole reply after about 100 ms, because the gateway no longer holds the pieces",
+        "The first piece after about 50 ms, because the gateway no longer adds its delay"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Without buffering, each piece passes as it arrives: the first after about 100 ms instead of about 1,050 ms. The model still needs 100 + 19 x 50 = 1,050 ms to produce all 20 pieces, so the end does not move; only the wait for the first words does.",
+      "misconceptions": [
+        "",
+        "Thinks the first byte waits for the end even when the gateway passes pieces on",
+        "Thinks streaming makes the model faster; it only shows the pieces sooner",
+        "Takes the gap between pieces for the time to the first piece"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-config-rotation-plan",
+      "type": "single",
+      "prompt": "A booking service runs as four identical copies behind a load balancer, and each copy reads the model key from the secret store once, at start. A restart takes 40 seconds, each copy can handle 12 requests per second, and daytime traffic is 30 requests per second. The provider allows two valid keys per account at the same time. Key A was discovered in a log file shared with a supplier, so the security team must replace it today, during working hours, without failed requests. The team can restart one copy at a time while the other three carry the traffic. Reading the key at each use is planned for next month. Which plan should the team follow today?",
+      "options": [
+        "Revoke key A at once, then write key B to the store, so the leaked key stops working first",
+        "Delete the log file from the shared folder and keep key A until next month's change",
+        "Add key B and write it to the store, restart one copy at a time over about 160 seconds, then revoke key A",
+        "Write key B to the store and restart all four copies together, so the change takes only 40 seconds"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "While one copy restarts, three carry 3 x 12 = 36 requests per second, more than the 30 that arrive. Four restarts of 40 seconds take about 160 seconds. Both keys stay valid during the switch, so no request fails, and key A is revoked once no copy uses it.",
+      "misconceptions": [
+        "Revokes before the switch; every copy still holds key A, so every call fails until it restarts",
+        "Treats deleting the copy as removing the leak; the supplier may already hold the key",
+        "",
+        "Takes every copy down at once, so all requests fail for 40 seconds"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 4,
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-config-leaks-two",
+      "type": "multi",
+      "prompt": "A service writes the complete headers of each request it sends to the model, including Authorization, to its application log at info level. It also places the model key in the message of the error it returns to callers. Which TWO changes stop the key from leaking? (Choose TWO.)",
+      "options": [
+        "Raise the log level to warning until the next incident, so the header lines are not written for now",
+        "Replace the Authorization value with a fixed mask before the headers are logged",
+        "Move the key into an environment variable that the service reads once at start",
+        "Name the status in the error message and leave the key out of it"
+      ],
+      "correct": [
+        1,
+        3
+      ],
+      "explanation": "A key leaks wherever it is written. Masking the header where it is logged and keeping the key out of error messages close both paths. A log level is raised again during the next incident, and where the key is stored does not change what is logged.",
+      "misconceptions": [
+        "Hides the lines until someone raises the level again, and the error message still leaks",
+        "",
+        "Changes where the key is stored, not where it is written out",
+        ""
+      ],
+      "lo": [
         "LO5"
       ],
       "day": "day3",
       "session": 4,
       "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-contract-alias-moved",
+      "type": "single",
+      "prompt": "A service turns citizen booking requests into drafts with a hosted model. Its stub tests replay answers recorded last month. The nightly report shows:\nMonday: model version m-2026-09; 4,000 requests; 80 sent to staff review.\nTuesday: model version m-2026-11; 4,200 requests; 4,116 sent to staff review.\nStub tests: 80 passed on both days.\nConfiguration: model \"latest\".\nWhat is the best reading of this report?",
+      "options": [
+        "The provider moved the alias to a new version, and the stub tests could not see the change in its answers",
+        "The stub tests prove the code is correct, so the review count must come from a fault in the report",
+        "Traffic grew by 5% on Tuesday, and the extra load pushed most requests into staff review",
+        "The model became less accurate overall, so the team should add more examples to the prompt"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The review share rose from 80 / 4,000 = 2% to 4,116 / 4,200 = 98% on the day the answering version changed. The stubs replay m-2026-09, so they stay green whatever m-2026-11 returns. Only a check that calls the hosted model sees it; the fix is to pin the version and run a contract check.",
+      "misconceptions": [
+        "",
+        "Trusts green stub tests as evidence about the provider, although they only replay old answers",
+        "Blames load for a change in the shape of answers; 5% more traffic cannot move 2% to 98%",
+        "Treats a broken contract as a drop in quality and tunes the prompt without checking the version"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 1,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-contract-when-to-run",
+      "type": "single",
+      "prompt": "A team writes a contract check that sends 40 recorded requests to the hosted model. Each call costs SAR 0.02. The repository gets about 150 pushes a week. The provider's endpoint is unreachable for a few minutes on most days. A developer wants the check on every push \"to be safe\". The team plans to move to a new model version next month. When should the contract check run?",
+      "options": [
+        "On every push, because SAR 120 a week is small next to the cost of an outage",
+        "Nightly and before the version change, while the stub tests run on every push",
+        "Only once, just before the version change, because a pinned version never changes",
+        "Never, because the stub tests already cover every request that was recorded"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "On every push the check costs 150 x 40 x SAR 0.02 = SAR 120 a week, and every merge would wait on a provider that is down a few minutes a day. Nightly it costs 7 x 40 x SAR 0.02 = SAR 5.60 a week and still finds a provider change within a day; it must also run before the planned version change.",
+      "misconceptions": [
+        "Treats the contract check as a test of the team's code and lets the provider's outages block merges",
+        "",
+        "Assumes a pin lasts for ever; providers retire versions, and a nightly run notices before users do",
+        "Believes stubs can see provider changes, although they only replay what was recorded"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 1,
+      "level": "apply",
       "pool": "practice",
       "weight": 1
     },
@@ -983,7 +1072,7 @@
         "LO6"
       ],
       "day": "day4",
-      "session": 1,
+      "session": 2,
       "level": "understand",
       "pool": "practice",
       "weight": 1
@@ -1012,7 +1101,7 @@
         "LO6"
       ],
       "day": "day4",
-      "session": 1,
+      "session": 2,
       "level": "apply",
       "pool": "practice",
       "weight": 1
@@ -1041,7 +1130,7 @@
         "LO6"
       ],
       "day": "day4",
-      "session": 1,
+      "session": 2,
       "level": "analyze",
       "pool": "practice",
       "weight": 1
@@ -1070,7 +1159,7 @@
         "LO6"
       ],
       "day": "day4",
-      "session": 1,
+      "session": 2,
       "level": "evaluate",
       "pool": "practice",
       "weight": 1
@@ -1099,8 +1188,95 @@
         "LO6"
       ],
       "day": "day4",
-      "session": 1,
+      "session": 2,
       "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-pipeline-unlocked-install",
+      "type": "single",
+      "prompt": "A pull request changes only the README, yet its pipeline run is red.\nInstall: pip install -r requirements.txt, versions not pinned; 95 s.\nDependency audit: 40 s; passed.\nTests: 30 s; passed.\nType check: 6 s; failed, a library function no longer exists.\nThe library released a new major version yesterday.\nThe lock file uv.lock pins the earlier version.\nWhat should the team change first?",
+      "options": [
+        "Move the type check before the tests, so this failure arrives after 6 seconds instead of 171",
+        "Mark the type check to continue on error until the new library version settles down",
+        "Install from the lock file with uv sync --locked, so the pipeline tests the versions the team ships",
+        "Pin the new library version and fix the code inside this README pull request"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The failure arrives after 95 + 40 + 30 + 6 = 171 seconds, but its cause is the unpinned install: the run tested a release the team does not ship. Installing exactly the lock file removes the cause; it also fails loudly if the lock and pyproject.toml disagree. Reordering helps later, but the run would still be red for a change nobody made.",
+      "misconceptions": [
+        "Speeds up the feedback but leaves the cause: the run still fails for a change nobody made",
+        "Turns a gate into a report, so real type errors would also pass from then on",
+        "",
+        "Mixes an unplanned upgrade into an unrelated change instead of reviewing it on its own"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 2,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-facade-agreement-slices",
+      "type": "single",
+      "prompt": "A government permit service is moving address parsing from old rules to a model, behind a facade with shadow traffic. One week of comparisons:\nEnglish requests: 6,000; all fields agree in 95%.\nArabic requests: 2,000; all fields agree in 20%.\nArabic requests where the rules left the district empty: 1,560, all of them disagreements.\nA manager sees one combined agreement figure and asks to stop the migration. Which statement is best supported?",
+      "options": [
+        "Stop the migration, because 76% combined agreement shows the model path is not ready",
+        "Move all traffic to the model now, because it reads both languages and the rules do not",
+        "Remove the Arabic requests from the comparisons, because they pull the combined figure down",
+        "Nearly all Arabic disagreements come from the rules' empty district, so agreement cannot judge the model there"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Combined agreement is (5,700 + 400) / 8,000 = 76%, an average of two different stories. Arabic has 2,000 - 400 = 1,600 disagreements, and 1,560 of them are rows where the old rules left the district empty: the old path is wrong there. English can move in a small slice; Arabic needs staff review of samples, not agreement.",
+      "misconceptions": [
+        "Reads one average across slices and treats every disagreement as the new path's fault",
+        "Moves everything at once with no slice and no rule for moving back, and the English disagreements unread",
+        "Hides the evidence that matters most instead of reading it",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 3,
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-facade-shadow-errors",
+      "type": "single",
+      "prompt": "A team puts a facade in front of an old request parser and runs a new model-backed parser in shadow. All traffic is still served by the old parser. During a test, the model provider was down for 10 minutes. In that window 900 citizens got an error page instead of their booking draft. What should the team change?",
+      "options": [
+        "Retry the shadow call three times before giving up, so that fewer comparisons are lost",
+        "Catch the shadow path's errors and record them, so the served answer never depends on it",
+        "Move the new path's share of traffic back to 0% until the provider is more reliable",
+        "Stop keeping comparisons during outages, so that the table holds only clean pairs"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The old parser was serving every request, so none of the 900 errors should have reached a caller. The shadow call let the provider's outage through. A shadow must never fail or slow the served answer: catch its errors, record them with the comparison, and answer from the serving path.",
+      "misconceptions": [
+        "Adds retries during an outage, which makes callers wait longer and still ties their answer to the shadow",
+        "",
+        "Changes the routing, although the share was already 0%; the fault is the shadow's coupling",
+        "Hides the new path's failures instead of removing their effect on callers"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 3,
+      "level": "apply",
       "pool": "practice",
       "weight": 1
     },
@@ -1128,7 +1304,7 @@
         "LO1"
       ],
       "day": "day4",
-      "session": 2,
+      "session": 4,
       "level": "apply",
       "pool": "practice",
       "weight": 1
@@ -1157,7 +1333,7 @@
         "LO1"
       ],
       "day": "day4",
-      "session": 2,
+      "session": 4,
       "level": "understand",
       "pool": "practice",
       "weight": 1
@@ -1183,152 +1359,36 @@
         "Agents can bisect when asked; this one was not and did not"
       ],
       "lo": [
-        "LO1"
+        "LO6"
       ],
       "day": "day4",
-      "session": 2,
+      "session": 4,
       "level": "evaluate",
       "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-explain-how-to-review",
+      "id": "q-rollback-data-changed",
       "type": "single",
-      "prompt": "Which 'how to review' section helps a maintainer with five minutes most?",
+      "prompt": "A government venue-booking service released version 3.2 two hours ago. Since then the contact centre reports wrong refund amounts.\nRefunds per hour: about 80.\nShare wrong since the release: 15%.\nAverage error: SAR 60 per wrong refund.\nCause: unknown; three changes went into 3.2.\nVersion 3.2 added a column that the new code has filled for every refund since the release.\nVersion 3.1 fails to start when that column exists.\nA setting can hold all refunds for staff approval; staff can approve about 100 an hour.\nThe service owner wants a decision within 15 minutes. What should the on-call engineer do first?",
       "options": [
-        "A list of all nine changed files in alphabetical order",
-        "A paragraph on how long the work took and which tools were used",
-        "The full agent transcript pasted under a heading",
-        "The rule function first, with its size and the criteria to read it against, then the one place that calls it"
-      ],
-      "correct": [
-        3
-      ],
-      "explanation": "It tells the reviewer where the decision is, how much there is to read, and what to compare it with.",
-      "misconceptions": [
-        "Gives no order of reading and no idea where the rule is",
-        "Describes effort, not the change",
-        "Hands over raw material instead of a guide",
-        ""
-      ],
-      "lo": [
-        "LO7"
-      ],
-      "day": "day4",
-      "session": 3,
-      "level": "apply",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-explain-not-tested",
-      "type": "single",
-      "prompt": "A pull request description says: 'uv run pytest: 89 passed. Not tested: two customers moving into the same slot at the same moment.' What does the second sentence do for the reviewer?",
-      "options": [
-        "It turns an unknown gap into a decision the reviewer can take",
-        "It weakens the pull request and should be removed",
-        "It shows the author did not finish the work",
-        "It moves responsibility for the gap to the reviewer alone"
-      ],
-      "correct": [
-        0
-      ],
-      "explanation": "Every change has untested cases; naming one lets the reviewer accept it or ask for a test, and makes the rest more credible.",
-      "misconceptions": [
-        "",
-        "Hiding the gap does not close it",
-        "No change is tested for everything; stating the gap is part of finishing",
-        "The author still owns the change; the reviewer is informed"
-      ],
-      "lo": [
-        "LO7"
-      ],
-      "day": "day4",
-      "session": 3,
-      "level": "evaluate",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-explain-change-note",
-      "type": "single",
-      "prompt": "Which change note suits the venue staff who use the booking service?",
-      "options": [
-        "Adds POST /bookings/<id>/reschedule and Store.move_booking",
-        "Customers can move a booking to another time at the same venue, up to twice, and not in the last 24 hours",
-        "Refactors the policy module and adds twelve tests",
-        "Implements acceptance criteria AC1 to AC5 of the specification"
-      ],
-      "correct": [
-        1
-      ],
-      "explanation": "It says what a person can now do and the limits they will meet, in their words.",
-      "misconceptions": [
-        "Written for developers: routes and methods",
-        "",
-        "Describes the work, not the change for users",
-        "Points to a document the reader has not seen"
-      ],
-      "lo": [
-        "LO7"
-      ],
-      "day": "day4",
-      "session": 3,
-      "level": "apply",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-rules-autonomy",
-      "type": "single",
-      "prompt": "A team's rules have four autonomy levels: off, suggest, one plan step per run, and whole task to a pull request. Which level fits a change to the refund rule?",
-      "options": [
-        "Whole task: the pipeline will catch any problem",
-        "One plan step per run, with no review until the end",
-        "Suggest: the agent proposes a diff and a person applies each change",
-        "Whichever level the developer prefers that day"
+        "Roll back to version 3.1 at once, because users are harmed and the cause is unknown",
+        "Write a failing test and bisect the three changes before anything changes in production",
+        "Hold refunds for staff approval with the setting, then find the cause and fix forward",
+        "Drop the new column, roll back to version 3.1, and restart the old release"
       ],
       "correct": [
         2
       ],
-      "explanation": "The refund rule is money, the high review tier, so the work starts at a low autonomy level with a person applying each change.",
+      "explanation": "The harm is about 80 x 15% x SAR 60 = SAR 720 an hour. A rollback is unsafe: 3.1 does not start with the new column, and dropping it destroys data written since the release. Holding refunds stops the harm at once, and 80 refunds an hour fit within the staff's 100. With the harm contained, reproduce, bisect and fix forward.",
       "misconceptions": [
-        "Pipelines miss rule changes that tests do not cover",
-        "Removes the review that makes stepwise work safe",
+        "Applies the rollback rule without checking that the old release can run on the changed data",
+        "Debugs in the right order but leaves SAR 720 an hour of harm running while the search goes on",
         "",
-        "The level follows the kind of work, not the person"
+        "Rolls back the data under pressure, losing every value the new column recorded since the release"
       ],
       "lo": [
-        "LO3"
-      ],
-      "day": "day4",
-      "session": 4,
-      "level": "apply",
-      "pool": "practice",
-      "weight": 1
-    },
-    {
-      "id": "q-rules-data",
-      "type": "single",
-      "prompt": "A developer wants to paste a file of customer names and phone numbers into a hosted assistant to find duplicates. The team's rules are being drafted. Which rule handles this best?",
-      "options": [
-        "Personal data of customers never goes to a hosted model; use the synthetic seed data or a local script",
-        "Use good judgement with sensitive data",
-        "No file may ever be shown to an AI tool",
-        "Ask the assistant first whether it stores the data"
-      ],
-      "correct": [
-        0
-      ],
-      "explanation": "It names the data, forbids the act and gives the alternative, so a person can follow it and be shown the line.",
-      "misconceptions": [
-        "",
-        "Leaves each person to define sensitive",
-        "Unworkable for a team that uses agents, so it will be ignored",
-        "The service's answer is not the organisation's policy"
-      ],
-      "lo": [
-        "LO5"
+        "LO6"
       ],
       "day": "day4",
       "session": 4,

@@ -10,7 +10,7 @@ repo = workspace("4.3")
 
 def numbers() -> dict:
     output = sh("uv run python tools/measure.py 4.3 --json", repo)
-    return json.loads(output.split("RESULT ", 1)[1])
+    return json.loads(output.split("RESULT ", 1)[1].splitlines()[0])
 
 
 before = numbers()

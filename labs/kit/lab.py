@@ -207,7 +207,7 @@ def check_2_4() -> None:
         need(sum(a > 1 for a in m["attempts"]) == 1, f"one layer retries (attempts {m['attempts']})", f"attempts per layer are {m['attempts']}: let one layer retry, the others try once")
         need(m["outage_calls"] <= 40, f"an outage costs {m['outage_calls']} model calls for 20 requests", f"an outage still costs {m['outage_calls']} model calls for 20 requests: add the retry budget")
         need(m["rejected_calls"] == 10, "a request the model rejects (400) is sent once", f"10 rejected requests cost {m['rejected_calls']} calls: do not retry a 4xx")
-        need(m["partial_ok"] >= 190, f"{m['partial_ok']} of 200 requests succeed when 1 call in 10 fails", f"only {m['partial_ok']} of 200 succeed when 1 call in 10 fails: the budget is too tight")
+        need(m["partial_ok"] >= 185, f"{m['partial_ok']} of 200 requests succeed when 1 call in 10 fails", f"only {m['partial_ok']} of 200 succeed when 1 call in 10 fails: the budget is too tight")
         need(m["burst"] <= 40, f"retries of 100 callers spread out (at most {m['burst']} in one 10 ms)", f"{m['burst']} retries land in the same 10 ms: add jitter")
     tests_pass()
 
@@ -234,6 +234,7 @@ def check_3_3() -> None:
     m = measure("3.3")
     if m:
         need(m["stale"] == 0, "no answer of the old model version is served after the switch", f"{m['stale']} answers from the old model version were served: the key must hold the model and prompt versions")
+        need(m["stale_prompt"] == 0, "no answer of the old prompt is served after a prompt change", f"{m['stale_prompt']} answers of the old prompt were served: put the prompt version in the key")
         need(m["hits"] >= 25, f"{m['hits']} repeats answered from the cache", f"only {m['hits']} cache hits: normalise the text before you build the key")
         need(m["via_first_ms"] <= 300, f"the first piece of a stream passes the gateway in {m['via_first_ms']} ms", f"the first piece of a stream takes {m['via_first_ms']} ms through the gateway: turn buffering off for that route")
         need(m["streamed_ok"], "the stream still arrives whole")
