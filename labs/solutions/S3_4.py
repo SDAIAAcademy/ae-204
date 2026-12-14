@@ -1,33 +1,25 @@
-"""Solution of lab 3.4: scan the change and the dependencies, fix the vulnerability, the secret and the pin."""
+"""Solution of lab 3.4: settings read while running, the key from the secret store, no key in logs or errors."""
 
-import re
+import json
 
-from common import commit, edit, features, finish, put, reference, sh, workspace
+from assist_fixes import apply
+from common import commit, finish, sh, workspace
 
 repo = workspace("3.4")
-assert "79 passed" in sh("uv run pytest", repo), "the vulnerable change arrives with green tests"
 
-scan = sh("uv run bandit -r src -q", repo, fails=True)
-found = re.findall(r"Issue: \[(B\d+):", scan)
-assert sorted(found) == ["B105", "B404", "B602"], found
-print("bandit:", ", ".join(sorted(found)), "| B602 is the shell with a label a caller sends; B105 the token")
 
-audit = sh("uv run pip-audit -r requirements.txt", repo, fails=True)
-advisories = sorted(set(re.findall(r"jinja2\s+3\.1\.2\s+(\S+)\s+(\S+)", audit)))
-assert advisories and max(fix for _, fix in advisories) == "3.1.6", audit
-print(f"pip-audit: jinja2 3.1.2 has {len(advisories)} known vulnerabilities; the last is fixed in 3.1.6")
+def numbers() -> dict:
+    output = sh("uv run python tools/measure.py 3.4 --json", repo)
+    return json.loads(output.split("RESULT ", 1)[1])
 
-licences = sh("uv run --with pip-licenses pip-licenses --packages Jinja2 MarkupSafe", repo)
-assert licences.count("BSD") == 2, licences
-print("pip-licenses: Jinja2 and MarkupSafe are under BSD licences")
 
-edit(repo, features.ARCHIVE_FIX)
-edit(repo, features.JINJA_FIX)
-edit(repo, features.JINJA_LOCK)  # what `uv lock` writes; kept as edits so the solution needs no network
-sh("uv lock --check", repo)  # the edited lock file is what uv would write
-sh("uv run bandit -r src -q", repo)  # exit code 0: nothing to report
-assert "No known vulnerabilities found" in sh("uv run pip-audit -r requirements.txt", repo)
-assert "79 passed" in sh("uv run pytest", repo)
-put(repo, "notes/3.4-findings.md", reference("3.4-findings.md"))
-commit(repo, "Archive without a shell or a token in the code; update Jinja2")
+before = numbers()
+assert before["timeout_now"] == 5.0 and before["after"] == 10 and before["leaks"] > 0 and before["key_in_config"], before
+print("before:", before)
+apply(repo, "3.4")
+after = numbers()
+assert after == {"before": 0, "timeout_now": 1.5, "overlap": 0, "after": 0, "leaks": 0, "key_in_config": False}, after
+print("after: ", after)
+assert sh("git check-ignore .secrets/model_key", repo) == ".secrets/model_key"
+commit(repo, "Assist: settings follow the file, the key comes from the secret store and is never logged")
 finish(repo, "3.4")

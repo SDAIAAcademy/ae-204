@@ -1,19 +1,16 @@
-"""Solution of lab 2.1: the same task without and with a context file of under 100 lines."""
+"""Solution of lab 2.1: an HTTP contract the callers can rely on: status codes, request ids, versions."""
 
-from common import KIT, commit, finish, put, sanad, workspace
+from assist_fixes import apply
+from common import commit, finish, put, reference, sh, workspace
 
 repo = workspace("2.1")
-
-before = sanad(repo, "2.1", "2.1-before")
-assert "python setup.py test" in before, "without a context file the agent follows the stale README"
-assert "(5 tool calls" in before
-
-context = (KIT / "overlay/agents/AGENTS.md").read_text(encoding="utf-8")
-assert len(context.splitlines()) < 100
-put(repo, "AGENTS.md", context)
-commit(repo, "Add AGENTS.md for coding agents")
-
-after = sanad(repo, "2.1", "2.1-after")
-assert "(1 tool calls" in after and "77 passed" in after
-print(f"tool calls: 5 without AGENTS.md, 1 with it ({len(context.splitlines())} lines)")
+before = sh("uv run python tools/measure.py 2.1", repo)
+assert "0 of 8 contract cases pass" in before, before
+print("before:", before.splitlines()[-1])
+apply(repo, "2.1")
+put(repo, "tests/assist/test_service.py", reference("2.1-test_service.py"))
+after = sh("uv run python tools/measure.py 2.1", repo)
+assert "8 of 8 contract cases pass" in after, after
+print("after: ", after.splitlines()[-1])
+commit(repo, "Assist: status codes callers can act on, request ids and versions in every answer")
 finish(repo, "2.1")

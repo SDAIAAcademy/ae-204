@@ -1,28 +1,24 @@
-"""Solution of lab 3.2: property tests find what the agent's examples missed; mutation testing measures both."""
+"""Solution of lab 3.2: the nightly re-check in batches, paced under the limit, over one kept-alive connection."""
 
-from common import commit, edit, features, finish, put, reference, sh, workspace
+import json
 
-MUTATE = "uv run python tools/mutate.py src/hajz/pricing.py --tests tests/test_pricing.py"
+from assist_fixes import apply
+from common import commit, finish, sh, workspace
 
 repo = workspace("3.2")
-assert "79 passed" in sh("uv run pytest", repo), "the agent's change arrives with green tests"
 
-before = sh(MUTATE, repo)
-assert "41 mutants, 33 killed, 8 survived" in before and "mutation score: 80%" in before
-print(before.split("\n", 1)[1])
 
-put(repo, "tests/test_pricing_properties.py", reference("3.2-test_pricing_properties.py"))
-found = sh("uv run pytest tests/test_pricing_properties.py", repo, fails=True)
-assert "3 failed, 6 passed" in found
-assert "total=-27600" in found, "a government body booking six hours gets a negative price"
+def numbers() -> dict:
+    output = sh("uv run python tools/measure.py 3.2 --json", repo)
+    return json.loads(output.split("RESULT ", 1)[1])
 
-edit(repo, features.LONG_DISCOUNT_FIX)
-assert "88 passed" in sh("uv run pytest", repo)
-after = sh(MUTATE + " tests/test_pricing_properties.py", repo)
-assert "42 mutants, 41 killed, 1 survived" in after and "mutation score: 98%" in after
-assert "SURVIVED #20" in after
-print(after.split("\n", 1)[1])
 
-put(repo, "reports/3.2-mutation.md", reference("3.2-mutation.md"))
-commit(repo, "Test the long-booking discount with properties and fix how it stacks")
+before = numbers()
+assert before["calls"] == 100 and before["refused"] >= 5 and before["connections"] == 100, before
+print("before:", before)
+apply(repo, "3.2")
+after = numbers()
+assert after["calls"] == 2 and after["refused"] == 0 and after["failed"] == 0 and after["connections"] == 1, after
+print("after: ", after)
+commit(repo, "Re-check: batches of 50, paced, one kept-alive connection")
 finish(repo, "3.2")

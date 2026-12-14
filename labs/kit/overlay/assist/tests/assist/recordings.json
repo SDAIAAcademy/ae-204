@@ -1,0 +1,82 @@
+{
+  "model": "m-2026-09",
+  "requested": "m-2026-09",
+  "replies": {
+    "I need V-02 on 2026-12-10, starting 9:00, for 4 hours. We are 59 people (meeting).": {
+      "id": "cmpl-000001",
+      "object": "chat.completion",
+      "model": "m-2026-09",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\"venue_id\": \"V-02\", \"date\": \"2026-12-10\", \"start_hour\": 9, \"hours\": 4, \"attendees\": 59, \"purpose\": \"meeting\"}"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 80,
+        "completion_tokens": 39
+      }
+    },
+    "I need V-08 on 2026-11-09, starting 17:00, for 2 hours. We are 4 people (training day).": {
+      "id": "cmpl-000002",
+      "object": "chat.completion",
+      "model": "m-2026-09",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\"venue_id\": \"V-08\", \"date\": \"2026-11-09\", \"start_hour\": 17, \"hours\": 2, \"attendees\": 4, \"purpose\": \"training\"}"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 81,
+        "completion_tokens": 39
+      }
+    },
+    "نحتاج V-10 بتاريخ 2026-12-01 من الساعة 13:00 لمدة 4 ساعات، العدد 188 (اجتماع).": {
+      "id": "cmpl-000003",
+      "object": "chat.completion",
+      "model": "m-2026-09",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\"venue_id\": \"V-10\", \"date\": \"2026-12-01\", \"start_hour\": 13, \"hours\": 4, \"attendees\": 188, \"purpose\": \"meeting\"}"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 79,
+        "completion_tokens": 40
+      }
+    },
+    "I need V-09 on 2026-11-20, starting 16:00, for 2 hours. We are 20 people (family event).": {
+      "id": "cmpl-000004",
+      "object": "chat.completion",
+      "model": "m-2026-09",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\"venue_id\": \"V-09\", \"date\": \"2026-11-20\", \"start_hour\": 16, \"hours\": 2, \"attendees\": 20, \"purpose\": \"event\"}"
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 82,
+        "completion_tokens": 39
+      }
+    }
+  }
+}

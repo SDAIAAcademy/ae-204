@@ -1,24 +1,19 @@
-"""Solution of lab 4.1: a pipeline that passes, fails on the seeded vulnerable change, and passes after the fix."""
+"""Solution of lab 4.1: stubs stay green while the hosted model has changed; a contract check catches it."""
 
+from assist_fixes import apply
 from common import commit, finish, put, reference, sh, workspace
 
 repo = workspace("4.1")
-put(repo, ".github/workflows/ci.yml", reference("4.1-ci.yml"))
-commit(repo, "Add the CI pipeline")
-
-first = sh("uv run ../ci_local.py", repo)
-assert "pipeline passed" in first and first.count("  ok   ") == 6
-print(first)
-
-sh('git merge -q --no-edit seeded/4.1', repo)
-second = sh("uv run ../ci_local.py", repo, fails=True)
-assert "FAIL Security scan" in second and "pipeline FAILED" in second
-assert "ok   Tests" in second, "the tests pass on the vulnerable change: only the scan stops it"
-assert "Dependency audit" not in second, "the job stopped at the first failing step"
-print(second)
-
-sh('git merge -q --no-edit fix/4.1', repo)
-third = sh("uv run ../ci_local.py", repo)
-assert "pipeline passed" in third
-print(third.splitlines()[-1])
+assert "passed" in sh("uv run pytest", repo)
+put(repo, "tests/contract/test_hosted_model.py", reference("4.1-test_hosted_model.py"))
+red = sh("uv run pytest -m contract", repo, fails=True)
+assert "asked for latest" in red or "pin a model version" in red, red
+print("contract check on 'latest': fails, as the provider has moved it to m-2026-11")
+apply(repo, "4.1")
+assert "4 passed" in sh("uv run pytest -m contract", repo)
+newest = sh("uv run pytest -m contract", repo, fails=True, env={"HAJZ_CONTRACT_MODEL": "m-2026-11"})
+assert "4 failed" in newest, newest
+print("pinned m-2026-09: contract passes; m-2026-11 fails all 4 cases")
+put(repo, "notes/4.1-contract.md", reference("4.1-contract.md"))
+commit(repo, "Pin the model version; add the contract check against the hosted model")
 finish(repo, "4.1")
