@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hajz.assist.schema import check
+from booking.assist.schema import check
 
 GOOD: dict[str, Any] = {"venue_id": "V-07", "date": "2026-11-03", "start_hour": 10, "hours": 2, "attendees": 9, "purpose": "meeting"}
 

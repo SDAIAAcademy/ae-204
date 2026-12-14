@@ -1,13 +1,13 @@
 <article class="lab" data-lab="3.2">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Each night Hajz Assist asks the model again about the stored requests. The provider allows 20 requests per second on a key the daytime service shares, and offers a batch endpoint of up to 50 texts per request. Make the re-check finish with no refusal, over as few connections as possible, and measure refusals, connections and time before and after.</p>
+    <p>Each night the booking assistant asks the model again about the stored requests. The provider allows 20 requests per second on a key the daytime service shares, and offers a batch endpoint of up to 50 texts per request. Make the re-check finish with no refusal, over as few connections as possible, and measure refusals, connections and time before and after.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The workspace; the lab starts from <code>start/3.2</code>: Hajz with Hajz Assist and the re-check in <code>src/hajz/assist/recheck.py</code></li>
-    <li>The model client in <code>src/hajz/assist/client.py</code>: <code>ModelClient</code> has a <code>keep_alive</code> switch and a <code>batch(texts)</code> method</li>
+    <li>The workspace; the lab starts from <code>start/3.2</code>: the booking service with the booking assistant and the re-check in <code>src/booking/assist/recheck.py</code></li>
+    <li>The model client in <code>src/booking/assist/client.py</code>: <code>ModelClient</code> has a <code>keep_alive</code> switch and a <code>batch(texts)</code> method</li>
     <li>The stand-in's limits in this lab: 20 requests per second, 30 ms to open a connection, 10 ms per call, 2 ms per text in a batch</li>
     <li>AI policy: full. Use Sanad or your own coding agent if you like; you own and explain every line</li>
   </ul>

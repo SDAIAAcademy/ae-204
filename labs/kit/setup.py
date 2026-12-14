@@ -1,14 +1,14 @@
-"""Build the lab workspace: the Hajz repository with one branch per lab, and the lab tools.
+"""Build the lab workspace: the booking-service repository with one branch per lab, and the lab tools.
 
-    uv run labs/kit/setup.py                 # into a folder named hajz-labs beside the course
+    uv run labs/kit/setup.py                 # into a folder named booking-labs beside the course
     uv run labs/kit/setup.py --to <folder>   # somewhere else
     uv run labs/kit/setup.py --only 2.1      # one lab only (quicker)
 
 The workspace holds:
 
-    hajz/        the repository: main, a branch lab/<id> and a tag start/<id> per lab
-    sanad.py     the coding agent        replays/     recorded models, one per agent lab
-    lab.py       start a lab, check it   ci_local.py  run a workflow file's steps here
+    booking-service/  the repository: main, a branch lab/<id> and a tag start/<id> per lab
+    sanad.py          the coding agent        replays/     recorded models, one per agent lab
+    lab.py            start a lab, check it   ci_local.py  run a workflow file's steps here
 
 Python standard library and git only. Authors and dates are fixed, so the commit ids are the
 same on every machine.
@@ -41,7 +41,7 @@ def git(repo: Path, *args: str, env: dict[str, str] | None = None) -> str:
 
 def commit(repo: Path, author: str, message: str, when: datetime) -> None:
     stamp = when.strftime("%Y-%m-%dT%H:%M:%S+03:00")
-    mail = author.lower().replace(" ", "-") + "@sahat.example"
+    mail = author.lower().replace(" ", "-") + "@unit.example"
     env = dict(os.environ, GIT_AUTHOR_NAME=author, GIT_AUTHOR_EMAIL=mail, GIT_AUTHOR_DATE=stamp,
                GIT_COMMITTER_NAME=author, GIT_COMMITTER_EMAIL=mail, GIT_COMMITTER_DATE=stamp)
     git(repo, "add", "-A")
@@ -95,14 +95,14 @@ def needed(only: list[str]) -> list[str]:
 
 
 def build(workspace: Path, only: list[str]) -> Path:
-    repo = workspace / "hajz"
+    repo = workspace / "booking-service"
     repo.mkdir(parents=True)
     git(repo, "init", "-q", "-b", "main")
     for key, value in (("core.autocrlf", "false"), ("core.longpaths", "true"), ("user.name", "Lab participant"),
-                       ("user.email", "participant@sahat.example"), ("commit.gpgsign", "false"), ("advice.detachedHead", "false")):
+                       ("user.email", "participant@unit.example"), ("commit.gpgsign", "false"), ("advice.detachedHead", "false")):
         git(repo, "config", key, value)
     copy_tree(KIT / "base", repo)
-    commit(repo, states.MAINTAINER, "Hajz 1.4.0", FIRST_DAY)
+    commit(repo, states.MAINTAINER, "Booking service 1.4.0", FIRST_DAY)
     git(repo, "tag", "v1.4.0")
     for number, name in enumerate(states.BRANCHES):
         if name not in needed(only):
@@ -121,15 +121,15 @@ def build(workspace: Path, only: list[str]) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build the lab workspace")
-    parser.add_argument("--to", type=Path, default=KIT.parents[2] / "hajz-labs", help="the workspace folder")
+    parser.add_argument("--to", type=Path, default=KIT.parents[2] / "booking-labs", help="the workspace folder")
     parser.add_argument("--only", action="append", default=[], help="build one lab only; repeatable")
-    parser.add_argument("--force", action="store_true", help="replace the hajz folder of an existing workspace")
+    parser.add_argument("--force", action="store_true", help="replace the booking-service folder of an existing workspace")
     args = parser.parse_args()
     workspace = args.to.resolve()
-    if (workspace / "hajz").exists():
+    if (workspace / "booking-service").exists():
         if not args.force:
-            raise SystemExit(f"{workspace / 'hajz'} exists. Your work is in it. Pass --force to replace it.")
-        shutil.rmtree(workspace / "hajz", onerror=lambda function, path, _: (os.chmod(path, 0o700), function(path)))
+            raise SystemExit(f"{workspace / 'booking-service'} exists. Your work is in it. Pass --force to replace it.")
+        shutil.rmtree(workspace / "booking-service", onerror=lambda function, path, _: (os.chmod(path, 0o700), function(path)))
     repo = build(workspace, args.only)
     for tool in ("lab.py", "ci_local.py"):
         shutil.copyfile(KIT / tool, workspace / tool)
@@ -137,8 +137,8 @@ def main() -> int:
     copy_tree(KIT.parent / "replays", workspace / "replays")
     branches = git(repo, "branch", "--format=%(refname:short)").split()
     print(f"workspace: {workspace}")
-    print(f"repository: hajz, {len(branches)} branches, main at {git(repo, 'rev-parse', '--short', 'main')}")
-    print("next: cd into hajz, then  uv run ../lab.py start <lab>   (for example 1.1)")
+    print(f"repository: booking-service, {len(branches)} branches, main at {git(repo, 'rev-parse', '--short', 'main')}")
+    print("next: cd into booking-service, then  uv run ../lab.py start <lab>   (for example 1.1)")
     return 0
 
 

@@ -1,4 +1,4 @@
-"""Settings of Hajz Assist, from assist.json (lab 3.4).
+"""Settings of the booking assistant, from assist.json (lab 3.4).
 
     model_url    where the model is
     model        the model version to call
@@ -18,7 +18,7 @@ from pathlib import Path
 
 
 def config_path() -> Path:
-    return Path(os.environ.get("HAJZ_ASSIST_CONFIG", "assist.json"))
+    return Path(os.environ.get("BOOKING_ASSIST_CONFIG", "assist.json"))
 
 
 @dataclass(frozen=True)

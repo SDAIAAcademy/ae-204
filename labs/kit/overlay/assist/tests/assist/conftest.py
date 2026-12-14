@@ -1,4 +1,4 @@
-"""Fixtures of the Hajz Assist tests: a stub model that answers from recorded replies."""
+"""Fixtures of the booking-assistant tests: a stub model that answers from recorded replies."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from hajz.assist.extract import Extractor
-from hajz.assist.store import AssistStore
+from booking.assist.extract import Extractor
+from booking.assist.store import AssistStore
 
 RECORDINGS = Path(__file__).with_name("recordings.json")
 

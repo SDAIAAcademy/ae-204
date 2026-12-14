@@ -1,4 +1,4 @@
-"""The client Hajz Assist uses to call the hosted model.
+"""The client the booking assistant uses to call the hosted model.
 
 AE-203 built the caller's side of one model call. This module is that client, kept small:
 one request, one answer, and errors sorted by what the caller can do about them.
@@ -15,7 +15,7 @@ from collections.abc import Callable
 from typing import Any
 from urllib.parse import urlsplit
 
-log = logging.getLogger("hajz.assist")
+log = logging.getLogger("booking.assist")
 
 
 class ModelError(Exception):

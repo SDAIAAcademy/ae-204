@@ -20,5 +20,5 @@ apply(repo, "2.3")
 after = numbers()
 assert after["orphans"] <= 1 and after["after_ms"] <= 300 and after["stopped"] >= 1, after
 print("after: ", after)
-commit(repo, "Assist: honour X-Deadline-Ms and pass the time left to the model")
+commit(repo, "Booking assistant: honour X-Deadline-Ms and pass the time left to the model")
 finish(repo, "2.3")

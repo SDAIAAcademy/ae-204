@@ -1,6 +1,6 @@
 """A small mutation tester: change the code a little, run the tests, see who notices.
 
-    uv run python tools/mutate.py src/hajz/pricing.py --tests tests/test_pricing.py
+    uv run python tools/mutate.py src/booking/pricing.py --tests tests/test_pricing.py
 
 For every place it knows how to change (a comparison, an arithmetic operator, a whole
 number, and/or, min/max) it writes the changed module, runs the tests and restores the

@@ -1,4 +1,4 @@
-"""Measure Hajz Assist under the faults of one lab.
+"""Measure the booking assistant under the faults of one lab.
 
     uv run python tools/measure.py 2.1          # the contract cases
     uv run python tools/measure.py 2.4 --json   # the same, with one JSON line at the end
@@ -27,8 +27,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from hajz.assist import app, extract, settings, traffic  # noqa: E402
-from hajz.assist.standin import Faults, StandIn  # noqa: E402
+from booking.assist import app, extract, settings, traffic  # noqa: E402
+from booking.assist.standin import Faults, StandIn  # noqa: E402
 
 TMP = Path(tempfile.mkdtemp(prefix="assist-"))
 RESULT: dict[str, Any] = {}
@@ -44,7 +44,7 @@ def configure(url: str, **changes: Any) -> Path:
     data.update(model_url=url, **changes)
     path = TMP / "assist.json"
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    os.environ["HAJZ_ASSIST_CONFIG"] = str(path)
+    os.environ["BOOKING_ASSIST_CONFIG"] = str(path)
     if hasattr(settings, "forget"):
         settings.forget()
     return path
@@ -221,8 +221,8 @@ def lab_2_3() -> None:
 
 # ---------------------------------------------------------------- 2.4
 def lab_2_4() -> None:
-    from hajz.assist import retry
-    from hajz.assist.client import ModelClient
+    from booking.assist import retry
+    from booking.assist.client import ModelClient
 
     s = start(latency_ms=0)
     client = ModelClient(s.url, timeout_s=2.0)
@@ -282,7 +282,7 @@ def lab_2_4() -> None:
 
 # ---------------------------------------------------------------- 3.1
 def lab_3_1() -> None:
-    from hajz.assist import jobs
+    from booking.assist import jobs
 
     s = start(latency_ms=1)
     configure(s.url)
@@ -324,7 +324,7 @@ def lab_3_1() -> None:
 
 # ---------------------------------------------------------------- 3.2
 def lab_3_2() -> None:
-    from hajz.assist import recheck
+    from booking.assist import recheck
 
     s = start(latency_ms=10, rate_per_s=20, handshake_ms=30, per_item_ms=2)
     texts = [r.text for r in traffic.requests(100, repeat_share=0)]
@@ -362,7 +362,7 @@ def first_byte(url: str, path: str, text: str) -> tuple[float, float, str]:
 
 
 def lab_3_3() -> None:
-    from hajz.assist import gateway
+    from booking.assist import gateway
 
     s = start(latency_ms=1)
     configure(s.url, model="m-2026-09")
@@ -422,7 +422,7 @@ def lab_3_4() -> None:
     store = TMP / "secrets"
     store.mkdir()
     (store / "model_key").write_text("standin-key-A\n", encoding="utf-8")
-    os.environ["HAJZ_SECRETS_DIR"] = str(store)
+    os.environ["BOOKING_SECRETS_DIR"] = str(store)
     config = configure(s.url, timeout_s=5.0)
     if "model_key" in json.loads(config.read_text(encoding="utf-8")):
         data = json.loads(config.read_text(encoding="utf-8"))
@@ -430,7 +430,7 @@ def lab_3_4() -> None:
         config.write_text(json.dumps(data, indent=2), encoding="utf-8")
     logs = StringIO()
     handler = logging.StreamHandler(logs)
-    logger = logging.getLogger("hajz")
+    logger = logging.getLogger("booking")
     logger.addHandler(handler)
     logger.setLevel(logging.INFO)
     assist = app.build()
@@ -470,7 +470,7 @@ def lab_3_4() -> None:
 
 # ---------------------------------------------------------------- 4.3
 def lab_4_3() -> None:
-    from hajz.assist import facade
+    from booking.assist import facade
 
     s = start(latency_ms=1)
     configure(s.url)

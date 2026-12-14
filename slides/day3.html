@@ -1,13 +1,13 @@
 <!-- ======================= OPENING ======================= -->
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Yesterday Hajz Assist got an honest contract with its callers: status codes they can act on, nothing invalid written, deadlines passed down, retries in one layer with a budget. Today the model is down, limited, repeated and reconfigured. Each session measures one mechanism before and after, on the same stand-in model and the same traffic, so every number in the room is the same.</p></aside>
+  <aside class="notes"><p>Yesterday the booking assistant got an honest contract with its callers: status codes they can act on, nothing invalid written, deadlines passed down, retries in one layer with a budget. Today the model is down, limited, repeated and reconfigured. Each session measures one mechanism before and after, on the same stand-in model and the same traffic, so every number in the room is the same.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="review-day-2" data-lo="LO4">
   <div class="kicker">Review of Day 2</div>
   <h2>How many calls reach the model?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">During a model outage, the portal, Hajz Assist and its model client each try a failing call 3 times, with no retry budget. 50 requests arrive. How many calls reach the model, and what is the better design?</p>
+    <p class="lead">During a model outage, the portal, the booking assistant and its model client each try a failing call 3 times, with no retry budget. 50 requests arrive. How many calls reach the model, and what is the better design?</p>
     <div class="opts">
       <div class="opt" data-why="Jitter spreads retries in time; it does not reduce how many there are">150 calls; add jitter to every layer</div>
       <div class="opt" data-why="Treats the layers as sharing one count: each layer retries everything the layer below already retried">50 calls; each layer counts the request once</div>
@@ -51,7 +51,7 @@
     </ul>
     <div class="card c-teal"><h4>Change the promise</h4><p class="small mb0">Not "here is your draft", but "we have your request, and it will be read".</p></div>
   </div>
-  <aside class="notes"><p>Ask which requests really need an answer within a second. In Hajz, a person at the counter does; a request from the portal at night does not. The queue is for the second kind; the synchronous route stays for the first.</p></aside>
+  <aside class="notes"><p>Ask which requests really need an answer within a second. In the booking service, a person at the counter does; a request from the portal at night does not. The queue is for the second kind; the synchronous route stays for the first.</p></aside>
 </section>
 
 <section class="slide" data-label="202" id="accept-now-work-later" data-lo="LO5">
@@ -129,7 +129,7 @@ Location: /v1/jobs/J-0007
     <div class="ev call"><b>restart</b>J-0031 is still queued, and runs again</div>
   </div>
   <div class="callout tip mt"><b>Make the second run harmless.</b> Key the draft on the job id: a repeat replaces it or skips.</div>
-  <aside class="notes"><p>"Exactly once" is not on offer from a queue; at-least-once delivery plus idempotent work behaves the same. The lab's worker marks the job done right after the write, which narrows the window; it does not close it. Ask the room where else in Hajz a repeat would hurt: sending an SMS, charging a deposit.</p></aside>
+  <aside class="notes"><p>"Exactly once" is not on offer from a queue; at-least-once delivery plus idempotent work behaves the same. The lab's worker marks the job done right after the write, which narrows the window; it does not close it. Ask the room where else in the booking service a repeat would hurt: sending an SMS, charging a deposit.</p></aside>
 </section>
 
 <section class="slide" data-label="Backoff" id="backoff-per-job" data-lo="LO5">
@@ -161,7 +161,7 @@ Location: /v1/jobs/J-0007
   <div class="kicker">Checkpoint</div>
   <h2>What should the second post get?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
-    <p class="lead">The portal posts a booking request to <code>/v1/jobs</code>, gets no answer within its 10-second timeout, and posts it again with the same <code>Idempotency-Key</code>. The first post had been stored. What should Hajz Assist answer?</p>
+    <p class="lead">The portal posts a booking request to <code>/v1/jobs</code>, gets no answer within its 10-second timeout, and posts it again with the same <code>Idempotency-Key</code>. The first post had been stored. What should the booking assistant answer?</p>
     <div class="opts">
       <div class="opt" data-why="Treats a resend as new work: the customer gets two drafts">202 with a new job id, so the request is read twice</div>
       <div class="opt" data-ok>202 with the first job's id, and no second job</div>
@@ -413,7 +413,7 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>Why are the old mistakes back?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
-    <p class="lead">Hajz Assist caches answers by a hash of the normalised text. On Sunday the team moves from m-2026-09 to m-2026-10, which fixes date mistakes. On Monday staff still see the old mistakes on repeated requests. What is the fix?</p>
+    <p class="lead">The booking assistant caches answers by a hash of the normalised text. On Sunday the team moves from m-2026-09 to m-2026-10, which fixes date mistakes. On Monday staff still see the old mistakes on repeated requests. What is the fix?</p>
     <div class="opts">
       <div class="opt" data-ok>Add the model and prompt versions to the cache key</div>
       <div class="opt" data-why="Treats the symptom: the next change serves stale answers until midnight again">Empty the cache every night so old answers expire</div>
@@ -463,7 +463,7 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
     <li>Changed: read and check it, then switch</li>
     <li>Broken file: keep the old settings and log why</li>
   </ul>
-  <aside class="notes"><p>Checking a modification time costs microseconds, so per use is fine at Hajz's volume. A configuration service that pushes changes is the larger form. The third bullet is the trap: an operator's typo in the file must not take the service down during the incident it was meant to fix.</p></aside>
+  <aside class="notes"><p>Checking a modification time costs microseconds, so per use is fine at the booking service's volume. A configuration service that pushes changes is the larger form. The third bullet is the trap: an operator's typo in the file must not take the service down during the incident it was meant to fix.</p></aside>
 </section>
 
 <section class="slide" data-label="Secrets" id="a-secret-is-not-a-setting" data-lo="LO5">
@@ -526,7 +526,7 @@ model answered 401 for key standin-key-A: ...</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>What happens at the revoke?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
-    <p class="lead">Hajz Assist reads the model key from assist.json once, at start. The security engineer adds a new key, writes it to the secret store, and revokes the old key ten minutes later. What happens, and what is the fix?</p>
+    <p class="lead">The booking assistant reads the model key from assist.json once, at start. The security engineer adds a new key, writes it to the secret store, and revokes the old key ten minutes later. What happens, and what is the fix?</p>
     <div class="opts">
       <div class="opt" data-why="Forgets that the overlap ends: after the revoke, the old key fails every call">Nothing fails, since both keys work for ten minutes</div>
       <div class="opt" data-why="A key in code is in every copy and the history, and needs a deploy to rotate">Calls fail until a deploy; move the key into the code</div>
@@ -558,5 +558,5 @@ model answered 401 for key standin-key-A: ...</code></pre>
   <div class="kicker">Next</div>
   <h2>Day 4: change a live service safely</h2>
   <p class="lead">Contract checks against the hosted model, a pipeline that installs from the lock file, a migration behind a facade, and rollback or fix-forward when production breaks.</p>
-  <aside class="notes"><p>Tomorrow the provider changes its model under Hajz Assist, and the stubs do not notice. Participants who want to look ahead can read tests/assist in the workspace.</p></aside>
+  <aside class="notes"><p>Tomorrow the provider changes its model under the booking assistant, and the stubs do not notice. Participants who want to look ahead can read tests/assist in the workspace.</p></aside>
 </section>

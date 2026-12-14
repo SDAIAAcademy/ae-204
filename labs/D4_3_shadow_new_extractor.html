@@ -1,12 +1,12 @@
 <article class="lab" data-lab="4.3">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Every caller of Hajz depends on a legacy parser written for the English web form. Move request parsing to the model path without a switch-over day: keep one address for callers, run the new path in shadow, keep every input with both outputs, measure agreement by field and by language, and move one small slice with a written rule for moving it back.</p>
+    <p>Every caller of the booking service depends on a legacy parser written for the English web form. Move request parsing to the model path without a switch-over day: keep one address for callers, run the new path in shadow, keep every input with both outputs, measure agreement by field and by language, and move one small slice with a written rule for moving it back.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The workspace; the lab starts from <code>start/4.3</code>: Hajz Assist with the facade in <code>src/hajz/assist/facade.py</code>, the legacy parser in <code>legacy.py</code>, and the <code>comparisons</code> table in <code>store.py</code></li>
+    <li>The workspace; the lab starts from <code>start/4.3</code>: the booking assistant with the facade in <code>src/booking/assist/facade.py</code>, the legacy parser in <code>legacy.py</code>, and the <code>comparisons</code> table in <code>store.py</code></li>
     <li><code>tools/measure.py 4.3</code> sends 120 booking requests, 78 in English and 42 in Arabic, through the facade, with the stand-in as the hosted model</li>
     <li>AI policy: full. An agent may write the shadow; the decision and its rule are yours</li>
   </ul>

@@ -1,14 +1,14 @@
-# Hajz Assist
+# The booking assistant
 
-Hajz Assist turns a booking request written in people's words, in Arabic or English, into a
+The booking assistant turns a booking request written in people's words, in Arabic or English, into a
 draft booking that staff confirm. The citizen portal and the staff app call it over HTTP; it
 calls a hosted language model to read the request.
 
-    portal / staff app  --HTTP-->  Hajz Assist  --HTTP-->  hosted model
+    portal / staff app  --HTTP-->  the booking assistant  --HTTP-->  hosted model
                                    |
                                    +-- SQLite: drafts, review queue, jobs, comparisons
 
-In this repository the hosted model is a stand-in (`src/hajz/assist/standin.py`): it runs on
+In this repository the hosted model is a stand-in (`src/booking/assist/standin.py`): it runs on
 this machine, needs no key from any provider and answers the same request the same way every
 time. Its faults (slow, down, rate-limited, a new version) are switched on by the labs and by
 `tools/measure.py`, so a number you measure is the number your neighbour measures.
@@ -45,6 +45,6 @@ the labs send; `store.py` keeps the rows.
 
     uv run python tools/measure.py 2.4           # measure a lab's faults
     uv run python tools/assist.py standin        # the stand-in model, by hand
-    uv run python tools/assist.py serve          # Hajz Assist, by hand
+    uv run python tools/assist.py serve          # The booking assistant, by hand
     uv run pytest                                # tests on stubs
     uv run pytest -m contract                    # contract checks on the hosted model

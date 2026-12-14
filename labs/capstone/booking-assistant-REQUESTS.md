@@ -1,4 +1,4 @@
-# Hajz Assist: three requests to choose from
+# The booking assistant: three requests to choose from
 
 Written by the people who asked, in their words: turning one into measurable criteria is the
 first part of your work. Each one needs at least one fault of the stand-in model, or one you

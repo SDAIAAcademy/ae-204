@@ -40,7 +40,7 @@ Participants work as engineers on a model-backed public service, with coding age
 
 ## Case study
 
-**Sahat Digital Services Unit** is a fictional government unit. It runs **Hajz** (حجز), the venue-booking service for a city's public halls, sports courts and meeting rooms: a Python code base of about 2,000 lines with its tests, with pricing, refund and booking rules, seeded defects, a pinned dependency with known vulnerabilities, no pipeline and a README that is out of date. Its new **Hajz Assist** reads a booking request in Arabic or English with a hosted model and writes a draft for staff. In the labs the model is a **stand-in** that runs on the participant's laptop: it needs no key, gives the same answer every time, and fails, slows down, limits and changes version on purpose. Every lab starts from its own tagged branch. Some labs use **Sanad** (سند), a small open coding agent shipped with the course in one file, with a recorded model.
+A fictional digital-services unit of a city government (the case organisation) runs **the booking service** (خدمة الحجز) for the city's public halls, sports courts and meeting rooms: a Python code base of about 2,000 lines with its tests, with pricing, refund and booking rules, seeded defects, a pinned dependency with known vulnerabilities, no pipeline and a README that is out of date. Its new **booking assistant** (مساعد طلبات الحجز) reads a booking request in Arabic or English with a hosted model and writes a draft for staff. In the labs the model is a **stand-in** that runs on the participant's laptop: it needs no key, gives the same answer every time, and fails, slows down, limits and changes version on purpose. Every lab starts from its own tagged branch. Some labs use **Sanad** (سند), a small open coding agent shipped with the course in one file, with a recorded model.
 
 The roles: the product owner, the maintainer and tech lead, the security engineer and the platform engineer. Everything is synthetic: the venues, the customers, the booking requests, the phone numbers and the keys that the labs find in the code. The lab kit builds the repository with fixed authors and dates, so every participant has the same commit ids and the same measured numbers.
 
@@ -49,11 +49,11 @@ How the labs work, the workspace, the stand-in model and the measuring tool are 
 
 ## Capstone
 
-One model-backed integration hardened end to end, on Hajz Assist with one of three supplied requests or on an approved open-source service, submitted as a public repository or pull request with contract and fault tests, a pipeline and a README that reports results measured before and after under injected faults, followed by an eight-minute defence and four minutes of questions
+One model-backed integration hardened end to end, on the booking assistant with one of three supplied requests or on an approved open-source service, submitted as a public repository or pull request with contract and fault tests, a pipeline and a README that reports results measured before and after under injected faults, followed by an eight-minute defence and four minutes of questions
 
 **Submission:** A public repository, or a pull request to an approved open-source project, that holds the change, its contract and fault tests, a contract check against the hosted (or stand-in) model, the pipeline results, and a README that reports the measured results before and after under the injected faults, with each design decision and its reason. Then an eight-minute live defence and four minutes of questions, in which the participant explains a diff the assessor selects and predicts what a fault scenario will report.
 
-The three requests for Hajz Assist are in [`labs/capstone/hajz-REQUESTS.md`](labs/capstone/hajz-REQUESTS.md); the brief and the README template are in [`labs/capstone/`](labs/capstone/).
+The three requests for the booking assistant are in [`labs/capstone/booking-assistant-REQUESTS.md`](labs/capstone/booking-assistant-REQUESTS.md); the brief and the README template are in [`labs/capstone/`](labs/capstone/).
 
 ## Prerequisites
 

@@ -16,10 +16,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from hajz.assist import settings  # noqa: E402
-from hajz.assist.client import ModelClient  # noqa: E402
-from hajz.assist.extract import messages_for  # noqa: E402
-from hajz.assist.standin import Faults, StandIn  # noqa: E402
+from booking.assist import settings  # noqa: E402
+from booking.assist.client import ModelClient  # noqa: E402
+from booking.assist.extract import messages_for  # noqa: E402
+from booking.assist.standin import Faults, StandIn  # noqa: E402
 
 FILE = ROOT / "tests" / "assist" / "recordings.json"
 hosted = StandIn(Faults(latency_ms=1, latest="m-2026-11")).start()

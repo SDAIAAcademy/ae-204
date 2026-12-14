@@ -3,9 +3,9 @@
     uv run ../lab.py start 2.1      # a fresh branch work/2.1 from the tag start/2.1
     uv run ../lab.py check 2.1      # is the evidence of the lab there?
 
-Run it inside the hajz folder. `start` refuses to throw work away: commit first, or pass
+Run it inside the booking-service folder. `start` refuses to throw work away: commit first, or pass
 --discard. `check` reads files, the git history and the agent transcripts, and runs
-tools/measure.py for the Hajz Assist labs; it tells you what is missing. It cannot judge the
+tools/measure.py for the booking-assistant labs; it tells you what is missing. It cannot judge the
 quality of a review or a decision: your trainer does that.
 """
 
@@ -89,7 +89,7 @@ def check_1_1() -> None:
     tests_pass()
     need(sh("git diff --quiet start/1.1 -- tests/test_api.py")[0] == 0, "the failing test itself is unchanged", "tests/test_api.py changed: the fix belongs in the code, not in the test")
     _, changed = sh("git diff --name-only start/1.1 -- src")
-    need(changed.split() == ["src/hajz/timeslots.py"], "the fix touches the one module with the cause", f"the fix touches {changed.split() or 'nothing'}: the cause is in one module")
+    need(changed.split() == ["src/booking/timeslots.py"], "the fix touches the one module with the cause", f"the fix touches {changed.split() or 'nothing'}: the cause is in one module")
     need(sh("git diff --quiet start/1.1 -- tests/test_timeslots.py")[0] != 0, "a unit test now pins the cause in tests/test_timeslots.py", "add a unit test next to the cause, in tests/test_timeslots.py")
     trace = text_of("notes/1.1-trace.md")
     if need(trace, "notes/1.1-trace.md exists"):
@@ -144,7 +144,7 @@ def check_1_3() -> None:
 def check_1_4() -> None:
     code, output = sh("uv run bandit -r src -q")
     need(code == 0, "uv run bandit -r src -q is clean", "bandit still reports: " + "; ".join(re.findall(r"Issue: \[(\w+):", output)))
-    need(sh('git grep -q "hajz-archive-3f9c" -- src tests')[0] != 0, "the token is out of the code")
+    need(sh('git grep -q "booking-archive-3f9c" -- src tests')[0] != 0, "the token is out of the code")
     pins = re.findall(r"jinja2==(\d+)\.(\d+)\.(\d+)", text_of("pyproject.toml") + text_of("requirements.txt"))
     need(len(pins) == 2 and all(tuple(map(int, p)) >= (3, 1, 6) for p in pins), "Jinja2 is at a fixed version in pyproject.toml and requirements.txt", f"Jinja2 pins: {['.'.join(p) for p in pins]}; pip-audit names the fixed version")
     need(re.search(r'name = "jinja2"\nversion = "3\.1\.([6-9]|\d\d)"', text_of("uv.lock")), "uv.lock follows (uv lock)", "run uv lock so the lock file follows pyproject.toml")
@@ -194,7 +194,7 @@ def check_2_2() -> None:
 def check_2_3() -> None:
     m = measure("2.3")
     if m:
-        need("504" in m["statuses"], "Assist answers 504 when the caller's deadline cannot be met", "no 504 answers: when too little of the deadline is left, answer 504 at once")
+        need("504" in m["statuses"], "The booking assistant answers 504 when the caller's deadline cannot be met", "no 504 answers: when too little of the deadline is left, answer 504 at once")
         need(m["orphans"] <= 1, f"{m['orphans']} drafts were written after their caller had gone", f"{m['orphans']} drafts were written after their caller had gone: check the deadline before writing")
         need(m["after_ms"] <= 300, f"the model worked {m['after_ms']} ms after callers gave up", f"the model still worked {m['after_ms']} ms after callers gave up: pass the time left down in X-Deadline-Ms")
         need(m["stopped"] >= 1, "the model stopped at the deadline it was given")
@@ -257,7 +257,7 @@ def check_4_1() -> None:
     if need(contract, "tests/contract/test_hosted_model.py exists"):
         need("pytestmark = pytest.mark.contract" in contract or "@pytest.mark.contract" in contract, "the check is marked contract")
         need(sh("uv run pytest -m contract")[0] == 0, "the contract check passes for the pinned version", "uv run pytest -m contract fails: pin the version the stubs were recorded from")
-        need(sh("uv run pytest -m contract", env={"HAJZ_CONTRACT_MODEL": "m-2026-11"})[0] != 0, "the contract check fails for m-2026-11, as it should", "the check passes for m-2026-11: it does not test the fence or the type of hours")
+        need(sh("uv run pytest -m contract", env={"BOOKING_CONTRACT_MODEL": "m-2026-11"})[0] != 0, "the contract check fails for m-2026-11, as it should", "the check passes for m-2026-11: it does not test the fence or the type of hours")
     try:
         model = json.loads(text_of("assist.json")).get("model")
     except json.JSONDecodeError:
@@ -293,7 +293,7 @@ def check_4_2() -> None:
     failed = [i for i, r in enumerate(runs) if not r["passed"] and any(s["exit"] != 0 and re.search("bandit|pip-audit", s["command"]) for s in r["steps"])]
     need(failed, "a pipeline run failed on the seeded vulnerable change, at a security step", "no recorded run failed at the scan or the audit: merge seeded/4.2 and run ../ci_local.py")
     need(failed and any(r["passed"] for r in runs[failed[0] + 1 :]), "a later run passed after the fix", "no run passed after the failing one: merge fix/4.2 and run ../ci_local.py again")
-    need("shell=True" not in text_of("src/hajz/archive.py") and text_of("src/hajz/archive.py"), "the branch holds the seeded change and its fix")
+    need("shell=True" not in text_of("src/booking/archive.py") and text_of("src/booking/archive.py"), "the branch holds the seeded change and its fix")
 
 
 def check_4_4() -> None:
@@ -301,7 +301,7 @@ def check_4_4() -> None:
     _, suspect = sh('git log start/4.4 --format=%h --grep="Split the peak"')
     new_tests = [f for f in sh("git status --porcelain --untracked-files=all tests")[1].split() + sh("git diff --name-only start/4.4 HEAD -- tests")[1].split() if f.startswith("tests/")]
     need(new_tests, f"a test reproduces the ticket ({', '.join(sorted(set(new_tests)))})", "write a test that fails because of ticket 0412")
-    probe = "from datetime import datetime; from hajz import seed; from hajz.models import CustomerKind as K; from hajz.pricing import quote; from hajz.timeslots import Slot; print(quote(seed.VENUES[4], K.INDIVIDUAL, Slot(datetime(2026, 11, 10, 10), datetime(2026, 11, 10, 11, 30)), 4).base)"
+    probe = "from datetime import datetime; from booking import seed; from booking.models import CustomerKind as K; from booking.pricing import quote; from booking.timeslots import Slot; print(quote(seed.VENUES[4], K.INDIVIDUAL, Slot(datetime(2026, 11, 10, 10), datetime(2026, 11, 10, 11, 30)), 4).base)"
     _, output = sh(f'uv run python -c "import sys; sys.path.insert(0, \'src\'); {probe}"')
     need(output.split()[-1:] == ["13500"], "an hour and a half costs an hour and a half again", f"the hire of 90 minutes on V-05 is {output.split()[-1:]} halalas, not 13500")
     tests_pass()
@@ -341,8 +341,8 @@ def main() -> int:
         print(__doc__)
         print("labs:", ", ".join(sorted(CHECKS)))
         return 2
-    if sh("git rev-parse --show-toplevel")[0] != 0 or not (REPO / "src" / "hajz").is_dir():
-        print("Run this inside the hajz folder.")
+    if sh("git rev-parse --show-toplevel")[0] != 0 or not (REPO / "src" / "booking").is_dir():
+        print("Run this inside the booking-service folder.")
         return 2
     if arguments[0] == "start":
         return start(arguments[1], "--discard" in sys.argv)

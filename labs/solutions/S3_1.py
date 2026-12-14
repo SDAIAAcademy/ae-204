@@ -20,5 +20,5 @@ apply(repo, "3.1")
 after = numbers()
 assert after == {"duplicates": 0, "accepted": 26, "completed": 25, "lost": 0, "dead": 1}, after
 print("after: ", after)
-commit(repo, "Assist: keep jobs in SQLite, honour Idempotency-Key, dead-letter what cannot succeed")
+commit(repo, "Booking assistant: keep jobs in SQLite, honour Idempotency-Key, dead-letter what cannot succeed")
 finish(repo, "3.1")

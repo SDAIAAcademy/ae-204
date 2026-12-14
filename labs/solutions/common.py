@@ -2,7 +2,7 @@
 
 Every solution builds its own workspace in a temporary folder with the kit, so none depends on
 another and none touches your own workspace. Agent labs run Sanad with the recorded model; the
-Hajz Assist labs run the stand-in model, which needs no key.
+booking-assistant labs run the stand-in model, which needs no key.
 """
 
 from __future__ import annotations
@@ -33,10 +33,10 @@ def sh(command: str, cwd: Path, fails: bool = False, env: dict[str, str] | None 
 
 
 def workspace(lab: str) -> Path:
-    """A fresh workspace with this lab only; returns the hajz folder, on the branch work/<lab>."""
-    folder = Path(tempfile.mkdtemp(prefix="hajz-"))
+    """A fresh workspace with this lab only; returns the booking-service folder, on the branch work/<lab>."""
+    folder = Path(tempfile.mkdtemp(prefix="booking-"))
     sh(f'"{sys.executable}" "{KIT / "setup.py"}" --to "{folder}" --only {lab}', LABS)
-    repo = folder / "hajz"
+    repo = folder / "booking-service"
     print(sh(f"uv run ../lab.py start {lab}", repo))
     return repo
 
@@ -73,7 +73,7 @@ def finish(repo: Path, lab: str) -> None:
     output = sh(f"uv run ../lab.py check {lab}", repo)
     print(output)
     assert output.splitlines()[-1] == f"lab {lab}: PASS", "the lab's check did not pass"
-    if not os.environ.get("HAJZ_KEEP"):
+    if not os.environ.get("BOOKING_KEEP"):
         shutil.rmtree(main_folder(repo), onerror=lambda function, path, _: (os.chmod(path, 0o700), function(path)))
     print(f"PASS  solution of lab {lab}")
 

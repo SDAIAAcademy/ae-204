@@ -11,7 +11,7 @@ assert "asked for latest" in red or "pin a model version" in red, red
 print("contract check on 'latest': fails, as the provider has moved it to m-2026-11")
 apply(repo, "4.1")
 assert "4 passed" in sh("uv run pytest -m contract", repo)
-newest = sh("uv run pytest -m contract", repo, fails=True, env={"HAJZ_CONTRACT_MODEL": "m-2026-11"})
+newest = sh("uv run pytest -m contract", repo, fails=True, env={"BOOKING_CONTRACT_MODEL": "m-2026-11"})
 assert "4 failed" in newest, newest
 print("pinned m-2026-09: contract passes; m-2026-11 fails all 4 cases")
 put(repo, "notes/4.1-contract.md", reference("4.1-contract.md"))

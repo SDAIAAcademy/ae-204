@@ -6,8 +6,8 @@
 
   <h2>What you need</h2>
   <ul>
-    <li>The workspace; the lab starts from <code>start/3.1</code>: Hajz with Hajz Assist (<code>src/hajz/assist/</code>, described in <code>docs/assist.md</code>), its stand-in model and <code>tools/measure.py</code></li>
-    <li>The queue module <code>src/hajz/assist/jobs.py</code>: an in-memory queue in use, and a <code>SqliteQueue</code> whose table is given and whose five methods are empty</li>
+    <li>The workspace; the lab starts from <code>start/3.1</code>: the booking service with the booking assistant (<code>src/booking/assist/</code>, described in <code>docs/assist.md</code>), its stand-in model and <code>tools/measure.py</code></li>
+    <li>The queue module <code>src/booking/assist/jobs.py</code>: an in-memory queue in use, and a <code>SqliteQueue</code> whose table is given and whose five methods are empty</li>
     <li>AI policy: full. Use Sanad or your own coding agent if you like; read every line it writes before you measure, and be ready to explain it</li>
   </ul>
 
@@ -49,7 +49,7 @@ uv run python tools/measure.py 3.1</code></pre>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 3.1
 uv run pytest
 git add -A
-git commit -m "Assist: durable job queue with idempotency keys and a dead-letter state"
+git commit -m "Booking assistant: durable job queue with idempotency keys and a dead-letter state"
 uv run ../lab.py check 3.1</code></pre>
   </div>
 

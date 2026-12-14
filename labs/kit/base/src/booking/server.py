@@ -53,7 +53,7 @@ def make_handler(api: Api) -> type[BaseHTTPRequestHandler]:
 
 def serve(api: Api, port: int) -> None:
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(api))
-    print(f"Hajz listens on http://127.0.0.1:{port}")
+    print(f"The booking service listens on http://127.0.0.1:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

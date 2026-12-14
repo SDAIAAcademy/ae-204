@@ -1,4 +1,4 @@
-from hajz.reports import to_csv, utilisation
+from booking.reports import to_csv, utilisation
 
 
 def test_utilisation_counts_active_bookings(store):
@@ -19,4 +19,4 @@ def test_revenue_counts_confirmed_only(store):
 def test_csv_has_a_row_per_venue(store):
     lines = to_csv(utilisation(store, 2026, 11)).splitlines()
     assert len(lines) == 11
-    assert lines[7] == "V-07,Meeting Room Najd,2,6.0,207.00,0"
+    assert lines[7] == "V-07,Meeting Room 1,2,6.0,207.00,0"

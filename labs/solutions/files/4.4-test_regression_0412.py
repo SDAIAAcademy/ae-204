@@ -2,10 +2,10 @@
 
 from datetime import datetime
 
-from hajz import seed
-from hajz.models import CustomerKind
-from hajz.pricing import quote
-from hajz.timeslots import Slot
+from booking import seed
+from booking.models import CustomerKind
+from booking.pricing import quote
+from booking.timeslots import Slot
 
 PADEL = seed.VENUES[4]  # V-05, SAR 90 an hour
 

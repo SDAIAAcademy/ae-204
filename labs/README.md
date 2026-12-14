@@ -1,16 +1,16 @@
 # Software Engineering and Integration for AI Services: labs
 
-Sixteen labs for the SDAIA Academy course **AE-204 Software Engineering and Integration for AI Services (هندسة البرمجيات والتكامل لخدمات الذكاء الاصطناعي)**. Every lab changes **Hajz (حجز)**, the venue-booking service of **Sahat Digital Services Unit**, a fictional government unit, or **Hajz Assist**, the part of it that reads booking requests in people's words with a hosted language model. Each lab starts from its own tagged branch, so none depends on an earlier one.
+Sixteen labs for the SDAIA Academy course **AE-204 Software Engineering and Integration for AI Services (هندسة البرمجيات والتكامل لخدمات الذكاء الاصطناعي)**. Every lab changes **the booking service** (خدمة الحجز) for a city's public halls, sports courts and meeting rooms, run by a fictional digital-services unit of a city government (the case organisation), or **the booking assistant** (مساعد طلبات الحجز), the part of it that reads booking requests in people's words with a hosted language model. Each lab starts from its own tagged branch, so none depends on an earlier one.
 
-The labs are done in a terminal, an editor and git. They need `git` and `uv`, a laptop processor, and nothing else: no model is downloaded and no key is needed. The hosted model of Hajz Assist is a stand-in that runs on your machine, with faults the labs switch on; the agent labs run with a recorded model when you have no key.
+The labs are done in a terminal, an editor and git. They need `git` and `uv`, a laptop processor, and nothing else: no model is downloaded and no key is needed. The hosted model of the booking assistant is a stand-in that runs on your machine, with faults the labs switch on; the agent labs run with a recorded model when you have no key.
 
 ## Quick start
 
 ```bash
 git clone https://github.com/SDAIAAcademy/ae-204
 cd ae-204
-uv run labs/kit/setup.py          # builds the workspace beside the course, in hajz-labs
-cd ../hajz-labs/hajz
+uv run labs/kit/setup.py          # builds the workspace beside the course, in booking-labs
+cd ../booking-labs/booking-service
 uv run ../lab.py start 1.1        # a fresh branch work/1.1 from the tag start/1.1
 uv run pytest                     # 1 failed, 77 passed: that failing test is lab 1.1
 ```
@@ -21,19 +21,19 @@ Each lab page (opened from the course page or from the lab slide) gives the step
 uv run ../lab.py check 1.1        # is the evidence of the lab there?
 ```
 
-`lab.py start` refuses to throw work away: commit first, or pass `--discard`. `setup.py --only 2.1` builds one lab; `--to <folder>` puts the workspace somewhere else; `--force` replaces the `hajz` folder of an existing workspace.
+`lab.py start` refuses to throw work away: commit first, or pass `--discard`. `setup.py --only 2.1` builds one lab; `--to <folder>` puts the workspace somewhere else; `--force` replaces the `booking-service` folder of an existing workspace.
 
 ## The workspace
 
-| In `hajz-labs/` | What it is |
+| In `booking-labs/` | What it is |
 |---|---|
-| `hajz/` | The repository: `main` (tag `v1.4.0`), one branch `lab/<id>` and one tag `start/<id>` per lab, the pull requests of lab 1.3 (`pr/1` to `pr/3`) and the seeded change and its fix of lab 4.2 (`seeded/4.2`, `fix/4.2`) |
+| `booking-service/` | The repository: `main` (tag `v1.4.0`), one branch `lab/<id>` and one tag `start/<id>` per lab, the pull requests of lab 1.3 (`pr/1` to `pr/3`) and the seeded change and its fix of lab 4.2 (`seeded/4.2`, `fix/4.2`) |
 | `sanad.py` | Sanad (سند), the coding agent of the labs: one file, standard library only |
 | `replays/` | Recorded models of the agent, for labs 1.2 and 4.4 |
 | `lab.py` | `start <lab>` and `check <lab>` |
 | `ci_local.py` | Runs the steps of a GitHub Actions workflow file on your machine (lab 4.2) |
 
-The kit makes every commit with a fixed author and date, so commit ids are the same on every machine: `main` is at `52051e9`.
+The kit makes every commit with a fixed author and date, so commit ids are the same on every machine: `main` is at `4be69d7`.
 
 ## Sanad, the agent
 
@@ -82,9 +82,9 @@ Free models change often and are sometimes busy: when a run stops with a message
 
 Labs 1.3, 1.4 and 4.2 run a dependency audit, which asks a public vulnerability database and needs the network.
 
-### Hajz Assist and its stand-in model
+### The booking assistant and its stand-in model
 
-Labs 2.1 to 4.1 and lab 4.3 start from a branch that adds Hajz Assist (`src/hajz/assist/`, described in `docs/assist.md` of the workspace). Its hosted model is a stand-in (`standin.py`) that speaks the chat-completions shape over HTTP on `127.0.0.1`, needs no key and answers the same request the same way every time. It makes the mistakes of a real model on a fixed share of requests and takes faults you switch on: slow answers, an outage, a rate limit, a new model version. `tools/measure.py <lab>` runs the lab's traffic against it and prints the numbers; `lab.py check` runs the same tool. Times move by a few milliseconds between laptops; counts do not, except the refusals of lab 3.2 before the fix, which depend on the speed of your machine.
+Labs 2.1 to 4.1 and lab 4.3 start from a branch that adds the booking assistant (`src/booking/assist/`, described in `docs/assist.md` of the workspace). Its hosted model is a stand-in (`standin.py`) that speaks the chat-completions shape over HTTP on `127.0.0.1`, needs no key and answers the same request the same way every time. It makes the mistakes of a real model on a fixed share of requests and takes faults you switch on: slow answers, an outage, a rate limit, a new model version. `tools/measure.py <lab>` runs the lab's traffic against it and prints the numbers; `lab.py check` runs the same tool. Times move by a few milliseconds between laptops; counts do not, except the refusals of lab 3.2 before the fix, which depend on the speed of your machine.
 
 ## The case study
 
@@ -92,11 +92,11 @@ Synthetic and deterministic; "today" in the tests is Sunday 1 November 2026. No 
 
 | Part | Where | Contents |
 |---|---|---|
-| The service | `labs/kit/base/src/hajz/` | 18 modules: an HTTP surface without a framework, validation, the booking service, policy, pricing, time slots, SQLite storage, audit, notices in Arabic and English, a monthly report |
+| The service | `labs/kit/base/src/booking/` | 18 modules: an HTTP surface without a framework, validation, the booking service, policy, pricing, time slots, SQLite storage, audit, notices in Arabic and English, a monthly report |
 | The data | `seed.py` | 10 venues, 6 customers (an individual, companies, a charity, a government body), 14 bookings |
 | The rules | `docs/tariff.md` | weekend and peak surcharges, discounts, a cleaning fee, VAT, the deposit, the refund table |
 | The tests | `labs/kit/base/tests/` | 77 tests |
-| Hajz Assist | `labs/kit/overlay/assist/` | the integration service, its stand-in model, the measuring tool, stub recordings and the contract-check fixture |
+| The booking assistant | `labs/kit/overlay/assist/` | the integration service, its stand-in model, the measuring tool, stub recordings and the contract-check fixture |
 | The lab states | `labs/kit/states.py`, `features.py`, `overlay/` | each lab's start as commits on top of `main` |
 
 Roles: the product owner, the maintainer and tech lead, the security engineer, the platform engineer.
@@ -110,10 +110,10 @@ uv run labs/solutions/S2_1.py       # one lab
 uv run labs/solutions/run_all.py    # all sixteen
 ```
 
-`solutions/answer_key.md` lists every planted problem, the lab that finds it and the numbers each solution run prints. The solutions use the recorded models and the stand-in model; `solutions/assist_fixes.py` holds the changes of the Hajz Assist labs.
+`solutions/answer_key.md` lists every planted problem, the lab that finds it and the numbers each solution run prints. The solutions use the recorded models and the stand-in model; `solutions/assist_fixes.py` holds the changes of the booking-assistant labs.
 
 ## Capstone and pre-work
 
-`capstone/` holds the brief, the README template and three requests for Hajz Assist to choose from. `prework/` holds the code-reading drills (predict the output, Parsons problems) to do before Day 1.
+`capstone/` holds the brief, the README template and three requests for the booking assistant to choose from. `prework/` holds the code-reading drills (predict the output, Parsons problems) to do before Day 1.
 
 **Windows and long folder paths.** If a tool fails with "The filename or extension is too long", keep the virtual environment in a short folder: set `UV_PROJECT_ENVIRONMENT` to a short path before the first `uv run`.

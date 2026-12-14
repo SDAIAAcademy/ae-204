@@ -1,7 +1,7 @@
 """Contract checks call the hosted model. They do not run with a plain `uv run pytest`:
 
     uv run pytest -m contract                               # the pinned version (assist.json)
-    HAJZ_CONTRACT_MODEL=m-2026-11 uv run pytest -m contract  # a version you are thinking of moving to
+    BOOKING_CONTRACT_MODEL=m-2026-11 uv run pytest -m contract  # a version you are thinking of moving to
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from hajz.assist.standin import Faults, StandIn
+from booking.assist.standin import Faults, StandIn
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -19,7 +19,7 @@ def pytest_configure(config: pytest.Config) -> None:
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    if "contract" in (config.getoption("-m") or "") or os.environ.get("HAJZ_CONTRACT_MODEL"):
+    if "contract" in (config.getoption("-m") or "") or os.environ.get("BOOKING_CONTRACT_MODEL"):
         return
     skip = pytest.mark.skip(reason="a contract check calls the hosted model: run it with uv run pytest -m contract")
     for item in items:

@@ -23,12 +23,12 @@ git diff --stat v1.4.0 HEAD</code></pre>
   <div class="step">
     <h3>Reproduce the ticket with a failing test <span class="min">5 min</span></h3>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest</code></pre>
-    <p>All tests pass, and the ticket is still true. Turn the ticket into a test in a new file, <code>tests/test_regression_0412.py</code>: the venue, the customer kind, the slot and the hire the ticket expects, in halalas. Call <code>quote</code> from <code>hajz.pricing</code> directly and check its <code>base</code>.</p>
+    <p>All tests pass, and the ticket is still true. Turn the ticket into a test in a new file, <code>tests/test_regression_0412.py</code>: the venue, the customer kind, the slot and the hire the ticket expects, in halalas. Call <code>quote</code> from <code>booking.pricing</code> directly and check its <code>base</code>.</p>
     <pre class="code" data-file="tests/test_regression_0412.py"><code class="language-python">from datetime import datetime
-from hajz import seed
-from hajz.models import CustomerKind
-from hajz.pricing import quote
-from hajz.timeslots import Slot
+from booking import seed
+from booking.models import CustomerKind
+from booking.pricing import quote
+from booking.timeslots import Slot
 
 PADEL = seed.VENUES[4]  # V-05, SAR 90 an hour
 
@@ -58,7 +58,7 @@ git bisect reset</code></pre>
 
   <div class="step">
     <h3>Fix, check and commit <span class="min">5 min</span></h3>
-    <p>Now the cause is known and the fix is one line with a test: this is when fixing forward is safe. Fix the line in <code>src/hajz/pricing.py</code> by hand. Keep your test: it is now the regression test of the ticket.</p>
+    <p>Now the cause is known and the fix is one line with a test: this is when fixing forward is safe. Fix the line in <code>src/booking/pricing.py</code> by hand. Keep your test: it is now the regression test of the ticket.</p>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest
 git add -A
 git commit -m "Charge half hours again (ticket 0412)"

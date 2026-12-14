@@ -6,7 +6,7 @@
 
   <h2>What you need</h2>
   <ul>
-    <li>The workspace; the lab starts from <code>start/3.3</code>: Hajz with Hajz Assist, the cache module <code>src/hajz/assist/cache.py</code> (<code>NoCache</code>, <code>DictCache</code>, <code>key_for</code>, <code>make_cache</code>) and the gateway <code>src/hajz/assist/gateway.py</code> with its table <code>ROUTES</code></li>
+    <li>The workspace; the lab starts from <code>start/3.3</code>: the booking service with the booking assistant, the cache module <code>src/booking/assist/cache.py</code> (<code>NoCache</code>, <code>DictCache</code>, <code>key_for</code>, <code>make_cache</code>) and the gateway <code>src/booking/assist/gateway.py</code> with its table <code>ROUTES</code></li>
     <li>The measurement sends 120 requests and moves the model from m-2026-09 to m-2026-10 after the 60th; then it streams one reply of 12 pieces, 40 ms apart, directly and through the gateway</li>
     <li>AI policy: full. Use Sanad or your own coding agent if you like; you own and explain every line</li>
   </ul>
@@ -42,7 +42,7 @@ uv run python tools/measure.py 3.3</code></pre>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 3.3
 uv run pytest
 git add -A
-git commit -m "Assist: cache by normalised text and versions; no buffering on the stream route"
+git commit -m "Booking assistant: cache by normalised text and versions; no buffering on the stream route"
 uv run ../lab.py check 3.3</code></pre>
     <p>The first byte through the gateway should now arrive in about 90 ms, and the stream should still arrive whole.</p>
   </div>

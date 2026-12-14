@@ -1,7 +1,7 @@
 [project]
-name = "hajz"
+name = "booking-service"
 version = "1.4.0"
-description = "Hajz: venue booking for Sahat Digital Services Unit (synthetic teaching repository)"
+description = "Venue booking service of a city's digital-services unit (synthetic teaching repository)"
 requires-python = ">=3.11"
 dependencies = [
     "jinja2==3.1.2",
@@ -33,11 +33,11 @@ src = ["src", "tests"]
 select = ["E", "F", "I", "B"]
 
 [tool.ruff.lint.per-file-ignores]
-"src/hajz/seed.py" = ["E501"]
+"src/booking/seed.py" = ["E501"]
 "tests/*.py" = ["E501"]
 "tools/*.py" = ["E501"]
 
 [tool.mypy]
 mypy_path = "src"
-packages = ["hajz"]
+packages = ["booking"]
 strict = true

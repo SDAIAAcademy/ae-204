@@ -1,12 +1,12 @@
 <article class="lab" data-lab="2.3">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>The portal waits 800 milliseconds for Hajz Assist; Assist waits up to 5 seconds for the model. Measure the requests the portal abandons and the drafts written after it has gone. Then read the caller's deadline from its header, derive each timeout from the time left, pass the deadline to the model, and write nothing once the caller has gone. Measure again.</p>
+    <p>The portal waits 800 milliseconds for the booking assistant, which waits up to 5 seconds for the model. Measure the requests the portal abandons and the drafts written after it has gone. Then read the caller's deadline from its header, derive each timeout from the time left, pass the deadline to the model, and write nothing once the caller has gone. Measure again.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The workspace; the lab starts from <code>start/2.3</code>: Hajz with Hajz Assist (<code>src/hajz/assist/</code>, described in <code>docs/assist.md</code>), its stand-in model and <code>tools/measure.py</code></li>
+    <li>The workspace; the lab starts from <code>start/2.3</code>: the booking service with the booking assistant (<code>src/booking/assist/</code>, described in <code>docs/assist.md</code>), its stand-in model and <code>tools/measure.py</code></li>
     <li><code>deadline.py</code>, complete: <code>Deadline.from_header</code>, <code>left()</code> in seconds (infinite without a header), <code>header()</code> and <code>DeadlineExceeded</code>. The stand-in honours <code>X-Deadline-Ms</code>: it stops at that budget and answers 504</li>
     <li>AI policy: full. Use Sanad or your own coding agent if you like; read every line it writes before you measure, and be ready to explain where each millisecond goes</li>
   </ul>
@@ -20,7 +20,7 @@ uv run python tools/measure.py 2.3</code></pre>
 
   <div class="step">
     <h3>Find the hop that outlives its caller <span class="min">4 min</span></h3>
-    <p>Open <code>Assist.route</code> in <code>service.py</code> and follow the POST to the model call in <code>Extractor.run</code>. Which timeout does the model call get, where does it come from, and what happens to the portal's header? Then follow the answer of a slow call: what does <code>Extractor.run</code> do with it after the portal has given up?</p>
+    <p>Open <code>BookingAssistant.route</code> in <code>service.py</code> and follow the POST to the model call in <code>Extractor.run</code>. Which timeout does the model call get, where does it come from, and what happens to the portal's header? Then follow the answer of a slow call: what does <code>Extractor.run</code> do with it after the portal has given up?</p>
   </div>
 
   <div class="step">
@@ -46,14 +46,14 @@ uv run python tools/measure.py 2.3</code></pre>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 2.3
 uv run pytest
 git add -A
-git commit -m "Assist: one deadline down the chain, no write after the caller has gone"
+git commit -m "Booking assistant: one deadline down the chain, no write after the caller has gone"
 uv run ../lab.py check 2.3</code></pre>
     <p>The check wants at least one 504 among the answers, at most one orphan draft, at most 300 ms of model time after the callers gave up, at least one model call stopped at its deadline, and every test green.</p>
   </div>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>Give the model call a share of the time left instead of all of it, for example 60%, and measure what changes. Which numbers in the table move, and which do not? What could Assist do with the time it kept back?</p>
+    <p>Give the model call a share of the time left instead of all of it, for example 60%, and measure what changes. Which numbers in the table move, and which do not? What could the booking assistant do with the time it kept back?</p>
   </div>
 
   <h2>Check yourself</h2>

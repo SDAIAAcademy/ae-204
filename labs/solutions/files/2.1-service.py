@@ -1,4 +1,4 @@
-"""The HTTP API of Hajz Assist, used by the citizen portal and the staff app (lab 2.1).
+"""The HTTP API of the booking assistant, used by the citizen portal and the staff app (lab 2.1).
 
     POST /v1/booking-requests      {"text": ..., "customer": ...}  ->  201 and the draft
     GET  /v1/booking-requests/<id>                                ->  200 and the draft
@@ -29,7 +29,7 @@ from .store import AssistStore
 
 Answer = tuple[int, dict[str, str], dict[str, Any]]
 MAX_TEXT = 2000
-log = logging.getLogger("hajz.assist")
+log = logging.getLogger("booking.assist")
 
 
 class ApiError(Exception):
@@ -54,7 +54,7 @@ def read_text(body: bytes) -> tuple[str, str | None]:
     return text, customer if isinstance(customer, str) else None
 
 
-class Assist:
+class BookingAssistant:
     def __init__(
         self, extractor: Extractor, queue: Queue, settings: Callable[[], Settings], store: AssistStore
     ) -> None:
@@ -115,7 +115,7 @@ class Assist:
         raise ApiError(404, "not_found", f"no route {method} {path}")
 
 
-def serve(assist: Assist, port: int = 8090) -> None:
+def serve(assist: BookingAssistant, port: int = 8090) -> None:
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -141,7 +141,7 @@ def serve(assist: Assist, port: int = 8090) -> None:
             return
 
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"Hajz Assist listens on http://127.0.0.1:{port}")
+    print(f"The booking assistant listens on http://127.0.0.1:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

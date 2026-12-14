@@ -1,18 +1,18 @@
 # Capstone: harden one model-backed integration
 
-You take one request for Hajz Assist from idea to a change that holds up under faults, you
+You take one request for the booking assistant from idea to a change that holds up under faults, you
 measure it before and after, and you defend it live: eight minutes, then four minutes of
 questions. A coding agent may write code and tests with you; you own every merged line and
 every number in your README.
 
 ## Choose a request
 
-Three requests are in [`hajz-REQUESTS.md`](hajz-REQUESTS.md): a notification to the portal, a
+Three requests are in [`booking-assistant-REQUESTS.md`](booking-assistant-REQUESTS.md): a notification to the portal, a
 second model during an outage, and a streamed summary for staff. Choose one. An approved
 open-source service that calls a model is the fourth option: agree the issue with your trainer
 by the end of Day 4.
 
-Start from your lab workspace: make a branch from the tag `start/2.1` (Hajz Assist as it was
+Start from your lab workspace: make a branch from the tag `start/2.1` (the booking assistant as it was
 before the labs) and bring in what your request needs from your own lab branches of Days 2 to
 4 (`work/2.1` to `work/4.3`); combining them is part of the work. Then copy the repository into a public repository of your own, or open a pull
 request to the approved project.

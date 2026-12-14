@@ -1,6 +1,6 @@
 """When to try a failed call again, how long to wait first, and how many retries we can afford (lab 2.4).
 
-Three layers can retry the same failure: the portal that calls Assist, Assist's own handler,
+Three layers can retry the same failure: the portal that calls the booking assistant, its own handler,
 and the model client. `POLICIES` says what each layer does.
 """
 

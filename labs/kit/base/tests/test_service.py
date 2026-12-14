@@ -2,9 +2,9 @@ from datetime import date, datetime
 
 import pytest
 
-from hajz.errors import Conflict, NotFound, PolicyError
-from hajz.models import Status
-from hajz.validation import BookingRequest
+from booking.errors import Conflict, NotFound, PolicyError
+from booking.models import Status
+from booking.validation import BookingRequest
 
 
 def request(venue="V-05", customer="C-02", day=10, start=10, end=12, attendees=4) -> BookingRequest:

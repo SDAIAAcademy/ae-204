@@ -74,8 +74,8 @@
     }
   ],
   "case_study": {
-    "name": "Sahat Digital Services Unit",
-    "summary": "Sahat Digital Services Unit is a fictional government unit that runs Hajz, the venue-booking service for a city's public halls, sports courts and meeting rooms: a Python code base with pricing, refund and booking rules, seeded defects, a vulnerable dependency and a stale README. This year it adds Hajz Assist, which turns a booking request written in Arabic or English into a draft booking with a hosted language model. In the labs that model is a local stand-in with faults injected on purpose (slow, failing, rate-limited, changed by its provider), so every number is measured on a laptop with no key. Coding agents are the everyday tool, with Sanad, a small open coding agent shipped with the course; all data is synthetic and every commit id is the same on every machine."
+    "name": "The booking service of a city's digital-services unit",
+    "summary": "A fictional digital-services unit of a city government (the case organisation) runs the booking service for the city's public halls, sports courts and meeting rooms: a Python code base with pricing, refund and booking rules, seeded defects, a vulnerable dependency and a stale README. This year the digital-services unit adds the booking assistant, which turns a booking request written in Arabic or English into a draft booking with a hosted language model. In the labs that model is a local stand-in with faults injected on purpose (slow, failing, rate-limited, changed by its provider), so every number is measured on a laptop with no key. Coding agents are the everyday tool, with Sanad, a small open coding agent shipped with the course; all data is synthetic and every commit id is the same on every machine."
   },
   "format": "intensive",
   "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -280,7 +280,7 @@
           "lab": {
             "id": "2.1",
             "title": "A contract the callers can rely on",
-            "summary": "Make the Assist endpoint pass eight contract cases: client errors as 4xx, server faults as 5xx with Retry-After, no stack traces, and version identifiers in every answer.",
+            "summary": "Make the booking assistant's endpoint pass eight contract cases: client errors as 4xx, server faults as 5xx with Retry-After, no stack traces, and version identifiers in every answer.",
             "minutes": 25,
             "href": "D2_1_contract_callers_rely.html",
             "steps": [
@@ -305,7 +305,7 @@
                 "minutes": 4
               }
             ],
-            "stretch": "Add the case of a model that answers 429 to Assist, and decide what Assist answers its own caller"
+            "stretch": "Add the case of a model that answers 429 to the booking assistant, and decide what it answers its own caller"
           },
           "summary": "What a caller may do with each status code, error bodies without internals, and ids in every answer"
         },
@@ -801,7 +801,7 @@
     }
   ],
   "capstone": {
-    "summary": "One model-backed integration hardened end to end, on Hajz Assist with one of three supplied requests or on an approved open-source service, submitted as a public repository or pull request with contract and fault tests, a pipeline and a README that reports results measured before and after under injected faults, followed by an eight-minute defence and four minutes of questions",
+    "summary": "One model-backed integration hardened end to end, on the booking assistant with one of three supplied requests or on an approved open-source service, submitted as a public repository or pull request with contract and fault tests, a pipeline and a README that reports results measured before and after under injected faults, followed by an eight-minute defence and four minutes of questions",
     "submission": "A public repository, or a pull request to an approved open-source project, that holds the change, its contract and fault tests, a contract check against the hosted (or stand-in) model, the pipeline results, and a README that reports the measured results before and after under the injected faults, with each design decision and its reason. Then an eight-minute live defence and four minutes of questions, in which the participant explains a diff the assessor selects and predicts what a fault scenario will report.",
     "talk_minutes": 8,
     "qa_minutes": 4,

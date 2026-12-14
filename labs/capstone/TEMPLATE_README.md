@@ -1,6 +1,6 @@
 # (the change, in one line)
 
-Request: (1, 2 or 3 of hajz-REQUESTS.md, or the open-source issue).
+Request: (1, 2 or 3 of booking-assistant-REQUESTS.md, or the open-source issue).
 Agent: (which one, or none). Model for the agent: (which one, hosted where).
 
 ## Criteria

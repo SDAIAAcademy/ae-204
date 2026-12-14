@@ -1,4 +1,4 @@
-"""Command line: python -m hajz serve | seed | venues | quote."""
+"""Command line: python -m booking serve | seed | venues | quote."""
 
 from __future__ import annotations
 
@@ -8,14 +8,14 @@ from datetime import datetime
 
 from . import config, seed
 from .api import Api, quote_json
-from .errors import HajzError
+from .errors import BookingError
 from .service import BookingService
 from .store import Store
 from .validation import BookingRequest
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="hajz", description="Hajz venue booking")
+    parser = argparse.ArgumentParser(prog="booking", description="Venue booking service")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve", help="start the local HTTP server")
     commands.add_parser("seed", help="fill an empty database with the synthetic data")
@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         try:
             price = service.quote(request)
-        except HajzError as error:
+        except BookingError as error:
             print(f"{error.code}: {error.message}", file=sys.stderr)
             return 2
         for name, value in quote_json(price).items():

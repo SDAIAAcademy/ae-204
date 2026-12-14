@@ -1,6 +1,6 @@
-"""The legacy request parser: rules written for the English web form, years before Assist.
+"""The legacy request parser: rules written for the English web form, years before the booking assistant.
 
-It is part of the Hajz monolith and every caller depends on its output today. Lab 4.3 moves
+It is part of the booking-service monolith and every caller depends on its output today. Lab 4.3 moves
 traffic from it to the model path, slice by slice, behind a facade.
 """
 

@@ -21,5 +21,5 @@ put(repo, "tests/assist/test_schema.py", reference("2.2-test_schema.py"))
 after = numbers()
 assert after["invalid"] == 0 and after["review"] == 2 and after["drafts"] == 118 and after["calls"] == 129, after
 print("after: ", after)
-commit(repo, "Assist: validate model output before writing; one repair, then the review queue")
+commit(repo, "Booking assistant: validate model output before writing; one repair, then the review queue")
 finish(repo, "2.2")

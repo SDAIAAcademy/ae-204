@@ -1,13 +1,13 @@
 <!-- ======================= OPENING ======================= -->
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>The last teaching day. Days 2 and 3 made Hajz Assist hold up under faults: a contract callers can rely on, deadlines, retries with a budget, a durable queue, limits, caching, settings and secrets. Today is about changing a service that callers already depend on: the provider changes the model under you, every change passes one gate, the old parser is replaced in slices, and when a regression reaches production you stop the harm before you look for the cause. Tomorrow is the capstone.</p></aside>
+  <aside class="notes"><p>The last teaching day. Days 2 and 3 made the booking assistant hold up under faults: a contract callers can rely on, deadlines, retries with a budget, a durable queue, limits, caching, settings and secrets. Today is about changing a service that callers already depend on: the provider changes the model under you, every change passes one gate, the old parser is replaced in slices, and when a regression reaches production you stop the harm before you look for the cause. Tomorrow is the capstone.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="review-day-3" data-lo="LO5">
   <div class="kicker">Review of Day 3</div>
   <h2>What should the cache key hold?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
-    <p class="lead">The Assist cache was keyed by the raw request text. Of 120 requests it answered 32 from the cache, 15 of them with answers of the old model version after the team moved to a new one. What should the key be?</p>
+    <p class="lead">The booking assistant's cache was keyed by the raw request text. Of 120 requests it answered 32 from the cache, 15 of them with answers of the old model version after the team moved to a new one. What should the key be?</p>
     <div class="opts">
       <div class="opt" data-why="An expiry shortens the window, but old-version answers are still served inside it, and repeats typed differently still miss">The raw text, with every entry expiring after one hour</div>
       <div class="opt" data-ok>A hash of the normalised text, the model version and the prompt version</div>
@@ -21,7 +21,7 @@
 
 <section class="slide" data-label="Today" id="change-a-live-service" data-lo="LO6">
   <div class="kicker">Where today sits</div>
-  <h2>Callers depend on Assist now, so every change must keep their contract</h2>
+  <h2>Callers depend on the booking assistant now, so every change must keep their contract</h2>
   <div class="flow">
     <div class="step c-teal"><b>Check the provider</b>the model can change under you: pin it and test the contract</div>
     <div class="arrow">→</div>
@@ -46,7 +46,7 @@
     <div class="card c-teal"><h4>Stub test</h4><p class="small mb0">Replays answers recorded once. Every push, under a second, no key. True on the day of the recording.</p></div>
     <div class="card c-coral"><h4>Contract check</h4><p class="small mb0">Calls the hosted model, on a schedule and before a version change. Costs calls. True today.</p></div>
   </div>
-  <aside class="notes"><p>Both are needed, for different questions. The stub test asks: did our code change? The contract check asks: did the provider change? A stub can never answer the second question, because it only knows what it was told on the day of the recording. In Hajz the stubs are tests/assist with recordings.json; the contract checks will live in tests/contract.</p></aside>
+  <aside class="notes"><p>Both are needed, for different questions. The stub test asks: did our code change? The contract check asks: did the provider change? A stub can never answer the second question, because it only knows what it was told on the day of the recording. In the booking service the stubs are tests/assist with recordings.json; the contract checks will live in tests/contract.</p></aside>
 </section>
 
 <section class="slide" data-label="Green on stubs" id="green-on-stubs" data-lo="LO6">
@@ -125,7 +125,7 @@ assert type(draft["hours"]) is int</code></pre>
     <div class="arrow">→</div>
     <div class="step c-purple"><b>4 · Pin</b>in one commit; watch the review queue</div>
   </div>
-  <aside class="notes"><p>In the lab the candidate is chosen with an environment variable, HAJZ_CONTRACT_MODEL, so the check can run against a version before anything in production points at it. Step 2 is the stretch of the lab: strip a fence, refuse text where a number belongs. Step 4 is the only one users notice, so it comes last and alone, with a metric to watch: the share of requests that go to review.</p></aside>
+  <aside class="notes"><p>In the lab the candidate is chosen with an environment variable, BOOKING_CONTRACT_MODEL, so the check can run against a version before anything in production points at it. Step 2 is the stretch of the lab: strip a fence, refuse text where a number belongs. Step 4 is the only one users notice, so it comes last and alone, with a metric to watch: the share of requests that go to review.</p></aside>
 </section>
 
 <section class="slide" data-label="Recording" id="record-from-the-pin" data-lo="LO6">
@@ -143,7 +143,7 @@ assert type(draft["hours"]) is int</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>What prevents a repeat?</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
-    <p class="lead">The stub tests pass on every push. Overnight the provider moved its "latest" alias, and by morning every Assist request was in the review queue. assist.json says "latest". What change prevents a repeat?</p>
+    <p class="lead">The stub tests pass on every push. Overnight the provider moved its "latest" alias, and by morning every request to the booking assistant was in the review queue. assist.json says "latest". What change prevents a repeat?</p>
     <div class="opts">
       <div class="opt" data-why="Puts a paid network call in every push, and the alias can still move between two pushes">Record the stubs again from "latest" before every push</div>
       <div class="opt" data-why="Stubs replay what was recorded; more of them cannot know what the provider will change next">Add stub tests for more shapes the model might send</div>
@@ -156,7 +156,7 @@ assert type(draft["hours"]) is int</code></pre>
 </section>
 
 <section class="slide lab" id="lab-4-1" data-auto="lab" data-lab="4.1">
-  <aside class="notes"><p>Starts from tag start/4.1: Hajz Assist with stub tests and recordings of m-2026-09, a contract fixture in tests/contract/conftest.py that starts the stand-in as the provider runs it today ("latest" is m-2026-11), and assist.json still on "latest". Expected: 80 passed and 4 skipped once the check exists; the contract check fails 4 of 4 on "latest", passes 4 of 4 when pinned, fails 4 of 4 with HAJZ_CONTRACT_MODEL=m-2026-11. On PowerShell the environment variable is set with $env:, and must be removed afterwards. Watch for checks that assert exact values, and for the pin written into the code instead of assist.json.</p></aside>
+  <aside class="notes"><p>Starts from tag start/4.1: the booking assistant with stub tests and recordings of m-2026-09, a contract fixture in tests/contract/conftest.py that starts the stand-in as the provider runs it today ("latest" is m-2026-11), and assist.json still on "latest". Expected: 80 passed and 4 skipped once the check exists; the contract check fails 4 of 4 on "latest", passes 4 of 4 when pinned, fails 4 of 4 with BOOKING_CONTRACT_MODEL=m-2026-11. On PowerShell the environment variable is set with $env:, and must be removed afterwards. Watch for checks that assert exact values, and for the pin written into the code instead of assist.json.</p></aside>
 </section>
 
 <!-- ======================= SESSION 2 ======================= -->
@@ -269,7 +269,7 @@ jobs:
 </section>
 
 <section class="slide lab" id="lab-4-2" data-auto="lab" data-lab="4.2">
-  <aside class="notes"><p>Starts from tag start/4.2, where Jinja2 is already at a fixed version, so the first run is green. This branch has no Hajz Assist: the pipeline is about the base service. The dependency audit needs the network and is the slow step; tell participants to wait for it once and not to cancel. Watch for commands without uv run, uv sync without --locked, and all checks in one step. Nobody needs an account on a hosting service.</p></aside>
+  <aside class="notes"><p>Starts from tag start/4.2, where Jinja2 is already at a fixed version, so the first run is green. This branch has no booking assistant: the pipeline is about the base service. The dependency audit needs the network and is the slow step; tell participants to wait for it once and not to cancel. Watch for commands without uv run, uv sync without --locked, and all checks in one step. Nobody needs an account on a hosting service.</p></aside>
 </section>
 
 <!-- ======================= SESSION 3 ======================= -->
@@ -305,7 +305,7 @@ jobs:
   <div class="kicker">The facade</div>
   <h2>Callers keep one address; the facade decides which path serves</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="src/hajz/assist/facade.py"><code class="language-python">ROUTING = {"en": 0.0, "ar": 0.0}
+    <pre class="code s" data-file="src/booking/assist/facade.py"><code class="language-python">ROUTING = {"en": 0.0, "ar": 0.0}
 SHADOW = False
 
 served = ("new"
@@ -433,7 +433,7 @@ served = ("new"
     <li>Keep the last good build ready to deploy</li>
     <li>Ticket 0412 touched pricing code only: no data changed shape</li>
   </ul>
-  <aside class="notes"><p>Expand-then-contract changes to a schema (add the new column, use it, remove the old one in a later release) keep rollback possible, and that is a design choice made before the incident. A feature switch is the fastest rollback of all, when the change sits behind one. For Hajz, the history since v1.4.0 touches the README, pricing, a docstring in store.py, comments in auth, docs and an example settings file: nothing in the data.</p></aside>
+  <aside class="notes"><p>Expand-then-contract changes to a schema (add the new column, use it, remove the old one in a later release) keep rollback possible, and that is a design choice made before the incident. A feature switch is the fastest rollback of all, when the change sits behind one. For the booking service, the history since v1.4.0 touches the README, pricing, a docstring in store.py, comments in auth, docs and an example settings file: nothing in the data.</p></aside>
 </section>
 
 <section class="slide" data-label="Reproduce" id="reproduce-first" data-lo="LO1">
@@ -484,7 +484,7 @@ git bisect reset</code></pre>
   <div class="cols cols-2">
     <div class="trace s">
       <div class="ev call"><b>1 to 3</b>read the ticket and <code>quote</code></div>
-      <div class="ev call"><b>4</b><code>git log --oneline -3 -- src/hajz/pricing.py</code></div>
+      <div class="ev call"><b>4</b><code>git log --oneline -3 -- src/booking/pricing.py</code></div>
       <div class="ev final"><b>final</b>"Split the peak surcharge calculation" is the most likely cause. Revert it.</div>
     </div>
     <div class="card c-coral flat"><h4>No test was run</h4><p class="small mb0">That commit changes no price. Reverting it fixes nothing and removes good work.</p></div>
@@ -538,6 +538,6 @@ git bisect reset</code></pre>
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
   <h2>Capstone: harden one model-backed integration, and show the numbers</h2>
-  <p class="lead">Take one of the three Hajz Assist requests, or an approved open-source service. Measure it before and after under injected faults, report the results in your README, and defend it: eight minutes, then four of questions.</p>
-  <aside class="notes"><p>The requests are in labs/capstone/hajz-REQUESTS.md. The submission is a public repository or a pull request to an approved project, with contract and fault tests, a pipeline that really ran, and a README that reports measured results before and after. A participant whose organisation does not allow a public repository tells the trainer today. A hosted model stays optional: the stand-in is enough for every measurement.</p></aside>
+  <p class="lead">Take one of the three booking-assistant requests, or an approved open-source service. Measure it before and after under injected faults, report the results in your README, and defend it: eight minutes, then four of questions.</p>
+  <aside class="notes"><p>The requests are in labs/capstone/booking-assistant-REQUESTS.md. The submission is a public repository or a pull request to an approved project, with contract and fault tests, a pipeline that really ran, and a README that reports measured results before and after. A participant whose organisation does not allow a public repository tells the trainer today. A hosted model stays optional: the stand-in is enough for every measurement.</p></aside>
 </section>

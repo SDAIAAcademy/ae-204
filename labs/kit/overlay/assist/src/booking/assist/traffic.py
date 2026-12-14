@@ -1,4 +1,4 @@
-"""Synthetic booking requests for Hajz Assist, written the way people type them.
+"""Synthetic booking requests for the booking assistant, written the way people type them.
 
 The list is generated from a fixed seed, so every machine gets the same requests in the same
 order. Customers are coded labels; no person, place or organisation is named. About a third
@@ -12,7 +12,7 @@ import random
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-# venue id: capacity (from the Hajz seed data)
+# venue id: capacity (from the booking-service seed data)
 CAPACITY = {
     "V-01": 300, "V-02": 180, "V-03": 80, "V-04": 30, "V-05": 8,
     "V-06": 24, "V-07": 12, "V-08": 20, "V-09": 35, "V-10": 500,

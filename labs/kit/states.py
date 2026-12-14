@@ -1,4 +1,4 @@
-"""Where every lab starts: the branches of the Hajz repository, as commits on top of main.
+"""Where every lab starts: the branches of the booking-service repository, as commits on top of main.
 
 A branch is (parent, commits); a commit is (author, message, operations); an operation is
 ("edits", list), ("overlay", folder under kit/overlay) or ("write", path, text). setup.py
@@ -15,12 +15,12 @@ AGENT_NOTE = "\n\nWritten by the coding agent Sanad; reviewed by nobody yet."
 
 AGENTS_MD = (PLATFORM, "Add AGENTS.md for coding agents", [("overlay", "agents")])
 JINJA_BUMP = (SECURITY, "Update Jinja2 to 3.1.6", [("edits", F.JINJA_FIX), ("edits", F.JINJA_LOCK)])
-ASSIST = (PLATFORM, "Add Hajz Assist: booking requests in people's words, read by a hosted model", [("overlay", "assist")])
+ASSIST = (PLATFORM, "Add the booking assistant: booking requests in people's words, read by a hosted model", [("overlay", "assist")])
 ARCHIVE = (
     MAINTAINER,
     "Add a monthly archive of the utilisation report" + AGENT_NOTE,
     [
-        ("write", "src/hajz/archive.py", F.ARCHIVE_MODULE),
+        ("write", "src/booking/archive.py", F.ARCHIVE_MODULE),
         ("write", "tests/test_archive.py", F.ARCHIVE_TEST),
         ("edits", F.ARCHIVE_ROUTE),
     ],
@@ -46,7 +46,7 @@ BRANCHES: dict[str, tuple[str, list[Commit]]] = {
                 PLATFORM,
                 "Send SMS reminders on the day before a booking" + AGENT_NOTE,
                 [
-                    ("write", "src/hajz/reminders.py", F.REMINDERS_MODULE),
+                    ("write", "src/booking/reminders.py", F.REMINDERS_MODULE),
                     ("write", "tests/test_reminders.py", F.REMINDERS_TEST),
                     ("edits", F.REMINDERS_DEPENDENCY),
                 ],

@@ -44,9 +44,9 @@ def at(hour: int) -> datetime:
 
 def answers() -> dict[str, object]:
     a, b, c = Slot(at(9), at(11)), Slot(at(10), at(12)), Slot(at(11), at(12))
-    values = {"HAJZ_PORT": "8080"}
+    values = {"BOOKING_PORT": "8080"}
     try:
-        int(values.get("HAJZ_STAFF_KEY", ""))
+        int(values.get("BOOKING_STAFF_KEY", ""))
         p6 = "no exception"
     except ValueError as error:
         p6 = f"the third line raises ValueError: {error}"

@@ -12,5 +12,5 @@ put(repo, "tests/assist/test_service.py", reference("2.1-test_service.py"))
 after = sh("uv run python tools/measure.py 2.1", repo)
 assert "8 of 8 contract cases pass" in after, after
 print("after: ", after.splitlines()[-1])
-commit(repo, "Assist: status codes callers can act on, request ids and versions in every answer")
+commit(repo, "Booking assistant: status codes callers can act on, request ids and versions in every answer")
 finish(repo, "2.1")

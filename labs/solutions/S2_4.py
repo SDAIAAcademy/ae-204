@@ -20,5 +20,5 @@ apply(repo, "2.4")
 after = numbers()
 assert after["outage_calls"] <= 40 and after["rejected_calls"] == 10 and after["partial_ok"] >= 190 and after["burst"] <= 40, after
 print("after: ", after)
-commit(repo, "Assist: retry in one layer only, with backoff, jitter and a budget")
+commit(repo, "Booking assistant: retry in one layer only, with backoff, jitter and a budget")
 finish(repo, "2.4")

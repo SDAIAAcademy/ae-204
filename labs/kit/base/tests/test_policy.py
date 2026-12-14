@@ -2,11 +2,11 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from hajz import seed
-from hajz.errors import PolicyError
-from hajz.models import Booking, CustomerKind, Status
-from hajz.policy import check_booking, refund_for
-from hajz.timeslots import Slot
+from booking import seed
+from booking.errors import PolicyError
+from booking.models import Booking, CustomerKind, Status
+from booking.policy import check_booking, refund_for
+from booking.timeslots import Slot
 
 NOW = seed.TODAY
 HALL = seed.VENUES[0]

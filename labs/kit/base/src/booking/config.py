@@ -31,9 +31,9 @@ def read_env_file(path: Path) -> dict[str, str]:
 def load(env_file: Path | None = None) -> Settings:
     """The environment wins over the file, so a deployment never depends on a file."""
     values = read_env_file(env_file or Path(".env"))
-    values.update({k: v for k, v in os.environ.items() if k.startswith("HAJZ_")})
+    values.update({k: v for k, v in os.environ.items() if k.startswith("BOOKING_")})
     return Settings(
-        database=values.get("HAJZ_DB", "hajz.sqlite"),
-        staff_key=values.get("HAJZ_STAFF_KEY", ""),
-        port=int(values.get("HAJZ_PORT", "8080")),
+        database=values.get("BOOKING_DB", "booking.sqlite"),
+        staff_key=values.get("BOOKING_STAFF_KEY", ""),
+        port=int(values.get("BOOKING_PORT", "8080")),
     )

@@ -1,4 +1,4 @@
-"""A stand-in for the hosted language model behind Hajz Assist, with faults you switch on.
+"""A stand-in for the hosted language model behind the booking assistant, with faults you switch on.
 
 It speaks the chat-completions shape over HTTP on this machine, needs no key from any
 provider and gives the same answer to the same request every time. It is a stand-in, not a

@@ -26,33 +26,33 @@
   <div class="callout warn small mt"><b>To pass:</b> 70% overall, 60% on the AI-off checkpoint and 60% on the capstone rubric.</div>
   <aside class="notes"><p>Say the policy out loud and say why: an engineer who cannot read the code cannot review what an agent wrote, so reading is assessed without help. The weights: AI-off checkpoint and exit check 25%, capstone 55%, live defence 20%. The policy comes from the course definition; it is not the trainer's choice.</p></aside>
 </section>
-<section class="slide" data-label="Case study" id="sahat-and-hajz">
+<section class="slide" data-label="Case study" id="case-booking-service">
   <div class="kicker">One case study all week</div>
-  <h2>Sahat Digital Services Unit, its booking service Hajz, and Hajz Assist</h2>
+  <h2>A city's digital-services unit, its booking service and the booking assistant</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Hajz <span class="ar">حجز</span></h4><p class="small mb0">Books a city's public halls, sports courts and meeting rooms by the hour. Python, about 2,000 lines with tests. Days 1 and 4.</p></div>
-    <div class="card c-coral"><h4>Hajz Assist</h4><p class="small mb0">Reads a booking request in Arabic or English with a hosted model and writes a draft for staff. Days 2 to 4.</p></div>
+    <div class="card c-teal"><h4>The booking service <span class="ar">خدمة الحجز</span></h4><p class="small mb0">Books a city's public halls, sports courts and meeting rooms by the hour. Python, about 2,000 lines with tests. Days 1 and 4.</p></div>
+    <div class="card c-coral"><h4>The booking assistant <span class="ar">مساعد طلبات الحجز</span></h4><p class="small mb0">Reads a booking request in Arabic or English with a hosted model and writes a draft for staff. Days 2 to 4.</p></div>
   </div>
   <div class="callout note mt"><b>The model is a stand-in</b> on your laptop: no key, the same answer every time, and faults you switch on.</div>
-  <aside class="notes"><p>A fictional government unit; everything is synthetic. Roles all week: the product owner, the maintainer and tech lead, the security engineer, the platform engineer. Hajz has what real repositories have: a README that is out of date, a pinned dependency with known vulnerabilities, no pipeline. Hajz Assist has what a first model integration usually has: no timeouts worth the name, retries everywhere, the key in a settings file. Do not list the planted problems: the labs find them. The stand-in speaks the chat-completions shape over HTTP; it makes the mistakes a model makes on a fixed share of requests, so a measured number is the same for everyone.</p></aside>
+  <aside class="notes"><p>A fictional digital-services unit of a city government (the case organisation); everything is synthetic. Roles all week: the product owner, the maintainer and tech lead, the security engineer, the platform engineer. The booking service has what real repositories have: a README that is out of date, a pinned dependency with known vulnerabilities, no pipeline. The booking assistant has what a first model integration usually has: no timeouts worth the name, retries everywhere, the key in a settings file. Do not list the planted problems: the labs find them. The stand-in speaks the chat-completions shape over HTTP; it makes the mistakes a model makes on a fixed share of requests, so a measured number is the same for everyone.</p></aside>
 </section>
 <section class="slide" data-label="Setup" id="workspace-setup">
   <div class="kicker">Lab environment</div>
   <h2>One command builds the workspace; every lab starts from its own tag</h2>
   <div class="cols cols-2">
     <ol class="bullets">
-      <li>The kit builds <code>hajz-labs</code>: the repository <code>hajz</code>, the agent <code>sanad.py</code>, the lab tool <code>lab.py</code>.</li>
+      <li>The kit builds <code>booking-labs</code>: the repository <code>booking-service</code>, the agent <code>sanad.py</code>, the lab tool <code>lab.py</code>.</li>
       <li>Each lab starts from a tag, <code>start/1.1</code> to <code>start/4.4</code>. <b>No lab needs an earlier one.</b></li>
       <li>No key is needed: the stand-in model and a recorded agent run on your laptop.</li>
     </ol>
     <pre class="code s" data-file="terminal"><code class="language-bash">git --version
 uv --version
 uv run labs/kit/setup.py
-cd ../hajz-labs/hajz
+cd ../booking-labs/booking-service
 uv run ../lab.py start 1.1
 uv run pytest</code></pre>
   </div>
-  <aside class="notes"><p>Make everyone run this now. The last command prints "1 failed, 77 passed": that failing test is lab 1.1. Commit ids are the same on every machine because the kit fixes authors and dates; main is at 52051e9. A hosted model is optional for the agent; nobody uses a real model API in the integration labs. Typical problems: uv missing (install it from its documentation page), a company proxy that blocks package downloads (use a phone hotspot for the first sync; afterwards the labs work offline, except the dependency audits of labs 1.3, 1.4 and 4.2).</p></aside>
+  <aside class="notes"><p>Make everyone run this now. The last command prints "1 failed, 77 passed": that failing test is lab 1.1. Commit ids are the same on every machine because the kit fixes authors and dates; main is at 4be69d7. A hosted model is optional for the agent; nobody uses a real model API in the integration labs. Typical problems: uv missing (install it from its documentation page), a company proxy that blocks package downloads (use a phone hotspot for the first sync; afterwards the labs work offline, except the dependency audits of labs 1.3, 1.4 and 4.2).</p></aside>
 </section>
 <section class="slide" id="agenda" data-auto="agenda"></section>
 
@@ -86,13 +86,13 @@ uv run pytest</code></pre>
     <div class="step c-purple"><b>store.py</b>SQL</div>
   </div>
   <div class="callout tip mt"><b>Write each hop down:</b> file, function, what it does with <i>this</i> request.</div>
-  <aside class="notes"><p>This is docs/architecture.md of Hajz as a picture. Demonstrate with GET /venues/V-07/availability, not with POST /bookings, which is the lab: Api.handle matches the route, availability parses the date, the service asks is_holiday, then _taken, then free_slots. Write three hops on the board in the format of the lab's trace file.</p></aside>
+  <aside class="notes"><p>This is docs/architecture.md of the booking service as a picture. Demonstrate with GET /venues/V-07/availability, not with POST /bookings, which is the lab: Api.handle matches the route, availability parses the date, the service asks is_holiday, then _taken, then free_slots. Write three hops on the board in the format of the lab's trace file.</p></aside>
 </section>
 <section class="slide" data-label="Predicting" id="predict-before-you-run" data-lo="LO1">
   <div class="kicker">Technique 2 · Predicting output</div>
   <h2>Predict the result on paper before you run the code</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="src/hajz/pricing.py"><code class="language-python">DEPOSIT_BP = 2000  # 20%
+    <pre class="code s" data-file="src/booking/pricing.py"><code class="language-python">DEPOSIT_BP = 2000  # 20%
 MIN_DEPOSIT = 10000
 
 def pct(amount: int, basis_points: int) -> int:
@@ -134,7 +134,7 @@ tests/test_policy.py:72: AssertionError
   <div class="kicker">Technique 4 · Reading a diff</div>
   <h2>A diff answers three questions before you read a single line of logic</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="git diff --stat, then git diff"><code class="language-diff"> src/hajz/policy.py | 2 +-
+    <pre class="code s" data-file="git diff --stat, then git diff"><code class="language-diff"> src/booking/policy.py | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 @@ def refund_for(booking, customer_kind, now):
@@ -245,14 +245,14 @@ def test_no_price_is_negative(
     price = quote(venue, kind, when, people)
     assert price.total >= 0</code></pre>
     <table class="t small">
-      <tr><th>Where properties come from</th><th>On Hajz</th></tr>
+      <tr><th>Where properties come from</th><th>On the booking service</th></tr>
       <tr><td>A sentence of the request</td><td>no price is negative</td></tr>
       <tr><td>A rule of the tariff</td><td>a government body pays only the cleaning fee</td></tr>
       <tr><td>An order between cases</td><td>a charity never pays more than a company</td></tr>
     </table>
   </div>
   <div class="callout warn mt"><b>Not from the code.</b> A property that repeats the code's formula passes on wrong code.</div>
-  <aside class="notes"><p>The library is Hypothesis; given takes strategies that describe the inputs: any of the ten venues, any of the four customer kinds, any slot on the half-hour grid, 1 to 500 attendees. The four sources in the table are four properties a team could write for the pricing rules of Hajz. A property is also how Day 2 checks model output: whatever the model says, the draft must fit the schema. On Day 4 the contract check states what must hold for every answer of the hosted model.</p></aside>
+  <aside class="notes"><p>The library is Hypothesis; given takes strategies that describe the inputs: any of the ten venues, any of the four customer kinds, any slot on the half-hour grid, 1 to 500 attendees. The four sources in the table are four properties a team could write for the pricing rules of the booking service. A property is also how Day 2 checks model output: whatever the model says, the draft must fit the schema. On Day 4 the contract check states what must hold for every answer of the hosted model.</p></aside>
 </section>
 <section class="slide" data-label="Checkpoint" id="check-tests-first" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
@@ -289,7 +289,7 @@ def test_no_price_is_negative(
     <div class="callout tip"><b>Highest wins.</b> A change takes the highest tier of anything it touches.</div>
     <div class="callout warn"><b>Not by title.</b> "Simplify", "tidy" and "no change in behaviour" are claims. The file list is a fact.</div>
   </div>
-  <aside class="notes"><p>Writing a change takes an agent minutes; reading it takes a person as long as before, so reading everything with the same care means reading nothing with enough. This is the first section of docs/review-checklist.md in the lab's start state, written by the maintainer for Hajz. The tiers of another team will name other things; the method is the same: a short list of what is expensive to get wrong here. On Hajz, money means pricing, deposits and refunds, and personal data means names and phone numbers of customers.</p></aside>
+  <aside class="notes"><p>Writing a change takes an agent minutes; reading it takes a person as long as before, so reading everything with the same care means reading nothing with enough. This is the first section of docs/review-checklist.md in the lab's start state, written by the maintainer for the booking service. The tiers of another team will name other things; the method is the same: a short list of what is expensive to get wrong here. On the booking service, money means pricing, deposits and refunds, and personal data means names and phone numbers of customers.</p></aside>
 </section>
 <section class="slide" data-label="Checklist" id="nine-questions" data-lo="LO2">
   <div class="kicker">The review checklist</div>
@@ -305,7 +305,7 @@ def test_no_price_is_negative(
   <div class="kicker">Question 6 at work</div>
   <h2>Some findings exist only for a reader who knows the service</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="git diff: src/hajz/reminders.py (pr/2)"><code class="language-diff">+audit.record(
+    <pre class="code s" data-file="git diff: src/booking/reminders.py (pr/2)"><code class="language-diff">+audit.record(
 +    store, now, "system", "created",
 +    booking.id,
 +    f"reminder to {customer.name}"
@@ -345,7 +345,7 @@ def test_no_price_is_negative(
     </div>
     <div class="callout tip why"><b>Why.</b> A change takes the highest tier of anything it touches, and a new dependency is on the high list, whatever the title says.</div>
   </div>
-  <aside class="notes"><p>Answer: high. Then ask what the reviewer does with question 8: is the dependency needed for a tidy-up at all, is it pinned, is it in every dependency file, does the audit know it, and did the maintainer agree? The context file of Hajz says no new dependency without the maintainer's agreement.</p></aside>
+  <aside class="notes"><p>Answer: high. Then ask what the reviewer does with question 8: is the dependency needed for a tidy-up at all, is it pinned, is it in every dependency file, does the audit know it, and did the maintainer agree? The context file of the booking service says no new dependency without the maintainer's agreement.</p></aside>
 </section>
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
   <aside class="notes"><p>Starts from tag start/1.3 with the checklist and three branches. No agent runs and no scanner is needed (the stretch uses both). Participants tend to start with pr/1 because it is first and long; the steps put it last on purpose. All three branches pass their tests: 77, 78 and 77. The check wants four of the five seeded problems named, in the section of the right pull request. Do not show the reference review before the debrief.</p></aside>
@@ -358,7 +358,7 @@ def test_no_price_is_negative(
   <div class="kicker">Security of generated code</div>
   <h2>Generated code is plausible first: it looks like code that exists, insecure habits included</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="src/hajz/archive.py (by an agent)"><code class="language-python">ARCHIVE_TOKEN = "hajz-archive-3f9c..."
+    <pre class="code s" data-file="src/booking/archive.py (by an agent)"><code class="language-python">ARCHIVE_TOKEN = "booking-archive-3f9c..."
 
 def archive_month(store, year, month,
                   label, folder):
@@ -424,7 +424,7 @@ def archive_month(store, year, month,
       <li>Read the <b>licence</b> too, with <code>pip-licenses</code></li>
     </ul>
   </div>
-  <aside class="notes"><p>The pin has been in Hajz since the first day; it is one of the things a real repository has. The count of five is what pip-audit reported when this course was written and may be higher now: participants trust the table on their screen. pip-audit needs the network. The lock file matters because it is what gets installed; a pin changed in one file of three is a common half-fix. The licence check is part of the same step in lab 1.4: Jinja2 and MarkupSafe are under BSD licences, so nothing is escalated, and the habit is what counts when an agent adds a package nobody chose.</p></aside>
+  <aside class="notes"><p>The pin has been in the booking service since the first day; it is one of the things a real repository has. The count of five is what pip-audit reported when this course was written and may be higher now: participants trust the table on their screen. pip-audit needs the network. The lock file matters because it is what gets installed; a pin changed in one file of three is a common half-fix. The licence check is part of the same step in lab 1.4: Jinja2 and MarkupSafe are under BSD licences, so nothing is escalated, and the habit is what counts when an agent adds a package nobody chose.</p></aside>
 </section>
 <section class="slide" data-label="Secrets" id="a-committed-secret" data-lo="LO2">
   <div class="kicker">Secrets in the history</div>
@@ -445,7 +445,7 @@ def archive_month(store, year, month,
   <div class="kicker">The limits of scanning</div>
   <h2>A clean scan means no known bad shape was found, and nothing more</h2>
   <table class="t small">
-    <tr><th>On Hajz today</th><th>Scanner</th><th>Audit</th><th>Reader</th></tr>
+    <tr><th>On the booking service today</th><th>Scanner</th><th>Audit</th><th>Reader</th></tr>
     <tr><td>Shell command with the caller's label (lab 1.4)</td><td>found</td><td></td><td>found</td></tr>
     <tr><td><code>ARCHIVE_TOKEN</code> in the code (lab 1.4)</td><td>found</td><td></td><td>found</td></tr>
     <tr><td><code>SMS_API_KEY</code> in the code (pr/2)</td><td><b>missed</b></td><td></td><td>found</td></tr>
@@ -489,6 +489,6 @@ def archive_month(store, year, month,
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
   <h2>Day 2: Contracts, deadlines and retries</h2>
-  <p class="lead">Tomorrow Hajz Assist calls a model that fails on purpose. You give it a contract callers can rely on, check every answer before it is written, and stop a retry storm.</p>
+  <p class="lead">Tomorrow the booking assistant calls a model that fails on purpose. You give it a contract callers can rely on, check every answer before it is written, and stop a retry storm.</p>
   <aside class="notes"><p>Nothing to install: the stand-in model is in the kit, and the labs start from tags start/2.1 to start/2.4. Participants who did not take AE-203 recently should reread its notes on calling a model from code: timeouts, structured output and retrying one call. Tomorrow builds on that client.</p></aside>
 </section>

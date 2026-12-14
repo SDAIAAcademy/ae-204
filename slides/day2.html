@@ -1,6 +1,6 @@
 <!-- ======================= OPENING ======================= -->
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Day 2 moves from the code base to the service boundary. Yesterday participants read, tested, reviewed and scanned changes to Hajz. Today Hajz Assist arrives: a service that other services call, and that calls a hosted model. The day answers four questions a caller asks: what does your answer mean, can I trust what you stored, how long will you take, and what happens when your model fails.</p></aside>
+  <aside class="notes"><p>Day 2 moves from the code base to the service boundary. Yesterday participants read, tested, reviewed and scanned changes to the booking service. Today the booking assistant arrives: a service that other services call, and that calls a hosted model. The day answers four questions a caller asks: what does your answer mean, can I trust what you stored, how long will you take, and what happens when your model fails.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="review-day-1" data-lo="LO2">
@@ -19,13 +19,13 @@
   <aside class="notes"><p>Answer: the third option. It is the pattern of the third pull request of the review lab, with other numbers. Link it to today: a status code, a schema and a deadline are contracts too, and today participants write them down as tests the callers can read.</p></aside>
 </section>
 
-<section class="slide" data-label="Today" id="meet-hajz-assist" data-lo="LO3">
+<section class="slide" data-label="Today" id="meet-booking-assistant" data-lo="LO3">
   <div class="kicker">Today</div>
-  <h2>Hajz Assist turns a request in people's words into a draft booking</h2>
+  <h2>The booking assistant turns a request in people's words into a draft booking</h2>
   <div class="flow">
     <div class="step c-teal"><b>Callers</b>the citizen portal and the staff app</div>
     <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Hajz Assist</b>an HTTP service with a SQLite store</div>
+    <div class="step c-cyan"><b>The booking assistant</b>an HTTP service with a SQLite store</div>
     <div class="arrow">→</div>
     <div class="step c-coral"><b>Hosted model</b>reads Arabic or English requests</div>
   </div>
@@ -33,7 +33,7 @@
     <div class="card c-purple"><h4>A stand-in model</h4><p class="small mb0">On your laptop, no key, the same answer every time, a real model's mistakes on a fixed share.</p></div>
     <div class="card c-amber"><h4>Faults on purpose</h4><p class="small mb0">Slow, down, rate-limited, changed. <code>tools/measure.py</code> measures before and after.</p></div>
   </div>
-  <aside class="notes"><p>AE-203 built the caller's side of one model call: the client module with a timeout and errors sorted by what the caller can do. That client is inside Hajz Assist. This course builds the service side: what Assist promises its own callers, and how it behaves when the model misbehaves. Every number on today's slides comes from <code>tools/measure.py</code> in the lab branches; times move by a few milliseconds between laptops, counts do not.</p></aside>
+  <aside class="notes"><p>AE-203 built the caller's side of one model call: the client module with a timeout and errors sorted by what the caller can do. That client is inside the booking assistant. This course builds the service side: what the booking assistant promises its own callers, and how it behaves when the model misbehaves. Every number on today's slides comes from <code>tools/measure.py</code> in the lab branches; times move by a few milliseconds between laptops, counts do not.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -56,7 +56,7 @@
 
 <section class="slide" data-label="Today's answers" id="everything-is-500" data-lo="LO3">
   <div class="kicker">Lab 2.1, before</div>
-  <h2>Today Assist answers 500 to almost everything, with its stack trace</h2>
+  <h2>Today the booking assistant answers 500 to almost everything, with its stack trace</h2>
   <table class="t small">
     <tr><th>Case</th><th>Status today</th></tr>
     <tr><td>Body is not JSON</td><td>500 and a Python traceback</td></tr>
@@ -86,7 +86,7 @@
   <div class="kicker">Server faults</div>
   <h2>A 5xx says our side failed; only two of them say wait and try again</h2>
   <table class="t">
-    <tr><th>Status</th><th>When Assist answers it</th><th>Retry?</th></tr>
+    <tr><th>Status</th><th>When the booking assistant answers it</th><th>Retry?</th></tr>
     <tr><td>500 Internal Server Error</td><td>A bug of ours</td><td>No: we fix it</td></tr>
     <tr><td>502 Bad Gateway</td><td>The model refused our call (expired key)</td><td>No: we fix it</td></tr>
     <tr class="hl"><td>503 Service Unavailable</td><td>The model is down or limits us</td><td>Yes, after Retry-After</td></tr>
@@ -98,7 +98,7 @@
 <section class="slide" data-label="Mapping" id="map-errors-once" data-lo="LO3">
   <div class="kicker">One place for the mapping</div>
   <h2>Sort every failure into a status in one handler</h2>
-  <pre class="code" data-file="src/hajz/assist/service.py"><code class="language-python">try:
+  <pre class="code" data-file="src/booking/assist/service.py"><code class="language-python">try:
     status, headers, body = self.route(method, path, raw, headers)
 except ApiError as error:         # our own checks: 400, 404, 422
     status = error.status
@@ -123,7 +123,7 @@ except Exception:
     <li>A well-behaved caller waits at least that long before the next attempt</li>
     <li>Without it, every caller picks a number, and most pick one second</li>
   </ul>
-  <aside class="notes"><p>The lab's stretch asks what Assist should answer its caller when the model answers 429. The reference answers 503 with Retry-After: the portal did nothing wrong; the limit is Assist's own quota with the provider. A 429 would tell the portal that it sends too much, which is true only when its own rate is the cause.</p><p>Sources: RFC 9110, section 10.2.3; RFC 6585, section 4.</p></aside>
+  <aside class="notes"><p>The lab's stretch asks what the booking assistant should answer its caller when the model answers 429. The reference answers 503 with Retry-After: the portal did nothing wrong; the limit is the booking assistant's own quota with the provider. A 429 would tell the portal that it sends too much, which is true only when its own rate is the cause.</p><p>Sources: RFC 9110, section 10.2.3; RFC 6585, section 4.</p></aside>
 </section>
 
 <section class="slide" data-label="Error bodies" id="error-bodies" data-lo="LO3">
@@ -150,7 +150,7 @@ except Exception:
   <div class="cols cols-3 gap-s">
     <div class="card c-teal"><h4>request_id</h4><p class="small mb0">The caller's <code>X-Request-Id</code>, or a new one; in header and body, and sent to the model.</p></div>
     <div class="card c-cyan"><h4>model_version</h4><p class="small mb0">The version that answered, from the model's reply: <code>m-2026-09</code>.</p></div>
-    <div class="card c-coral"><h4>prompt_version</h4><p class="small mb0">The instructions Assist sent: <code>p-3</code>.</p></div>
+    <div class="card c-coral"><h4>prompt_version</h4><p class="small mb0">The instructions the booking assistant sent: <code>p-3</code>.</p></div>
   </div>
   <div class="callout note mt"><b>Three weeks later</b> draft 4117 is reported wrong: three ids find the log, the model and the prompt.</div>
   <aside class="notes"><p>Take the model version from the reply, not from the request: an alias such as "latest" can point at a new version without notice, which is the story of Day 4. POST is not yet safe to repeat: sending it twice makes two drafts. Day 3 adds the Idempotency-Key header for that.</p></aside>
@@ -158,9 +158,9 @@ except Exception:
 
 <section class="slide" data-label="Checkpoint" id="check-expired-key" data-lo="LO3">
   <div class="kicker">Checkpoint</div>
-  <h2>What should Assist answer the staff app?</h2>
+  <h2>What should the booking assistant answer the staff app?</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">Assist's model key has expired, so the model answers 401. The staff app sends a valid request. What should Assist answer?</p>
+    <p class="lead">The booking assistant's model key has expired, so the model answers 401. The staff app sends a valid request. What should the booking assistant answer?</p>
     <div class="opts">
       <div class="opt" data-ok>502 Bad Gateway, with a request id; the details in the log</div>
       <div class="opt" data-why="Passes the upstream status through: the staff app's own credentials are fine, so 401 tells it to sign in again">401 Unauthorized, so the cause is visible to the caller</div>
@@ -221,7 +221,7 @@ except Exception:
 <section class="slide" data-label="Schema" id="schema-in-one-place" data-lo="LO3">
   <div class="kicker">The schema</div>
   <h2>One function decides what may be written</h2>
-  <pre class="code" data-file="src/hajz/assist/schema.py"><code class="language-python">KEYS = ("venue_id", "date", "start_hour", "hours", "attendees", "purpose")
+  <pre class="code" data-file="src/booking/assist/schema.py"><code class="language-python">KEYS = ("venue_id", "date", "start_hour", "hours", "attendees", "purpose")
 
 def check(draft) -> list[str]:
     """Every problem with the draft; [] when it may be written."""</code></pre>
@@ -236,7 +236,7 @@ def check(draft) -> list[str]:
 <section class="slide" data-label="Flow" id="validate-repair-review" data-lo="LO3">
   <div class="kicker">Before every write</div>
   <h2>Check, repair once, then write a draft or a review entry</h2>
-  <pre class="code" data-file="src/hajz/assist/extract.py"><code class="language-python">draft, problems = parse(content)        # JSON, then schema.check
+  <pre class="code" data-file="src/booking/assist/extract.py"><code class="language-python">draft, problems = parse(content)        # JSON, then schema.check
 if problems:                            # one more call, with the errors
     reply = self.client.chat(repair_messages(content, problems))
     draft, problems = parse(content_of(reply))
@@ -288,7 +288,7 @@ else:
   <h2>Valid in shape is not right in content</h2>
   <div class="cols cols-2">
     <div class="card c-coral"><h4>Passes the schema</h4><p class="small mb0">45 people in venue V-09, which holds 35. Every field has the right type and range.</p></div>
-    <div class="card c-teal"><h4>Caught by a business check</h4><p class="small mb0">Capacity, opening hours, closures: rules that need Hajz's data. They run after the schema.</p></div>
+    <div class="card c-teal"><h4>Caught by a business check</h4><p class="small mb0">Capacity, opening hours, closures: rules that need the booking service's data. They run after the schema.</p></div>
   </div>
   <aside class="notes"><p>This is the lab's stretch. Two of the 120 requests ask for more people than their venue holds and pass the schema; the model read them correctly, because the customer asked for that number. The right path is review with the reason, not a repair: a model must not change a fact the customer gave.</p></aside>
 </section>
@@ -297,7 +297,7 @@ else:
   <div class="kicker">Checkpoint</div>
   <h2>How many calls, and how many review rows?</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">Assist gets 400 requests a day. The model's first answer fails the schema for 24 of them. One repair call fixes 18 of those 24. How many model calls a day, and how many rows reach the review queue?</p>
+    <p class="lead">The booking assistant gets 400 requests a day. The model's first answer fails the schema for 24 of them. One repair call fixes 18 of those 24. How many model calls a day, and how many rows reach the review queue?</p>
     <div class="opts">
       <div class="opt" data-why="Forgets that a repair is a model call too">400 calls; 6 review rows</div>
       <div class="opt" data-ok>424 calls; 6 review rows</div>
@@ -320,7 +320,7 @@ else:
   <div class="kicker">Two different limits</div>
   <h2>A timeout is per call; a deadline is for the whole request</h2>
   <div class="cols cols-2">
-    <div class="card c-cyan"><h4>Timeout</h4><p class="small mb0">How long one hop waits for one call. Assist waits up to 5 seconds for the model.</p></div>
+    <div class="card c-cyan"><h4>Timeout</h4><p class="small mb0">How long one hop waits for one call. The booking assistant waits up to 5 seconds for the model.</p></div>
     <div class="card c-coral"><h4>Deadline</h4><p class="small mb0">The moment the caller stops caring. The portal gives up after 800 milliseconds.</p></div>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> A chain of fixed timeouts keeps working long after its caller has gone.</div>
@@ -329,12 +329,12 @@ else:
 
 <section class="slide" data-label="The chain" id="chain-outlives-caller" data-lo="LO4">
   <div class="kicker">Lab 2.3, one slow request</div>
-  <h2>The portal gave up at 800 ms; Assist wrote the draft at about 1,650 ms</h2>
+  <h2>The portal gave up at 800 ms; the booking assistant wrote the draft at about 1,650 ms</h2>
   <div class="trace s">
     <div class="ev user"><b>0 ms</b>the portal sends the request, and waits 800 ms</div>
-    <div class="ev call"><b>0 ms</b>Assist calls the model with its own 5-second timeout</div>
+    <div class="ev call"><b>0 ms</b>the booking assistant calls the model with its own 5-second timeout</div>
     <div class="ev error"><b>800 ms</b>the portal gives up and shows "try again"</div>
-    <div class="ev result"><b>1,650 ms</b>the model answers; Assist writes a draft</div>
+    <div class="ev result"><b>1,650 ms</b>the model answers; the booking assistant writes a draft</div>
     <div class="ev dim"><b>after</b>nobody receives it</div>
   </div>
   <aside class="notes"><p>In the lab the stand-in takes 150 ms per call and every fourth call takes 1,500 ms more. Ask: what does the resident do after "try again"? They send it again, and the orphan draft becomes a duplicate.</p></aside>
@@ -358,7 +358,7 @@ else:
   <div class="flow">
     <div class="step c-teal"><b>Portal</b><code>X-Deadline-Ms: 800</code></div>
     <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Assist</b>790 left, keeps 100 to answer</div>
+    <div class="step c-cyan"><b>Booking assistant</b>790 left, keeps 100 to answer</div>
     <div class="arrow">→</div>
     <div class="step c-coral"><b>Model</b><code>X-Deadline-Ms: 690</code>, stops at 690</div>
   </div>
@@ -380,20 +380,20 @@ if budget &lt; minimum_useful:
     <tr><td>790 ms</td><td>100 ms</td><td>5,000 ms</td><td>690 ms</td></tr>
     <tr class="hl"><td>250 ms</td><td>100 ms</td><td>5,000 ms</td><td>150 ms: under 200, answer 504</td></tr>
   </table>
-  <aside class="notes"><p>The margin is the time Assist needs after the model answers: check, write, answer. The minimum useful time is the shortest model call worth starting; in the lab 200 ms. Ask what happens to the second row without the rule: a call that cannot finish, started anyway.</p></aside>
+  <aside class="notes"><p>The margin is the time the booking assistant needs after the model answers: check, write, answer. The minimum useful time is the shortest model call worth starting; in the lab 200 ms. Ask what happens to the second row without the rule: a call that cannot finish, started anyway.</p></aside>
 </section>
 
 <section class="slide" data-label="Code" id="deadline-in-the-handler" data-lo="LO4">
   <div class="kicker">In the handler</div>
   <h2>Read the header, derive the timeout, send the rest on</h2>
-  <pre class="code" data-file="src/hajz/assist/service.py"><code class="language-python">deadline = Deadline.from_header(headers.get("x-deadline-ms"))
+  <pre class="code" data-file="src/booking/assist/service.py"><code class="language-python">deadline = Deadline.from_header(headers.get("x-deadline-ms"))
 budget = min(self.settings().timeout_s, deadline.left() - MARGIN_S)
 if budget &lt; MIN_USEFUL_S:
     return 504, {}, {"error": "deadline_exceeded"}
 result = self.extractor.run(
     text, customer, timeout_s=budget, deadline=deadline,
     headers={"X-Deadline-Ms": str(int(budget * 1000))})</code></pre>
-  <aside class="notes"><p>Without the header there is no deadline and the hop keeps its own timeout: <code>left()</code> is infinite. Callers that care send the header; Assist never invents one.</p></aside>
+  <aside class="notes"><p>Without the header there is no deadline and the hop keeps its own timeout: <code>left()</code> is infinite. Callers that care send the header; the booking assistant never invents one.</p></aside>
 </section>
 
 <section class="slide" data-label="Cancel" id="no-write-after-deadline" data-lo="LO4">
@@ -404,7 +404,7 @@ result = self.extractor.run(
     <li>The model stops at the deadline it was given: cancellation travels down with the header</li>
     <li>A Python thread cannot be killed from outside; each hop stops itself</li>
   </ul>
-  <aside class="notes"><p>The second check matters because the model may answer just inside its budget while Assist still has work to do. In the reference the extractor refuses to write when under 50 ms are left.</p></aside>
+  <aside class="notes"><p>The second check matters because the model may answer just inside its budget while the booking assistant still has work to do. In the reference the extractor refuses to write when under 50 ms are left.</p></aside>
 </section>
 
 <section class="slide" data-label="After" id="deadline-after" data-lo="LO4">
@@ -424,7 +424,7 @@ result = self.extractor.run(
   <div class="kicker">Checkpoint</div>
   <h2>What timeout should the model call get?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">The portal sends <code>X-Deadline-Ms: 900</code>. Assist spends 120 ms on checks before the model call. It keeps a margin of 100 ms, and its own model timeout is 5 seconds. What timeout should the model call get?</p>
+    <p class="lead">The portal sends <code>X-Deadline-Ms: 900</code>. The booking assistant spends 120 ms on checks before the model call. It keeps a margin of 100 ms, and its own model timeout is 5 seconds. What timeout should the model call get?</p>
     <div class="opts">
       <div class="opt" data-why="Keeps the hop's fixed timeout, which outlives the caller">5,000 ms</div>
       <div class="opt" data-why="Subtracts the margin but forgets the 120 ms already spent">800 ms</div>
@@ -433,7 +433,7 @@ result = self.extractor.run(
     </div>
     <div class="callout tip why"><b>Why.</b> 900 minus 120 leaves 780; minus the 100 ms margin is 680, well under the own timeout.</div>
   </div>
-  <aside class="notes"><p>Answer: 680 ms, and the header sent on says 680. Ask what Assist should do if the checks had taken 650 ms: 150 ms left after the margin, under the 200 ms minimum, so 504 at once.</p></aside>
+  <aside class="notes"><p>Answer: 680 ms, and the header sent on says 680. Ask what the booking assistant should do if the checks had taken 650 ms: 150 ms left after the margin, under the 200 ms minimum, so 504 at once.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3">
@@ -449,7 +449,7 @@ result = self.extractor.run(
   <div class="flow">
     <div class="step c-teal"><b>Portal</b>4 attempts</div>
     <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Assist</b>4 attempts each</div>
+    <div class="step c-cyan"><b>Booking assistant</b>4 attempts each</div>
     <div class="arrow">→</div>
     <div class="step c-purple"><b>Client</b>4 attempts each</div>
     <div class="arrow">→</div>
@@ -479,7 +479,7 @@ result = self.extractor.run(
     <div class="card c-coral"><h4>The danger</h4><p class="small mb0">A POST timed out. It may have succeeded. Sending it again may create a second draft.</p></div>
     <div class="card c-teal"><h4>The precondition</h4><p class="small mb0">Reads are safe to repeat. A write is safe when the server recognises the repeat: an idempotency key, which Day 3 adds.</p></div>
   </div>
-  <aside class="notes"><p>The model call itself is safe to repeat: it reads and answers. Assist's POST is not yet. Point forward to the Idempotency-Key header of the queue lab.</p><p>Sources: Idempotency keys for HTTP (IETF draft).</p></aside>
+  <aside class="notes"><p>The model call itself is safe to repeat: it reads and answers. The booking assistant's POST is not yet. Point forward to the Idempotency-Key header of the queue lab.</p><p>Sources: Idempotency keys for HTTP (IETF draft).</p></aside>
 </section>
 
 <section class="slide" data-label="Backoff" id="backoff-and-jitter" data-lo="LO4">
@@ -500,7 +500,7 @@ sleep(random.uniform(0, wait))</code></pre>
   <table class="t">
     <tr><th>Layer</th><th class="num">Before</th><th class="num">After</th></tr>
     <tr><td>Portal</td><td class="num">4</td><td class="num">1</td></tr>
-    <tr><td>Assist</td><td class="num">4</td><td class="num">1</td></tr>
+    <tr><td>Booking assistant</td><td class="num">4</td><td class="num">1</td></tr>
     <tr class="hl"><td>Model client</td><td class="num">4</td><td class="num">3, with backoff and jitter</td></tr>
   </table>
   <p class="small mt">The client sees the model's status and its Retry-After; the layers above see only "it failed".</p>
@@ -546,7 +546,7 @@ sleep(random.uniform(0, wait))</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>How many calls reach the failing model?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">The portal tries each request 4 times, Assist 3 times and the model client 3 times. The model is down and 10 requests a second arrive. How many model calls a second reach it?</p>
+    <p class="lead">The portal tries each request 4 times, the booking assistant 3 times and the model client 3 times. The model is down and 10 requests a second arrive. How many model calls a second reach it?</p>
     <div class="opts">
       <div class="opt" data-why="Adds the retries of the layers instead of multiplying the attempts">70 calls a second</div>
       <div class="opt" data-why="Adds the attempts of the layers; each layer repeats the whole chain below it">100 calls a second</div>

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hajz.assist.extract import PROMPT_VERSION, Extractor
+from booking.assist.extract import PROMPT_VERSION, Extractor
 
 
 def test_a_recorded_request_becomes_a_draft(stub: Any, stub_extractor: Extractor) -> None:

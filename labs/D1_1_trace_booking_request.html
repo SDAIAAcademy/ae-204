@@ -1,12 +1,12 @@
 <article class="lab" data-lab="1.1">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Trace one booking request through Hajz by hand, find why a test fails, and fix the cause. This is the assessed checkpoint of Day 1: you work alone, with no assistant of any kind.</p>
+    <p>Trace one booking request through the booking service by hand, find why a test fails, and fix the cause. This is the assessed checkpoint of Day 1: you work alone, with no assistant of any kind.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The workspace (<code>hajz-labs/hajz</code>). If you do not have it: <code>uv run labs/kit/setup.py</code> from the course folder</li>
+    <li>The workspace (<code>booking-labs/booking-service</code>). If you do not have it: <code>uv run labs/kit/setup.py</code> from the course folder</li>
     <li>An editor and a terminal. <b>AI off:</b> no coding agent, no chat assistant, no completion in the editor</li>
     <li>Paper helps: draw the path</li>
   </ul>
@@ -21,7 +21,7 @@ cat requests/ticket-0398.md</code></pre>
 
   <div class="step">
     <h3>Trace POST /bookings and write the trace <span class="min">10 min</span></h3>
-    <p>Start at <code>Api.handle</code> in <code>src/hajz/api.py</code> and follow the request of the failing test, call by call, until the place where the answer is decided. <code>docs/architecture.md</code> has the map. Write <code>notes/1.1-trace.md</code>: one numbered line per hop, with the file, the function and what it does with this request.</p>
+    <p>Start at <code>Api.handle</code> in <code>src/booking/api.py</code> and follow the request of the failing test, call by call, until the place where the answer is decided. <code>docs/architecture.md</code> has the map. Write <code>notes/1.1-trace.md</code>: one numbered line per hop, with the file, the function and what it does with this request.</p>
     <pre class="code" data-file="notes/1.1-trace.md"><code class="language-markdown">1. api.py, Api.handle: matches the route POST /bookings, calls create_booking
 2. api.py, create_booking: ...</code></pre>
   </div>
@@ -29,7 +29,7 @@ cat requests/ticket-0398.md</code></pre>
   <div class="step">
     <h3>Predict the faulty comparison, then confirm it <span class="min">5 min</span></h3>
     <p>At the last hop, write down the values the function receives for this request and predict what it returns, on paper, before running anything. Then confirm in one line:</p>
-    <pre class="code" data-file="terminal"><code class="language-bash">uv run python -c "import sys; sys.path.insert(0, 'src'); from datetime import datetime as d; from hajz.timeslots import Slot, overlaps; print(overlaps(Slot(d(2026,11,2,12), d(2026,11,2,13)), Slot(d(2026,11,2,9), d(2026,11,2,12))))"</code></pre>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python -c "import sys; sys.path.insert(0, 'src'); from datetime import datetime as d; from booking.timeslots import Slot, overlaps; print(overlaps(Slot(d(2026,11,2,12), d(2026,11,2,13)), Slot(d(2026,11,2,9), d(2026,11,2,12))))"</code></pre>
     <p>Add the cause to your trace: the function, the line, and the sentence of the module's own documentation it contradicts.</p>
   </div>
 
@@ -48,7 +48,7 @@ git commit -m "Fix back-to-back bookings"</code></pre>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>Find the commit that introduced the cause with <code>git log -p -- src/hajz/timeslots.py</code>. It changed three lines. Which two are harmless, and how do you know?</p>
+    <p>Find the commit that introduced the cause with <code>git log -p -- src/booking/timeslots.py</code>. It changed three lines. Which two are harmless, and how do you know?</p>
   </div>
 
   <h2>Check yourself</h2>

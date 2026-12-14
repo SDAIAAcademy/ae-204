@@ -1,7 +1,7 @@
 """Contract check: does the hosted model still answer the way our code expects?
 
 It calls the hosted model, so it does not run on every push. It runs on a schedule, and before
-any change of model version: HAJZ_CONTRACT_MODEL=<version> uv run pytest tests/contract
+any change of model version: BOOKING_CONTRACT_MODEL=<version> uv run pytest tests/contract
 """
 
 from __future__ import annotations
@@ -13,15 +13,15 @@ from pathlib import Path
 
 import pytest
 
-from hajz.assist import settings
-from hajz.assist.client import ModelClient
-from hajz.assist.extract import content_of, messages_for
-from hajz.assist.schema import KEYS
-from hajz.assist.standin import StandIn
+from booking.assist import settings
+from booking.assist.client import ModelClient
+from booking.assist.extract import content_of, messages_for
+from booking.assist.schema import KEYS
+from booking.assist.standin import StandIn
 
 pytestmark = pytest.mark.contract
 ROOT = Path(__file__).resolve().parents[2]
-MODEL = os.environ.get("HAJZ_CONTRACT_MODEL") or settings.load(ROOT / "assist.json").model
+MODEL = os.environ.get("BOOKING_CONTRACT_MODEL") or settings.load(ROOT / "assist.json").model
 CASES = list(json.loads((ROOT / "tests" / "assist" / "recordings.json").read_text(encoding="utf-8"))["replies"])
 
 

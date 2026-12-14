@@ -20,5 +20,5 @@ apply(repo, "3.3")
 after = numbers()
 assert after["calls"] == 92 and after["hits"] == 28 and after["stale"] == 0 and after["via_first_ms"] <= 300, after
 print("after: ", after)
-commit(repo, "Assist: cache by normalised text, model and prompt version; no buffering on the stream route")
+commit(repo, "Booking assistant: cache by normalised text, model and prompt version; no buffering on the stream route")
 finish(repo, "3.3")

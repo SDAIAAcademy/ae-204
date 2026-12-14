@@ -1,11 +1,11 @@
-"""Run Hajz Assist and its stand-in model by hand, to look at them with curl.
+"""Run the booking assistant and its stand-in model by hand, to look at them with curl.
 
     uv run python tools/assist.py standin                         # the model on port 8901
     uv run python tools/assist.py standin down=true               # ... with a fault on
     uv run python tools/assist.py standin slow_every=4 slow_ms=1500
-    uv run python tools/assist.py serve                           # Hajz Assist on port 8090
+    uv run python tools/assist.py serve                           # The booking assistant on port 8090
 
-Faults are the fields of hajz.assist.standin.Faults. Stop either with Ctrl+C.
+Faults are the fields of booking.assist.standin.Faults. Stop either with Ctrl+C.
 """
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from hajz.assist import app, service  # noqa: E402
-from hajz.assist.standin import Faults, StandIn  # noqa: E402
+from booking.assist import app, service  # noqa: E402
+from booking.assist.standin import Faults, StandIn  # noqa: E402
 
 
 def value(text: str) -> object:

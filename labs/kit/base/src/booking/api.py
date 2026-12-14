@@ -1,4 +1,4 @@
-"""The HTTP surface of Hajz, kept free of any web framework.
+"""The HTTP surface of the booking service, kept free of any web framework.
 
 `Api.handle` takes a method, a path, a parsed JSON body, headers and a query, and
 returns a status and a JSON-ready dict. `server.py` wraps it in a real HTTP server;
@@ -13,7 +13,7 @@ from datetime import date
 from typing import Any
 
 from . import auth, notices, reports
-from .errors import HajzError, NotFound, ValidationError
+from .errors import BookingError, NotFound, ValidationError
 from .models import Booking, Venue, VenueKind, sar
 from .pricing import Quote
 from .service import BookingService
@@ -86,13 +86,13 @@ class Api:
         headers: dict[str, str] | None = None,
         query: dict[str, str] | None = None,
     ) -> Answer:
-        """Find the route, call it, and turn any HajzError into its JSON answer."""
+        """Find the route, call it, and turn any BookingError into its JSON answer."""
         for route_method, pattern, handler in self.routes:
             match = pattern.match(path)
             if match and route_method == method:
                 try:
                     return handler(body=body, headers=headers or {}, query=query or {}, **match.groupdict())
-                except HajzError as error:
+                except BookingError as error:
                     return error.status, error.as_dict()
         return 404, NotFound(f"no route {method} {path}").as_dict()
 

@@ -21,5 +21,5 @@ after = numbers()
 assert after == {"before": 0, "timeout_now": 1.5, "overlap": 0, "after": 0, "leaks": 0, "key_in_config": False}, after
 print("after: ", after)
 assert sh("git check-ignore .secrets/model_key", repo) == ".secrets/model_key"
-commit(repo, "Assist: settings follow the file, the key comes from the secret store and is never logged")
+commit(repo, "Booking assistant: settings follow the file, the key comes from the secret store and is never logged")
 finish(repo, "3.4")

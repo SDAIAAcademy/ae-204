@@ -6,11 +6,11 @@ import json
 from types import SimpleNamespace
 from typing import Any
 
-from hajz.assist.client import ModelTimeout, ModelUnavailable
-from hajz.assist.extract import Extractor
-from hajz.assist.jobs import MemoryQueue
-from hajz.assist.service import Assist
-from hajz.assist.store import AssistStore
+from booking.assist.client import ModelTimeout, ModelUnavailable
+from booking.assist.extract import Extractor
+from booking.assist.jobs import MemoryQueue
+from booking.assist.service import BookingAssistant
+from booking.assist.store import AssistStore
 
 GOOD = {"venue_id": "V-07", "date": "2026-11-03", "start_hour": 10, "hours": 2, "attendees": 9, "purpose": "meeting"}
 
@@ -27,12 +27,12 @@ class Model:
         return {"model": self.model, "choices": [{"message": {"content": json.dumps(GOOD)}}]}
 
 
-def assist(error: Exception | None = None) -> Assist:
+def assist(error: Exception | None = None) -> BookingAssistant:
     store = AssistStore()
-    return Assist(Extractor(Model(error), store), MemoryQueue(), lambda: SimpleNamespace(timeout_s=1.0), store)  # type: ignore[arg-type]
+    return BookingAssistant(Extractor(Model(error), store), MemoryQueue(), lambda: SimpleNamespace(timeout_s=1.0), store)  # type: ignore[arg-type]
 
 
-def post(service: Assist, body: bytes | dict[str, Any], **headers: str) -> tuple[int, dict[str, str], dict[str, Any]]:
+def post(service: BookingAssistant, body: bytes | dict[str, Any], **headers: str) -> tuple[int, dict[str, str], dict[str, Any]]:
     data = body if isinstance(body, bytes) else json.dumps(body).encode("utf-8")
     return service.handle("POST", "/v1/booking-requests", data, headers)
 

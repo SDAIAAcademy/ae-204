@@ -17,7 +17,7 @@
 git show --stat HEAD
 uv run pytest
 uv run bandit -r src -q</code></pre>
-    <p>Bandit prints three findings in <code>src/hajz/archive.py</code>, each with a rule number, a severity and a line. Open the file. For each finding decide: is it a real problem here, and who could reach that line? Follow the <code>label</code> from the route in <code>src/hajz/api.py</code> to the line Bandit names.</p>
+    <p>Bandit prints three findings in <code>src/booking/archive.py</code>, each with a rule number, a severity and a line. Open the file. For each finding decide: is it a real problem here, and who could reach that line? Follow the <code>label</code> from the route in <code>src/booking/api.py</code> to the line Bandit names.</p>
   </div>
 
   <div class="step">
@@ -25,16 +25,16 @@ uv run bandit -r src -q</code></pre>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run pip-audit -r requirements.txt
 uv run --with pip-licenses pip-licenses --packages Jinja2 MarkupSafe</code></pre>
     <p>Read the audit table: the package, its version, the identifier of each advisory, and the version that fixes it. Which is the lowest version that fixes all of them?</p>
-    <p>Then read the licence of each runtime dependency. A dependency is code the unit ships, so its licence is part of the review: a permissive licence (BSD, MIT, Apache) is fine for Hajz; a copyleft one, or none at all, goes to the maintainer before the merge.</p>
+    <p>Then read the licence of each runtime dependency. A dependency is code the unit ships, so its licence is part of the review: a permissive licence (BSD, MIT, Apache) is fine for the booking service; a copyleft one, or none at all, goes to the maintainer before the merge.</p>
   </div>
 
   <div class="step">
     <h3>Fix the shell call and the token <span class="min">8 min</span></h3>
-    <p>In <code>src/hajz/archive.py</code>:</p>
+    <p>In <code>src/booking/archive.py</code>:</p>
     <ul>
       <li>Compress the file without a shell: <code>gzip.compress</code> from the standard library writes the same copy</li>
       <li>Accept a label only if it is made of letters, digits, hyphen and underscore, in the module and in the route</li>
-      <li>Read the token from the environment (<code>HAJZ_ARCHIVE_TOKEN</code>) and add the name, without a value, to <code>.env.example</code></li>
+      <li>Read the token from the environment (<code>BOOKING_ARCHIVE_TOKEN</code>) and add the name, without a value, to <code>.env.example</code></li>
     </ul>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run bandit -r src -q
 uv run pytest</code></pre>
@@ -59,12 +59,12 @@ uv run ../lab.py check 1.4</code></pre>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>Show that the token is still in the history after your commit: <code>git log -S "hajz-archive" --oneline</code> lists the commits that added or removed it, and <code>git show</code> of the first one prints it. Write the two things that must happen to the token at the archive service.</p>
+    <p>Show that the token is still in the history after your commit: <code>git log -S "booking-archive" --oneline</code> lists the commits that added or removed it, and <code>git show</code> of the first one prints it. Write the two things that must happen to the token at the archive service.</p>
   </div>
 
   <h2>Check yourself</h2>
   <ol class="checks">
-    <li>Bandit rated the token low and the shell call high. Do you agree with both ratings for Hajz?</li>
+    <li>Bandit rated the token low and the shell call high. Do you agree with both ratings for the booking service?</li>
     <li>The tests passed before your fix and after it. What did they tell you about security?</li>
     <li>Why is deleting the token from the file not the end of that finding?</li>
   </ol>

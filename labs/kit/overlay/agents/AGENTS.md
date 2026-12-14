@@ -1,6 +1,6 @@
-# Hajz: notes for coding agents
+# The booking service: notes for coding agents
 
-Hajz is the venue booking service of Sahat Digital Services Unit: Python 3.11+, standard
+This is the venue booking service of a city's digital-services unit: Python 3.11+, standard
 library plus Jinja2, SQLite, no web framework. The README is out of date; trust this file.
 
 ## Commands
@@ -15,10 +15,10 @@ Run all four before you say a change is done. Every command runs from the reposi
 
 ## Layout
 
-- `src/hajz/api.py`: HTTP shapes only. A route is a line in `Api.routes` and a handler method.
-- `src/hajz/service.py`: the only module that changes a booking.
-- `src/hajz/policy.py`, `pricing.py`, `timeslots.py`: pure rules. No clock, no database.
-- `src/hajz/store.py`: the only module that writes SQL. Parameterised queries only.
+- `src/booking/api.py`: HTTP shapes only. A route is a line in `Api.routes` and a handler method.
+- `src/booking/service.py`: the only module that changes a booking.
+- `src/booking/policy.py`, `pricing.py`, `timeslots.py`: pure rules. No clock, no database.
+- `src/booking/store.py`: the only module that writes SQL. Parameterised queries only.
 - `tests/`: one file per module. `tests/conftest.py` has the fixtures and `booking_payload`.
 - `docs/tariff.md`: the approved price and refund rules. The code follows it, not the reverse.
 

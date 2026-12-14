@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 
-class HajzError(Exception):
+class BookingError(Exception):
     """Base class. `status` is the HTTP status, `code` a short machine name."""
 
     status = 400
@@ -19,31 +19,31 @@ class HajzError(Exception):
         return {"error": self.code, "message": self.message}
 
 
-class NotFound(HajzError):
+class NotFound(BookingError):
     status = 404
     code = "not_found"
 
 
-class Conflict(HajzError):
+class Conflict(BookingError):
     """The slot overlaps a booking that is still active."""
 
     status = 409
     code = "slot_taken"
 
 
-class PolicyError(HajzError):
+class PolicyError(BookingError):
     """The request is well formed but a booking rule refuses it."""
 
     status = 422
     code = "policy"
 
 
-class Forbidden(HajzError):
+class Forbidden(BookingError):
     status = 403
     code = "forbidden"
 
 
-class ValidationError(HajzError):
+class ValidationError(BookingError):
     """The payload is malformed. `fields` lists every problem found."""
 
     status = 400

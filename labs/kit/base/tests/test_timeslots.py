@@ -2,7 +2,7 @@ from datetime import date, datetime, time
 
 import pytest
 
-from hajz.timeslots import (
+from booking.timeslots import (
     Slot,
     free_slots,
     grid_starts,

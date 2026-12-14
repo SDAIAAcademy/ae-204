@@ -1,4 +1,4 @@
-"""Where Hajz Assist keeps what it produces: drafts, the review queue, jobs and comparisons.
+"""Where the booking assistant keeps what it produces: drafts, the review queue, jobs and comparisons.
 
 One SQLite file (or ":memory:"), safe to use from several threads.
 """
