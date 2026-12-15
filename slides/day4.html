@@ -23,64 +23,64 @@
   <div class="kicker">Where today sits</div>
   <h2>Callers depend on the booking assistant now, so every change must keep their contract</h2>
   <div class="flow">
-    <div class="step c-teal"><b>Check the provider</b>the model can change under you: pin it and test the contract</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Gate every change</b>one pipeline, from the lock file, that a red run blocks</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Migrate in slices</b>the old path and the new one side by side, compared</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Stop the harm first</b>roll back, then find the cause</div>
+    <div class="step c-teal frag"><b>Check the provider</b>the model can change under you: pin it and test the contract</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b>Gate every change</b>automatic checks, installed from the lock file, that block on red</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-purple frag" data-frag="c"><b>Migrate in slices</b>the old path and the new one side by side, compared</div>
+    <div class="arrow frag" data-frag="d">→</div>
+    <div class="step c-coral frag" data-frag="d"><b>Stop the harm first</b>back to the last good release, then find the cause</div>
   </div>
-  <aside class="notes"><p>One sentence per step. All four answer the same question: how do you change something people already use without breaking it for them? The capstone rubric asks for tests, contract checks and a pipeline, and for measured evidence; the defence asks participants to explain a diff, which the last session rehearses.</p></aside>
+  <aside class="notes"><p>One sentence per step; do not teach yet. Press 1 to 4: the four sessions. All four answer the same question: how do you change something people already use without breaking it for them? The capstone rubric asks for tests, contract checks and a pipeline, and for measured evidence; the defence asks participants to explain a diff, which the last session rehearses.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
 
 <!-- ======================= SESSION 1 ======================= -->
-<section class="slide section" id="s1" data-auto="section" data-session="1" data-label="Stubs and contracts"></section>
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-label="Testing against the model"></section>
 
 <section class="slide" data-label="Two kinds" id="stubs-and-contract-checks" data-lo="LO6">
   <div class="kicker">Testing a service that calls a model</div>
-  <h2>Stubs keep the tests fast; only the hosted model can say it has changed</h2>
+  <h2>Two kinds of test, for two different questions</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Stub test</h4><p class="small mb0">Replays answers recorded once. Every push, under a second, no key. True on the day of the recording.</p></div>
-    <div class="card c-coral"><h4>Contract check</h4><p class="small mb0">Calls the hosted model, on a schedule and before a version change. Costs calls. True today.</p></div>
+    <div class="card c-teal frag"><h4>Recorded answers</h4><p class="small mb0">A <dfn data-term="stub|stubs|stub test|stub tests">stub</dfn> replays answers recorded once. Every push, under a second, no key. True on the day of the recording.</p></div>
+    <div class="card c-coral frag"><h4>The hosted model itself</h4><p class="small mb0">A <dfn data-term="contract check|contract checks">contract check</dfn> calls the real model, on a schedule and before a version change. Costs calls. True today.</p></div>
   </div>
-  <aside class="notes"><p>Both are needed, for different questions. The stub test asks: did our code change? The contract check asks: did the provider change? A stub can never answer the second question, because it only knows what it was told on the day of the recording. In the booking service the stubs are tests/assist with recordings.json; the contract checks will live in tests/contract.</p></aside>
+  <aside class="notes"><p>Press 1: the stub. Press 2: the contract check. Both are needed, for different questions. The stub test asks: did our code change? The contract check asks: did the provider change? A stub can never answer the second question, because it only knows what it was told on the day of the recording. In the booking service the stubs are tests/assist with recordings.json; the contract checks will live in tests/contract.</p></aside>
 </section>
 
 <section class="slide" data-label="Green on stubs" id="green-on-stubs" data-lo="LO6">
-  <div class="kicker">What happened overnight</div>
-  <h2>The stubs stayed green while the provider changed the model</h2>
+  <div class="kicker">One night</div>
+  <h2>The provider changed the model overnight: what did the tests see?</h2>
   <div class="cols cols-2">
     <div class="trace s">
       <div class="ev user"><b>config</b><code>"model": "latest"</code> in assist.json</div>
-      <div class="ev call"><b>provider</b>moves <code>latest</code> from m-2026-09 to m-2026-11</div>
-      <div class="ev result"><b>stubs</b>80 tests pass</div>
-      <div class="ev error"><b>production</b>every answer fails to parse</div>
+      <div class="ev call frag"><b>provider</b>moves <code>latest</code> from m-2026-09 to m-2026-11</div>
+      <div class="ev result frag"><b>stubs</b>80 tests pass</div>
+      <div class="ev error frag"><b>production</b>every answer fails to parse</div>
     </div>
-    <pre class="code s" data-file="an answer of m-2026-11"><code>```json
+    <pre class="code s frag" data-file="an answer of m-2026-11"><code>```json
 {"venue_id": "V-02", "date": "2026-12-10",
  "start_hour": 9, "hours": "4", ...}
 ```</code></pre>
   </div>
-  <aside class="notes"><p>The stand-in of the labs plays the provider. Version m-2026-11 wraps the JSON in a code fence and writes hours as text. The extractor reads bare JSON and whole numbers, so in production every request would go to the review queue, while all 80 tests stay green because they replay m-2026-09. Nothing in the code changed: that is why no test of the code can see it.</p></aside>
+  <aside class="notes"><p>Before each press ask what happens next. Press 1: the provider's change. Press 2: the stubs stay green. Press 3: production fails. Press 4: why, in one answer. The stand-in of the labs plays the provider. Version m-2026-11 wraps the JSON in a code fence and writes hours as text. The extractor reads bare JSON and whole numbers, so in production every request would go to the review queue, while all 80 tests stay green because they replay m-2026-09. Nothing in the code changed: that is why no test of the code can see it.</p></aside>
 </section>
 
 <section class="slide" data-label="Aliases" id="an-alias-moves" data-lo="LO6">
   <div class="kicker">Model versions</div>
-  <h2>An alias such as "latest" moves when the provider decides</h2>
+  <h2>An <dfn data-term="alias|aliases">alias</dfn> such as "latest" names whatever version the provider serves today</h2>
   <ul class="bullets">
-    <li>An <b>alias</b> points at whatever the provider serves today</li>
-    <li>A <b>pinned version</b> changes only when you change it, in a reviewed commit</li>
-    <li>The pin lives in configuration, and every stored row records the version that answered (lab 2.2)</li>
-    <li>Providers retire old versions: a pin buys time to test, not forever</li>
+    <li class="frag">It moves when the provider decides</li>
+    <li class="frag">A <b>pinned version</b> changes only when you change it, in a reviewed commit</li>
+    <li class="frag">The pin lives in configuration, and every stored row records the version that answered (lab 2.2)</li>
+    <li class="frag">Providers retire old versions: a pin buys time to test, not forever</li>
   </ul>
-  <aside class="notes"><p>Ask the room which of their own integrations name an alias today. Most hosted model providers publish both aliases and dated versions, and a deprecation schedule for the dated ones. The version recorded in each draft (lab 2.2) is what lets an operator see, after the fact, exactly when answers started to come from another version.</p></aside>
+  <aside class="notes"><p>Press 1: an alias moves. Press 2: a pinned version does not. Press 3: where the pin lives. Press 4: pins expire too. Ask the room which of their own integrations name an alias today. Most hosted model providers publish both aliases and dated versions, and a deprecation schedule for the dated ones. The version recorded in each draft (lab 2.2) is what lets an operator see, after the fact, exactly when answers started to come from another version.</p></aside>
 </section>
 
 <section class="slide" data-label="The contract" id="what-a-contract-check-asserts" data-lo="LO6">
-  <div class="kicker">The contract check</div>
+  <div class="kicker">What it checks</div>
   <h2>A contract check asserts the shape your code relies on, not the wording</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="tests/contract/test_hosted_model.py"><code class="language-python">pytestmark = pytest.mark.contract
@@ -91,13 +91,13 @@ draft = json.loads(content_of(reply))
 assert set(draft) == set(KEYS)
 assert type(draft["hours"]) is int</code></pre>
     <ul class="bullets">
-      <li>The version that answered</li>
-      <li>Bare JSON, no fence</li>
-      <li>The six keys</li>
-      <li>Whole numbers where the code needs them</li>
+      <li class="frag">The version that answered</li>
+      <li class="frag">Bare JSON, no fence</li>
+      <li class="frag">The six keys</li>
+      <li class="frag">Whole numbers where the code needs them</li>
     </ul>
   </div>
-  <aside class="notes"><p>The contract is what extract.py needs from an answer, nothing more. Do not assert the exact values: a real model may read a request slightly differently from one day to the next, and that is the job of validation and review (lab 2.2), not of the contract. The marker keeps the check out of the run on every push. Sources: Martin Fowler, Contract Test.</p></aside>
+  <aside class="notes"><p>Read each assertion with the room before its press. Press 1 to 4: the version, the bare JSON, the keys, the whole numbers. The contract is what extract.py needs from an answer, nothing more. Do not assert the exact values: a real model may read a request slightly differently from one day to the next, and that is the job of validation and review (lab 2.2), not of the contract. The marker keeps the check out of the run on every push. Sources: Martin Fowler, Contract Test.</p></aside>
 </section>
 
 <section class="slide" data-label="When" id="when-each-check-runs" data-lo="LO6">
@@ -105,12 +105,12 @@ assert type(draft["hours"]) is int</code></pre>
   <h2>Contract checks run on a schedule and before a version change</h2>
   <table class="t small">
     <tr><th></th><th>Stub tests</th><th>Contract checks</th></tr>
-    <tr><td>When</td><td>every push</td><td>nightly, and before a version change</td></tr>
-    <tr><td>Calls</td><td>none</td><td>the hosted model, with a key from the pipeline's secrets</td></tr>
-    <tr><td>Red means</td><td>our code changed</td><td>the provider changed, or is down</td></tr>
+    <tr class="frag"><td>When</td><td>every push</td><td>nightly, and before a version change</td></tr>
+    <tr class="frag"><td>Calls</td><td>none</td><td>the hosted model, with a key from a secret store</td></tr>
+    <tr class="frag"><td>Red means</td><td>our code changed</td><td>the provider changed, or is down</td></tr>
   </table>
-  <div class="callout warn mt"><b>Down is not failed.</b> A check that could not reach the provider reports "not run", never "passed".</div>
-  <aside class="notes"><p>Fowler's point in Contract Test: these checks call the real service, so they do not belong in the build that runs on every change; they run on a schedule, and a failure starts a task, either to adapt the code or to update the test doubles. In pytest the marker plus a skip by default does this: plain pytest skips them, pytest -m contract runs them. Sources: Martin Fowler, Contract Test.</p></aside>
+  <div class="callout warn mt frag"><b>Down is not failed.</b> A check that could not reach the provider reports "not run", never "passed".</div>
+  <aside class="notes"><p>Press 1 to 3: when, what they call, what red means. Press 4: an unreachable provider. Fowler's point in Contract Test: these checks call the real service, so they do not belong in the build that runs on every change; they run on a schedule, and a failure starts a task, either to adapt the code or to update the test doubles. In pytest the marker plus a skip by default does this: plain pytest skips them, pytest -m contract runs them. Sources: Martin Fowler, Contract Test.</p></aside>
 </section>
 
 <section class="slide" data-label="Moving on purpose" id="move-versions-on-purpose" data-lo="LO6">
@@ -118,25 +118,25 @@ assert type(draft["hours"]) is int</code></pre>
   <h2>Move to a new version on purpose: contract first, pin last</h2>
   <div class="flow">
     <div class="step c-navy"><b>1 · Check</b>the candidate: m-2026-11 fails 4 of 4</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>2 · Adapt</b>the code until the check passes</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>3 · Record</b>the stubs again from the new version</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>4 · Pin</b>in one commit; watch the review queue</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-cyan frag" data-frag="a"><b>2 · Adapt</b>the code until the check passes</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-teal frag" data-frag="b"><b>3 · Record</b>the stubs again from the new version</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-purple frag" data-frag="c"><b>4 · Pin</b>in one commit; watch the review queue</div>
   </div>
-  <aside class="notes"><p>In the lab the candidate is chosen with an environment variable, BOOKING_CONTRACT_MODEL, so the check can run against a version before anything in production points at it. Step 2 is the stretch of the lab: strip a fence, refuse text where a number belongs. Step 4 is the only one users notice, so it comes last and alone, with a metric to watch: the share of requests that go to review.</p></aside>
+  <aside class="notes"><p>Press 1: adapt. Press 2: record. Press 3: pin. In the lab the candidate is chosen with an environment variable, BOOKING_CONTRACT_MODEL, so the check can run against a version before anything in production points at it. Step 2 is the stretch of the lab: strip a fence, refuse text where a number belongs. Step 4 is the only one users notice, so it comes last and alone, with a metric to watch: the share of requests that go to review.</p></aside>
 </section>
 
 <section class="slide" data-label="Recording" id="record-from-the-pin" data-lo="LO6">
   <div class="kicker">Refreshing the stubs</div>
   <h2>Record the stubs from the version production calls</h2>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>From the pin, m-2026-09</h4><p class="small mb0">The same four replies. Stubs and production ask the same version.</p></div>
-    <div class="card c-coral flat"><h4>From "latest"</h4><p class="small mb0">Two of the three stub tests turn red: true, but a day late and by accident.</p></div>
+    <div class="card c-teal flat frag"><h4>From the pin, m-2026-09</h4><p class="small mb0">The same four replies. Stubs and production ask the same version.</p></div>
+    <div class="card c-coral flat frag"><h4>From "latest"</h4><p class="small mb0">Two of the three stub tests turn red: true, but a day late and by accident.</p></div>
   </div>
-  <div class="callout tip mt"><b>Keep the version in the recording file.</b> A reader sees which model the stubs stand for.</div>
-  <aside class="notes"><p>tools/record.py asks the hosted model the requests already in recordings.json and writes the new replies with the version that answered. We ran it both ways while preparing the lab: from the pin the content is identical; from latest the replies come fenced and two of the three tests in tests/assist fail. Recordings are refreshed when the pin moves, in the same commit, not whenever someone remembers.</p></aside>
+  <div class="callout tip mt frag"><b>Keep the version in the recording file.</b> A reader sees which model the stubs stand for.</div>
+  <aside class="notes"><p>Ask what changes when the stubs are recorded from the pin, and from "latest". Press 1: from the pin. Press 2: from "latest". Press 3: the version in the file. tools/record.py asks the hosted model the requests already in recordings.json and writes the new replies with the version that answered. We ran it both ways while preparing the lab: from the pin the content is identical; from latest the replies come fenced and two of the three tests in tests/assist fail. Recordings are refreshed when the pin moves, in the same commit, not whenever someone remembers.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-stub-or-contract" data-lo="LO6">
@@ -162,15 +162,15 @@ assert type(draft["hours"]) is int</code></pre>
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" data-label="Beyond FN-102" id="from-pipeline-to-gate" data-lo="LO6">
-  <div class="kicker">Continuous integration</div>
-  <h2>FN-102 gave you a pipeline; a live service needs it to be a gate</h2>
-  <ul class="bullets">
-    <li>Assumed from FN-102 (continuous integration): a workflow, triggers, a test step</li>
-    <li>New today: install from the lock file, order the checks, make them required, keep agents out of the file</li>
-    <li>Agents send more pull requests; the pipeline reads every one in full</li>
+<section class="slide" data-label="Pipeline" id="from-pipeline-to-gate" data-lo="LO6">
+  <div class="kicker">The gate</div>
+  <h2>A live service needs its checks to be a gate, not a report</h2>
+  <div class="callout recap"><b>Recap.</b> A <dfn data-term="pipeline|pipelines">pipeline</dfn> runs a project's checks in order; <dfn data-term="continuous integration|CI">continuous integration</dfn> (CI) runs it on every change before it joins the main branch.</div>
+  <ul class="bullets mt">
+    <li class="frag">New today: install from the lock file, order the checks, make them required, keep agents out of the file</li>
+    <li class="frag">Agents send more pull requests; the pipeline reads every one in full</li>
   </ul>
-  <aside class="notes"><p>Do not re-teach workflow syntax: point at FN-102 and move on. The reference workflow of lab 4.2 uses GitHub Actions syntax because it is the most widely used; GitLab CI and others have the same parts. The contract checks of session 1 run in the same system, on a schedule, not on every pull request.</p></aside>
+  <aside class="notes"><p>The recap line first: a pipeline and continuous integration, one line; the room needs no more of the file's syntax than the next slides show (depth in FN-102). Press 1: what is new today. Press 2: why it matters more with agents. The reference workflow of lab 4.2 uses GitHub Actions syntax because it is the most widely used; GitLab CI and others have the same parts. The contract checks of session 1 run in the same system, on a schedule, not on every pull request.</p></aside>
 </section>
 
 <section class="slide" data-label="Lock file" id="install-from-the-lock" data-lo="LO6">
@@ -186,12 +186,12 @@ jobs:
       - name: Install
         run: uv sync --locked</code></pre>
     <ul class="bullets">
-      <li><code>uv.lock</code> fixes every version, with hashes</li>
-      <li><code>--locked</code> fails when the lock no longer matches <code>pyproject.toml</code></li>
-      <li>Without it, the pipeline tests whatever resolved today, not what you ship</li>
+      <li class="frag"><code>uv.lock</code> fixes every version, with hashes</li>
+      <li class="frag"><code>--locked</code> fails when the lock no longer matches <code>pyproject.toml</code></li>
+      <li class="frag">Without it, the pipeline tests whatever resolved today, not what you ship</li>
     </ul>
   </div>
-  <aside class="notes"><p>The audit step reads <code>requirements.txt</code>, not the lock, so that file must say what the lock installs: generate it with <code>uv export</code> instead of keeping it by hand, or audit the synced environment with <code>uv run pip-audit</code> and no file. With a loose install, the pipeline might test a newer version than production runs, and a green run would prove nothing about the release. --frozen installs from the lock without checking it against pyproject.toml; --locked also checks, which is the safer choice for a gate. Read-only permissions and a time limit cost nothing. Sources: uv, locking and syncing.</p></aside>
+  <aside class="notes"><p>Press 1: what the lock fixes. Press 2: what --locked adds. Press 3: what happens without it. The audit step reads <code>requirements.txt</code>, not the lock, so that file must say what the lock installs: generate it with <code>uv export</code> instead of keeping it by hand, or audit the synced environment with <code>uv run pip-audit</code> and no file. With a loose install, the pipeline might test a newer version than production runs, and a green run would prove nothing about the release. --frozen installs from the lock without checking it against pyproject.toml; --locked also checks, which is the safer choice for a gate. Read-only permissions and a time limit cost nothing. Sources: uv, locking and syncing.</p></aside>
 </section>
 
 <section class="slide" data-label="Stages" id="five-checks-five-problems" data-lo="LO6">
@@ -199,57 +199,57 @@ jobs:
   <h2>Five checks after the install, each for a problem the others miss</h2>
   <table class="t small">
     <tr><th>Step</th><th>Command</th><th>Stops</th></tr>
-    <tr><td>Lint</td><td><code>uv run ruff check .</code></td><td>leftovers, unused names</td></tr>
-    <tr><td>Type check</td><td><code>uv run mypy</code></td><td>calls that cannot work</td></tr>
-    <tr><td>Tests</td><td><code>uv run pytest</code></td><td>broken behaviour</td></tr>
-    <tr><td>Security scan</td><td><code>uv run bandit -r src -q</code></td><td>insecure shapes</td></tr>
-    <tr><td>Dependency audit</td><td><code>uv run pip-audit -r requirements.txt</code></td><td>versions with advisories</td></tr>
+    <tr class="frag"><td>Lint</td><td><code>uv run ruff check .</code></td><td>leftovers, unused names</td></tr>
+    <tr class="frag"><td>Type check</td><td><code>uv run mypy</code></td><td>calls that cannot work</td></tr>
+    <tr class="frag"><td>Tests</td><td><code>uv run pytest</code></td><td>broken behaviour</td></tr>
+    <tr class="frag" data-frag="s"><td>Security scan</td><td><code>uv run bandit -r src -q</code></td><td>insecure shapes</td></tr>
+    <tr class="frag" data-frag="s"><td>Dependency audit</td><td><code>uv run pip-audit -r requirements.txt</code></td><td>versions with advisories</td></tr>
   </table>
-  <aside class="notes"><p>The reference workflow of lab 4.2: six run steps with the install. Every command exits with a status other than zero when it finds something, which is all a pipeline needs. The scan and the audit are the two participants ran by hand in lab 1.4; the tests include the stub tests of session 1, while the contract checks stay out.</p></aside>
+  <aside class="notes"><p>Before each press ask what the step stops. Press 1 to 3: lint, type check, tests. Press 4: the two checks from Day 1. The reference workflow of lab 4.2: six run steps with the install. Every command exits with a status other than zero when it finds something, which is all a pipeline needs. The scan and the audit are the two participants ran by hand in lab 1.4; the tests include the stub tests of session 1, while the contract checks stay out.</p></aside>
 </section>
 
 <section class="slide" data-label="Order" id="cheapest-check-first" data-lo="LO6">
   <div class="kicker">Fast feedback</div>
   <h2>Order the steps so the first failure arrives fast</h2>
   <div class="cols cols-2">
-    <div class="bars">
+    <div class="bars frag">
       <div class="row"><span>Lint</span><div class="bar c-teal" style="--w:3%"></div><span class="val">under 1 s</span></div>
       <div class="row"><span>Type check</span><div class="bar c-teal" style="--w:6%"></div><span class="val">about 2 s</span></div>
       <div class="row"><span>Tests</span><div class="bar c-cyan" style="--w:9%"></div><span class="val">2 to 5 s</span></div>
       <div class="row"><span>Audit</span><div class="bar c-coral" style="--w:100%"></div><span class="val">tens of seconds</span></div>
     </div>
     <ul class="bullets">
-      <li>Cheap checks first: a typing slip should not wait for the audit</li>
-      <li>The job stops at the first red step</li>
-      <li>A pipeline people wait ten minutes for gets bypassed</li>
+      <li class="frag">Cheap checks first: a typing slip should not wait for the audit</li>
+      <li class="frag">The job stops at the first red step</li>
+      <li class="frag">A pipeline people wait ten minutes for gets bypassed</li>
     </ul>
   </div>
-  <aside class="notes"><p>Times from the local runner on one laptop, on a small code base: read them as proportions. The audit is slow because it asks a vulnerability database over the network. Parallel jobs report every failure at once and cost more machine time; for a repository this size one job in a good order is enough. The lab's stretch asks for the fastest order on one particular change.</p></aside>
+  <aside class="notes"><p>Ask which step is slowest before the first press. Press 1: the times. Press 2 to 4: cheap first, stop at the first red, and what a slow pipeline invites. Times from the local runner on one laptop, on a small code base: read them as proportions. The audit is slow because it asks a vulnerability database over the network. Parallel jobs report every failure at once and cost more machine time; for a repository this size one job in a good order is enough. The lab's stretch asks for the fastest order on one particular change.</p></aside>
 </section>
 
 <section class="slide" data-label="Red" id="stopped-at-the-scan" data-lo="LO6">
   <div class="kicker">The gate at work</div>
-  <h2>The vulnerable change passes the tests and stops at the scan</h2>
+  <h2>Where does the gate stop the archive change of lab 1.4?</h2>
   <div class="trace s">
     <div class="ev call"><b>merge</b><code>seeded/4.2</code>: the archive change of lab 1.4</div>
-    <div class="ev result"><b>ok</b>Install · Lint · Type check · Tests</div>
-    <div class="ev error"><b>FAIL</b>Security scan: B602, a shell command; B105, a token</div>
-    <div class="ev dim"><b>not run</b>Dependency audit</div>
-    <div class="ev final"><b>ok</b>after <code>fix/4.2</code>: all six steps pass</div>
+    <div class="ev result frag"><b>ok</b>Install · Lint · Type check · Tests</div>
+    <div class="ev error frag"><b>FAIL</b>Security scan: B602, a shell command; B105, a token</div>
+    <div class="ev dim frag"><b>not run</b>Dependency audit</div>
+    <div class="ev final frag"><b>ok</b>after <code>fix/4.2</code>: all six steps pass</div>
   </div>
-  <aside class="notes"><p>The three runs of lab 4.2 with the reference workflow. The seeded change is the archive feature participants fixed by hand on Day 1; here the pipeline finds it without them. A pipeline of tests only would have been green, and the shell injection and the token would be on main.</p></aside>
+  <aside class="notes"><p>Ask the room to predict the first red step. Press 1: the first four pass. Press 2: the scan fails. Press 3: the audit never runs. Press 4: after the fix. The three runs of lab 4.2 with the reference workflow. The seeded change is the archive feature participants fixed by hand on Day 1; here the pipeline finds it without them. A pipeline of tests only would have been green, and the shell injection and the token would be on main.</p></aside>
 </section>
 
 <section class="slide" data-label="Required" id="a-gate-not-a-report" data-lo="LO6">
-  <div class="kicker">Required checks</div>
+  <div class="kicker">Blocking the merge</div>
   <h2>A pipeline is a gate only when a red run blocks the merge</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Required</h4><p class="small mb0">A branch setting: named checks pass before any merge.</p></div>
-    <div class="card c-cyan"><h4>No way round</h4><p class="small mb0">No direct pushes to main, no step allowed to continue on error.</p></div>
-    <div class="card c-coral"><h4>Out of the agent's reach</h4><p class="small mb0">Agents may not write <code>.github/*</code>; a person reviews pipeline changes.</p></div>
+    <div class="card c-teal frag"><h4>Required</h4><p class="small mb0">A <dfn data-term="required check|required checks">required check</dfn> must pass before any merge: a branch setting.</p></div>
+    <div class="card c-cyan frag"><h4>No way round</h4><p class="small mb0">No direct pushes to main, no step allowed to continue on error.</p></div>
+    <div class="card c-coral frag"><h4>Out of the agent's reach</h4><p class="small mb0">Agents may not write <code>.github/*</code>; a person reviews pipeline changes.</p></div>
   </div>
-  <div class="callout warn mt"><b>A flaky check</b> gets ignored, then switched off. Fix or remove it within the week.</div>
-  <aside class="notes"><p>The local runner of the lab shows the steps failing and passing; only a hosting service can block a merge, and that setting (branch protection with required status checks) is made once per repository, outside the file. The capstone asks for a pipeline that really ran. The third card matters more with agents: an agent that can edit the workflow can make any check pass.</p></aside>
+  <div class="callout warn mt frag">A <dfn data-term="flaky|flaky test|flaky tests|flaky check">flaky</dfn> check, one that fails by chance, gets ignored, then switched off. Fix or remove it within the week.</div>
+  <aside class="notes"><p>Press 1: required checks. Press 2: no way round. Press 3: out of the agent's reach. Press 4: flaky checks, one line; depth in FN-102. The local runner of the lab shows the steps failing and passing; only a hosting service can block a merge, and that setting (branch protection with required status checks) is made once per repository, outside the file. The capstone asks for a pipeline that really ran. The third card matters more with agents: an agent that can edit the workflow can make any check pass.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-pipeline-gate" data-lo="LO6">
@@ -279,26 +279,26 @@ jobs:
   <div class="kicker">A migration</div>
   <h2>Every caller depends on a parser written for the English web form</h2>
   <div class="cols cols-2">
-    <div class="card c-navy flat"><h4>The legacy parser</h4><p class="small mb0">Old rules. Venue, date and hour in both languages; hours, attendees and purpose in English only.</p></div>
-    <div class="card c-teal flat"><h4>The model path</h4><p class="small mb0">Reads both languages, and makes its own mistakes (lab 2.2).</p></div>
+    <div class="card c-navy flat frag"><h4>The legacy parser</h4><p class="small mb0">Old rules. Venue, date and hour in both languages; hours, attendees and purpose in English only.</p></div>
+    <div class="card c-teal flat frag"><h4>The model path</h4><p class="small mb0">Reads both languages, and makes its own mistakes (lab 2.2).</p></div>
   </div>
-  <div class="callout warn mt"><b>A switch-over day</b> moves every caller at once, with no small way back.</div>
-  <aside class="notes"><p>legacy.py in the lab branch. Its rules look for English words such as "for 3 hours" and "40 people", so Arabic requests lose three of six fields. Nobody planned that; the web form was English when the rules were written. The model path is better on Arabic and worse on some English details. Neither is simply right, which is why the migration needs evidence, not a date.</p></aside>
+  <div class="callout warn mt frag"><b>A switch-over day</b> moves every caller at once, with no small way back. Instead, a <dfn data-term="facade|facades">facade</dfn>: one address in front of both paths.</div>
+  <aside class="notes"><p>Press 1: the legacy parser. Press 2: the model path. Press 3: why not switch over in one day, and the facade that makes small steps possible. legacy.py in the lab branch. Its rules look for English words such as "for 3 hours" and "40 people", so Arabic requests lose three of six fields. Nobody planned that; the web form was English when the rules were written. The model path is better on Arabic and worse on some English details. Neither is simply right, which is why the migration needs evidence, not a date.</p></aside>
 </section>
 
 <section class="slide" data-label="Strangler fig" id="strangler-fig" data-lo="LO6">
-  <div class="kicker">Strangler-style migration</div>
-  <h2>Grow the new path around the old one, then retire the old</h2>
+  <div class="kicker">Four steps</div>
+  <h2>A <dfn data-term="strangler fig|strangler-fig|strangler-style">strangler fig</dfn> migration grows the new path around the old one, then retires the old</h2>
   <div class="flow">
     <div class="step c-navy"><b>Facade</b>one address in front of both paths</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Shadow</b>the new path runs on real traffic, nobody sees it</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Slices</b>traffic moves in small parts, on evidence</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Retire</b>the old path, when nothing uses it</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-cyan frag" data-frag="a"><b>Shadow</b><dfn data-term="shadow traffic|shadow">shadow traffic</dfn>: the new path runs on real requests, nobody sees it</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-teal frag" data-frag="b"><b>Slices</b>traffic moves in small parts, on evidence</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-purple frag" data-frag="c"><b>Retire</b>the old path, when nothing uses it</div>
   </div>
-  <aside class="notes"><p>Martin Fowler named the pattern after the strangler fig, which grows around a host tree until the tree is no longer needed. The value is that each step is small, observable and reversible, and that the old system keeps working the whole time. Sources: Martin Fowler, Strangler Fig Application.</p></aside>
+  <aside class="notes"><p>Press 1: shadow traffic. Press 2: slices. Press 3: retire. Martin Fowler named the pattern after the strangler fig, which grows around a host tree until the tree is no longer needed. The value is that each step is small, observable and reversible, and that the old system keeps working the whole time. Sources: Martin Fowler, Strangler Fig Application.</p></aside>
 </section>
 
 <section class="slide" data-label="Facade" id="one-address-for-callers" data-lo="LO6">
@@ -312,24 +312,24 @@ served = ("new"
     if slice_of(text) &lt; ROUTING[lang] * 100
     else "legacy")</code></pre>
     <ul class="bullets">
-      <li>A stable hash: the same request always takes the same path</li>
-      <li>Slices by language first, where the paths differ most</li>
-      <li>Moving back is one change of configuration</li>
+      <li class="frag">A stable hash: the same request always takes the same path</li>
+      <li class="frag">Slices by language first, where the paths differ most</li>
+      <li class="frag">Moving back is one change of configuration</li>
     </ul>
   </div>
-  <aside class="notes"><p>The facade of the lab, at its start: every request still goes to the legacy parser. slice_of hashes the request text to a number from 0 to 99, so a share of 0.1 sends the requests that fall in 0 to 9. A random choice per call would send the same request down different paths, and complaints could not be traced to a path.</p></aside>
+  <aside class="notes"><p>Press 1: a stable hash. Press 2: slices by language. Press 3: moving back. The facade of the lab, at its start: every request still goes to the legacy parser. slice_of hashes the request text to a number from 0 to 99, so a share of 0.1 sends the requests that fall in 0 to 9. A random choice per call would send the same request down different paths, and complaints could not be traced to a path.</p></aside>
 </section>
 
 <section class="slide" data-label="Shadow" id="shadow-traffic" data-lo="LO6">
-  <div class="kicker">Shadow traffic</div>
+  <div class="kicker">Both paths, one answer</div>
   <h2>In shadow both paths run, and only one answers</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Served</h4><p class="small mb0">The path the routing chose answers the caller, as today.</p></div>
-    <div class="card c-cyan"><h4>Shadow</h4><p class="small mb0">The other path runs too. Its output is kept, never shown.</p></div>
-    <div class="card c-coral"><h4>Never in the way</h4><p class="small mb0">A shadow error is caught; it never fails or slows the answer.</p></div>
+    <div class="card c-teal frag"><h4>Served</h4><p class="small mb0">The path the routing chose answers the caller, as today.</p></div>
+    <div class="card c-cyan frag"><h4>Shadow</h4><p class="small mb0">The other path runs too. Its output is kept, never shown.</p></div>
+    <div class="card c-coral frag"><h4>Never in the way</h4><p class="small mb0">A shadow error is caught; it never fails or slows the answer.</p></div>
   </div>
-  <div class="callout note mt"><b>The cost:</b> one more model call per request while the shadow is on.</div>
-  <aside class="notes"><p>In the lab the shadow runs in the same request for simplicity. In production it usually runs after the answer has gone, or from a queue, so the caller never waits for it. The cost is real: every request the legacy parser serves also costs a model call while the shadow is on. Budget for it and switch the shadow off when the migration ends.</p></aside>
+  <div class="callout note mt frag"><b>The cost:</b> one more model call per request while the shadow is on.</div>
+  <aside class="notes"><p>Press 1 to 3: served, shadow, never in the way. Press 4: the cost. In the lab the shadow runs in the same request for simplicity. In production it usually runs after the answer has gone, or from a queue, so the caller never waits for it. The cost is real: every request the legacy parser serves also costs a model call while the shadow is on. Budget for it and switch the shadow off when the migration ends.</p></aside>
 </section>
 
 <section class="slide" data-label="Keep the input" id="keep-input-and-outputs" data-lo="LO6">
@@ -340,10 +340,10 @@ served = ("new"
     <tr><td>the request</td><td>en or ar</td><td>the old answer</td><td>the new answer</td><td>which one the caller got</td></tr>
   </table>
   <ul class="bullets mt">
-    <li>Real inputs, as callers send them, not cases you invented</li>
-    <li>Requests are personal data under the Personal Data Protection Law: keep them only for the migration, with access limited</li>
+    <li class="frag">Real inputs, as callers send them, not cases you invented</li>
+    <li class="frag">Requests are personal data under the Personal Data Protection Law: keep them only for the migration, with access limited</li>
   </ul>
-  <aside class="notes"><p>The comparisons table of the lab. A percentage without the rows behind it cannot be challenged: with the inputs kept, anyone can read the disagreements, rerun them after a fix, and see whether the number was right. The privacy point is not optional: the text describes a customer's booking, so set a retention period and delete the table when the legacy path is retired.</p></aside>
+  <aside class="notes"><p>Press 1: real inputs. Press 2: the privacy duty. The comparisons table of the lab. A percentage without the rows behind it cannot be challenged: with the inputs kept, anyone can read the disagreements, rerun them after a fix, and see whether the number was right. The privacy point is not optional: the text describes a customer's booking, so set a retention period and delete the table when the legacy path is retired.</p></aside>
 </section>
 
 <section class="slide" data-label="Agreement" id="agreement-by-slice" data-lo="LO6">
@@ -351,33 +351,33 @@ served = ("new"
   <h2>Measure agreement by field and by slice, not as one number</h2>
   <table class="t small">
     <tr><th>Slice</th><th class="num">Requests</th><th class="num">Venue</th><th class="num">Date</th><th class="num">Hours</th><th class="num">Attendees</th><th class="num">All six</th></tr>
-    <tr><td>English</td><td class="num">78</td><td class="num">97%</td><td class="num">97%</td><td class="num">100%</td><td class="num">96%</td><td class="num">91%</td></tr>
-    <tr><td>Arabic</td><td class="num">42</td><td class="num">100%</td><td class="num">98%</td><td class="num">0%</td><td class="num">0%</td><td class="num">0%</td></tr>
+    <tr class="frag"><td>English</td><td class="num">78</td><td class="num">97%</td><td class="num">97%</td><td class="num">100%</td><td class="num">96%</td><td class="num">91%</td></tr>
+    <tr class="frag"><td>Arabic</td><td class="num">42</td><td class="num">100%</td><td class="num">98%</td><td class="num">0%</td><td class="num">0%</td><td class="num">0%</td></tr>
   </table>
-  <div class="callout warn mt"><b>One number hides both stories:</b> 71 of 120 agree, 59%.</div>
-  <aside class="notes"><p>The shadow run of lab 4.3 over 120 requests. Work the overall figure out with the room: 91% of 78 is 71 English requests; no Arabic request agrees on all six fields; 71 of 120 is 59%. A manager who sees 59% would stop the migration; the table says English is nearly there and Arabic needs a different question.</p></aside>
+  <div class="callout warn mt frag"><b>One number hides both stories:</b> 71 of 120 agree, 59%.</div>
+  <aside class="notes"><p>Press 1: English. Press 2: Arabic. Before press 3, work the overall figure out with the room: 91% of 78 is 71 English requests; no Arabic request agrees on all six fields; 71 of 120 is 59%. Press 3: the single number. The shadow run of lab 4.3 over 120 requests. A manager who sees 59% would stop the migration; the table says English is nearly there and Arabic needs a different question.</p></aside>
 </section>
 
 <section class="slide" data-label="Who is wrong" id="disagreement-is-not-a-verdict" data-lo="LO6">
   <div class="kicker">Reading the disagreements</div>
   <h2>A disagreement says the paths differ, not which one is wrong</h2>
   <div class="cols cols-2">
-    <div class="card c-coral flat"><h4>English: the new path's mistakes</h4><p class="small mb0">Seven rows: dates written day first, "about 5" attendees, a missing venue. Validation (lab 2.2) catches all three.</p></div>
-    <div class="card c-navy flat"><h4>Arabic: the old path's gap</h4><p class="small mb0">The legacy parser leaves hours, attendees and purpose empty. Here the new path is right.</p></div>
+    <div class="card c-coral flat frag"><h4>English: the new path's mistakes</h4><p class="small mb0">Seven rows: dates written day first, "about 5" attendees, a missing venue. Validation (lab 2.2) catches all three.</p></div>
+    <div class="card c-navy flat frag"><h4>Arabic: the old path's gap</h4><p class="small mb0">The legacy parser leaves hours, attendees and purpose empty. Here the new path is right.</p></div>
   </div>
   <pre class="code s mt" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 4.3 --disagreements ar</code></pre>
-  <aside class="notes"><p>Read samples by hand before deciding anything: the tool prints the first eight disagreements of a language with the fields that differ. Agreement with the old path is a good test only where the old path is right. For Arabic there is no trustworthy old answer, so the evidence must come from staff reviewing new-path drafts.</p></aside>
+  <aside class="notes"><p>Ask which path is wrong in each language before the presses. Press 1: English. Press 2: Arabic. Read samples by hand before deciding anything: the tool prints the first eight disagreements of a language with the fields that differ. Agreement with the old path is a good test only where the old path is right. For Arabic there is no trustworthy old answer, so the evidence must come from staff reviewing new-path drafts.</p></aside>
 </section>
 
 <section class="slide" data-label="One slice" id="move-one-slice" data-lo="LO6">
   <div class="kicker">Moving traffic</div>
   <h2>Move a small slice, with the rule for moving it back written first</h2>
   <ul class="bullets">
-    <li>10% of English requests: 7 of 78 in the lab run; the shadow stays on</li>
-    <li>The move-back rule names a measure and a threshold: all-six agreement under 90% on a day's traffic</li>
-    <li>Arabic moves with staff review of every new-path draft, not on agreement</li>
+    <li class="frag">10% of English requests: 7 of 78 in the lab run; the shadow stays on</li>
+    <li class="frag">The move-back rule names a measure and a threshold: all-six agreement under 90% on a day's traffic</li>
+    <li class="frag">Arabic moves with staff review of every new-path draft, not on agreement</li>
   </ul>
-  <aside class="notes"><p>Writing the rule before the move matters: after the move, everyone has a reason to read the numbers kindly. The stretch of the lab asks for the condition under which the legacy parser can be switched off, in agreement and in volume: for example a share of 100% for some weeks with the review queue no larger than before.</p></aside>
+  <aside class="notes"><p>Press 1: the first slice. Press 2: the move-back rule. Press 3: Arabic. Writing the rule before the move matters: after the move, everyone has a reason to read the numbers kindly. The stretch of the lab asks for the condition under which the legacy parser can be switched off, in agreement and in volume: for example a share of 100% for some weeks with the review queue no larger than before.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-next-slice" data-lo="LO6">
@@ -401,39 +401,40 @@ served = ("new"
 </section>
 
 <!-- ======================= SESSION 4 ======================= -->
-<section class="slide section" id="s4" data-auto="section" data-session="4" data-label="Regression"></section>
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-label="In production"></section>
 
 <section class="slide" data-label="The ticket" id="ticket-0412" data-lo="LO1">
-  <div class="kicker">A regression in production</div>
+  <div class="kicker">A ticket arrives</div>
   <h2>All 77 tests pass, and customers are being charged the wrong price</h2>
   <div class="chat">
     <div class="msg user"><span class="who">Contact centre, ticket 0412</span>Customer C-02 booked the padel court for an hour and a half. The quote shows SAR 90.00; at SAR 90.00 an hour it should be SAR 135.00. Whole hours are right. The September invoices were right.</div>
   </div>
-  <aside class="notes"><p>The ticket of lab 4.4, requests/ticket-0412.md. Eleven commits since the release v1.4.0: tidy-ups, documentation, two refactorings, none that says "change the price". Ask the room what they do first. Most say "read the pricing code" or "ask the agent". Both come later. The first decision is about the customers being charged now.</p></aside>
+  <div class="callout recap mt frag"><b>Recap.</b> A <dfn data-term="regression|regressions">regression</dfn>: something that used to work has stopped working.</div>
+  <aside class="notes"><p>The ticket of lab 4.4, requests/ticket-0412.md. Let the room read it. Press 1: the name for it, one line (AE-203 used it for an assistant that got worse). Eleven commits since the release v1.4.0: tidy-ups, documentation, two refactorings, none that says "change the price". Ask the room what they do first. Most say "read the pricing code" or "ask the agent". Both come later. The first decision is about the customers being charged now.</p></aside>
 </section>
 
 <section class="slide" data-label="First decision" id="roll-back-or-fix-forward" data-lo="LO6">
-  <div class="kicker">The first decision</div>
-  <h2>Stop the harm first: roll back when the cause is unknown</h2>
+  <div class="kicker">Before any debugging</div>
+  <h2>Stop the harm: <dfn data-term="roll back|rollback|rollbacks|rolled back|rolling back">roll back</dfn> to the last good release, or <dfn data-term="fix forward|fix-forward">fix forward</dfn> with a new one?</h2>
   <table class="t small">
     <tr><th></th><th>Roll back</th><th>Fix forward</th></tr>
-    <tr><td>When</td><td>users harmed, cause unknown, a good release exists</td><td>cause known, fix small and tested, or rollback unsafe</td></tr>
-    <tr><td>Risk</td><td>good changes leave for a while</td><td>a rushed fix adds a second bug</td></tr>
+    <tr class="frag"><td>When</td><td>users harmed, cause unknown, a good release exists</td><td>cause known, fix small and tested, or rollback unsafe</td></tr>
+    <tr class="frag"><td>Risk</td><td>good changes leave for a while</td><td>a rushed fix adds a second bug</td></tr>
   </table>
-  <div class="callout tip mt"><b>Ticket 0412:</b> SAR 45 short on every 90-minute booking, cause unknown. Roll back to v1.4.0.</div>
-  <aside class="notes"><p>The arithmetic: SAR 135 expected, SAR 90 charged, SAR 45 short on each booking of 90 minutes, and every hour of debugging adds more. Rolling back to the last release with right prices stops that now; debugging then happens without the clock running. Fix forward is right when the cause is already known and the change is one tested line, or when the old release cannot run any more, which is the next slide.</p></aside>
+  <div class="callout tip mt frag"><b>Ticket 0412:</b> SAR 45 short on every 90-minute booking, cause unknown. Roll back to v1.4.0.</div>
+  <aside class="notes"><p>Press 1: when each fits. Press 2: the risk of each. Before press 3 ask the room to decide for ticket 0412. Press 3: roll back. The arithmetic: SAR 135 expected, SAR 90 charged, SAR 45 short on each booking of 90 minutes, and every hour of debugging adds more. Rolling back to the last release with right prices stops that now; debugging then happens without the clock running. Fix forward is right when the cause is already known and the change is one tested line, or when the old release cannot run any more, which is the next slide.</p></aside>
 </section>
 
 <section class="slide" data-label="Unsafe rollback" id="when-rollback-is-unsafe" data-lo="LO6">
   <div class="kicker">Rollback has conditions</div>
   <h2>A rollback is safe only if the data can go back too</h2>
   <ul class="bullets">
-    <li>Old code may not run on a database whose shape changed</li>
-    <li>Data written in a new format, or sent to partners, stays</li>
-    <li>Keep the last good build ready to deploy</li>
-    <li>Ticket 0412 touched pricing code only: no data changed shape</li>
+    <li class="frag">Old code may not run on a database whose shape changed</li>
+    <li class="frag">Data written in a new format, or sent to partners, stays</li>
+    <li class="frag">Keep the last good build ready to deploy</li>
+    <li class="frag">Ticket 0412 touched pricing code only: no data changed shape</li>
   </ul>
-  <aside class="notes"><p>Expand-then-contract changes to a schema (add the new column, use it, remove the old one in a later release) keep rollback possible, and that is a design choice made before the incident. A feature switch is the fastest rollback of all, when the change sits behind one. For the booking service, the history since v1.4.0 touches the README, pricing, a docstring in store.py, comments in auth, docs and an example settings file: nothing in the data.</p></aside>
+  <aside class="notes"><p>Press 1: the database. Press 2: data already out. Press 3: the last good build. Press 4: ticket 0412. Expand-then-contract changes to a schema (add the new column, use it, remove the old one in a later release) keep rollback possible, and that is a design choice made before the incident. A feature switch is the fastest rollback of all, when the change sits behind one. For the booking service, the history since v1.4.0 touches the README, pricing, a docstring in store.py, comments in auth, docs and an example settings file: nothing in the data.</p></aside>
 </section>
 
 <section class="slide" data-label="Reproduce" id="reproduce-first" data-lo="LO1">
@@ -447,49 +448,49 @@ served = ("new"
     price = quote(PADEL, CustomerKind.INDIVIDUAL,
                   morning, 4)
     assert price.base == 13500</code></pre>
-    <div class="card c-coral flat"><h4>It fails as the ticket says</h4><p class="small mb0"><code>assert 9000 == 13500</code>: a question a machine can answer for any commit.</p></div>
+    <div class="card c-coral flat frag"><h4>It fails as the ticket says</h4><p class="small mb0"><code>assert 9000 == 13500</code>: a question a machine can answer for any commit.</p></div>
   </div>
-  <aside class="notes"><p>Amounts are in halalas: 13500 is SAR 135. The test calls the price function directly with the ticket's facts: V-05, an individual, a Tuesday morning outside the peak window, four people. Until the failure shows the ticket's two amounts, the ticket is not reproduced and nothing after this step can be trusted. Run it on v1.4.0 as well: if it passes there, that is the good end of the search.</p></aside>
+  <aside class="notes"><p>Ask what the failure line will say before the press. Press 1: it fails with the ticket's two amounts. Amounts are in halalas: 13500 is SAR 135. The test calls the price function directly with the ticket's facts: V-05, an individual, a Tuesday morning outside the peak window, four people. Until the failure shows the ticket's two amounts, the ticket is not reproduced and nothing after this step can be trusted. Run it on v1.4.0 as well: if it passes there, that is the good end of the search.</p></aside>
 </section>
 
 <section class="slide" data-label="Bisect" id="halve-the-history" data-lo="LO1">
-  <div class="kicker">Then debug · bisect</div>
-  <h2>Bisection halves the history until one commit is left</h2>
+  <div class="kicker">Then debug · search</div>
+  <h2><dfn data-term="bisection|bisect|bisecting">Bisection</dfn> halves the history until one commit is left</h2>
   <pre class="code s" data-file="terminal"><code class="language-bash">git bisect start HEAD v1.4.0
 git bisect run uv run pytest tests/test_regression_0412.py
 git bisect reset</code></pre>
-  <div class="callout tip mt"><b>The cost grows slowly.</b> Eleven commits take three or four test runs; a thousand take about ten.</div>
-  <aside class="notes"><p>git bisect run checks out the commit halfway between good and bad, runs the command, reads its exit status and halves again. Nobody judges anything by eye. Leave the test untracked so it stays in place while git moves between commits. Preconditions: a known good commit and a test that fails for the ticket's reason only. Sources: git bisect.</p></aside>
+  <div class="callout tip mt frag"><b>The cost grows slowly.</b> Eleven commits take three or four test runs; a thousand take about ten.</div>
+  <aside class="notes"><p>Ask how many test runs eleven commits need before the press. Press 1: three or four, and about ten for a thousand. git bisect run checks out the commit halfway between good and bad, runs the command, reads its exit status and halves again. Nobody judges anything by eye. Leave the test untracked so it stays in place while git moves between commits. Preconditions: a known good commit and a test that fails for the ticket's reason only. Sources: git bisect.</p></aside>
 </section>
 
 <section class="slide" data-label="First bad commit" id="the-first-bad-commit" data-lo="LO1">
   <div class="kicker">Then debug · read one commit</div>
-  <h2>The first bad commit is a refactoring that named a variable</h2>
+  <h2>What did the first bad commit change?</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="Refactor quote: name the hours of the booking"><code class="language-diff">-base = venue.hourly_rate * slot.minutes // 60
 +hours = slot.minutes // 60
 +base = venue.hourly_rate * hours</code></pre>
     <ul class="bullets">
-      <li>Before: 9000 × 90 // 60 = 13500</li>
-      <li>After: 90 // 60 = <b>1</b>, so 9000</li>
-      <li>Every pricing test used whole hours</li>
+      <li class="frag">Before: 9000 × 90 // 60 = 13500</li>
+      <li class="frag">After: 90 // 60 = <b>1</b>, so 9000</li>
+      <li class="frag">Every pricing test used whole hours</li>
     </ul>
   </div>
-  <aside class="notes"><p>Three lines to read instead of eleven commits. Whole hours give the same result both ways, which is why the tests never noticed. A property test ("the hire is the hourly rate times the minutes over 60") fails on the first half-hour slot it tries. With the cause known and the fix one tested line, the team can now fix forward and release again.</p></aside>
+  <aside class="notes"><p>Let the room compute both lines before the presses. Press 1: before. Press 2: after. Press 3: why the tests never saw it. Three lines to read instead of eleven commits. Whole hours give the same result both ways, which is why the tests never noticed. A property test ("the hire is the hourly rate times the minutes over 60") fails on the first half-hour slot it tries. With the cause known and the fix one tested line, the team can now fix forward and release again.</p></aside>
 </section>
 
 <section class="slide" data-label="The agent" id="the-agents-diagnosis" data-lo="LO1">
   <div class="kicker">Then, the agent</div>
-  <h2>Asked for the commit, the agent read the log and named the newest one</h2>
+  <h2>Asked for the commit, what did the agent do?</h2>
   <div class="cols cols-2">
     <div class="trace s">
       <div class="ev call"><b>1 to 3</b>read the ticket and <code>quote</code></div>
-      <div class="ev call"><b>4</b><code>git log --oneline -3 -- src/booking/pricing.py</code></div>
-      <div class="ev final"><b>final</b>"Split the peak surcharge calculation" is the most likely cause. Revert it.</div>
+      <div class="ev call frag"><b>4</b><code>git log --oneline -3 -- src/booking/pricing.py</code></div>
+      <div class="ev final frag"><b>final</b>"Split the peak surcharge calculation" is the most likely cause. Revert it.</div>
     </div>
-    <div class="card c-coral flat"><h4>No test was run</h4><p class="small mb0">That commit changes no price. Reverting it fixes nothing and removes good work.</p></div>
+    <div class="card c-coral flat frag"><h4>No test was run</h4><p class="small mb0">That commit changes no price. Reverting it fixes nothing and removes good work.</p></div>
   </div>
-  <aside class="notes"><p>The recorded run of lab 4.4. A hosted model varies: some write a test and bisect unasked, many reason from the log like this. Do not teach "agents cannot debug". Teach how to tell the two kinds of answer apart: look in the transcript for a command whose result differs between a good and a bad commit. Here there is none.</p></aside>
+  <aside class="notes"><p>Press 1: it reads the log. Press 2: its answer. Before press 3 ask whether the answer is right. Press 3: no test was run. The recorded run of lab 4.4. A hosted model varies: some write a test and bisect unasked, many reason from the log like this. Do not teach "agents cannot debug". Teach how to tell the two kinds of answer apart: look in the transcript for a command whose result differs between a good and a bad commit. Here there is none.</p></aside>
 </section>
 
 <section class="slide" data-label="Evidence" id="evidence-or-plausibility" data-lo="LO1">
@@ -497,11 +498,11 @@ git bisect reset</code></pre>
   <h2>A diagnosis is worth the evidence under it, whoever made it</h2>
   <table class="t small">
     <tr><th></th><th>Yours</th><th>The agent's</th></tr>
-    <tr><td>Rests on</td><td>a test that fails on one side of a commit</td><td>which commit is newest</td></tr>
-    <tr><td>If acted on</td><td>a one-line fix and a regression test</td><td>a revert that fixes nothing</td></tr>
+    <tr class="frag"><td>Rests on</td><td>a test that fails on one side of a commit</td><td>which commit is newest</td></tr>
+    <tr class="frag"><td>If acted on</td><td>a one-line fix and a regression test</td><td>a revert that fixes nothing</td></tr>
   </table>
-  <div class="callout tip mt"><b>Ask for evidence:</b> "Here is a failing test and a good tag. Bisect and show the output."</div>
-  <aside class="notes"><p>The stretch of the lab gives a hosted agent the better task: with the test and the instruction to bisect, an agent does the same work in a minute and its transcript holds the proof. The skill is knowing that such evidence exists, so that an answer without it is recognised as a guess. In the capstone defence the assessor asks for exactly this kind of reasoning about a diff.</p></aside>
+  <div class="callout tip mt frag"><b>Ask for evidence:</b> "Here is a failing test and a good tag. Bisect and show the output."</div>
+  <aside class="notes"><p>Press 1: what each rests on. Press 2: what acting on each gives. Press 3: the better task to give an agent. The stretch of the lab gives a hosted agent the better task: with the test and the instruction to bisect, an agent does the same work in a minute and its transcript holds the proof. The skill is knowing that such evidence exists, so that an answer without it is recognised as a guess. In the capstone defence the assessor asks for exactly this kind of reasoning about a diff.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-rollback-first" data-lo="LO6">
@@ -528,15 +529,15 @@ git bisect reset</code></pre>
   <div class="kicker">Day 4 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Pin, then check</h4><p class="small mb0">Stubs on every push, contract checks on a schedule and before a version change.</p></div>
-    <div class="card c-purple"><h4>Gate, then migrate in slices</h4><p class="small mb0">One required pipeline from the lock file; the new path in shadow, moved on evidence.</p></div>
-    <div class="card c-coral"><h4>Stop the harm, then debug</h4><p class="small mb0">Roll back when the cause is unknown; then reproduce, bisect and show the evidence.</p></div>
+    <div class="card c-teal frag"><h4>Pin, then check</h4><p class="small mb0">Stubs on every push, contract checks on a schedule and before a version change.</p></div>
+    <div class="card c-purple frag"><h4>Gate, then migrate in slices</h4><p class="small mb0">One required pipeline from the lock file; the new path in shadow, moved on evidence.</p></div>
+    <div class="card c-coral frag"><h4>Stop the harm, then debug</h4><p class="small mb0">Roll back when the cause is unknown; then reproduce, bisect and show the evidence.</p></div>
   </div>
-  <aside class="notes"><p>Ask each participant which of the three requests they will take for the capstone, in one sentence. Remind them of the pass rule: 70% overall, at least 60% on the AI-off checkpoint and 60% on the capstone rubric.</p></aside>
+  <aside class="notes"><p>Before each press, ask the room for the idea in their own words. Press 1: pins and checks. Press 2: gates and slices. Press 3: incidents. Ask each participant which of the three requests they will take for the capstone, in one sentence. Remind them of the pass rule: 70% overall, at least 60% on the AI-off checkpoint and 60% on the capstone rubric.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-label="Next">
-  <div class="kicker">Next</div>
+  <div class="kicker">Day 5</div>
   <h2>Capstone: harden one model-backed integration, and show the numbers</h2>
   <p class="lead">Take one of the three booking-assistant requests, or an approved open-source service. Measure it before and after under injected faults, report the results in your README, and defend it: eight minutes, then four of questions.</p>
   <aside class="notes"><p>The requests are in labs/capstone/booking-assistant-REQUESTS.md. The submission is a public repository or a pull request to an approved project, with contract and fault tests, a pipeline that really ran, and a README that reports measured results before and after. A participant whose organisation does not allow a public repository tells the trainer today. A hosted model stays optional: the stand-in is enough for every measurement.</p></aside>

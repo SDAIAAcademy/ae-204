@@ -1175,6 +1175,20 @@
     "buffering|buffer|buffers|buffered",
     "rotate|rotates|rotated|rotating|rotation",
     "secret store|secret stores",
-    "redact|redacts|redacted|redaction"
+    "redact|redacts|redacted|redaction",
+    "stub|stubs|stub test|stub tests",
+    "contract check|contract checks",
+    "alias|aliases",
+    "pipeline|pipelines",
+    "continuous integration|CI",
+    "required check|required checks",
+    "flaky|flaky test|flaky tests|flaky check",
+    "facade|facades",
+    "strangler fig|strangler-fig|strangler-style",
+    "shadow traffic|shadow",
+    "regression|regressions",
+    "roll back|rollback|rollbacks|rolled back|rolling back",
+    "fix forward|fix-forward",
+    "bisection|bisect|bisecting"
   ]
 }
