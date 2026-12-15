@@ -271,7 +271,7 @@
         "Read the change under tests/ first: a green run means little if those tests were edited",
         "Merge: ten of ten tests pass, and the agent was measured against exactly the tests you wrote",
         "Delete the 3 tests that passed before the feature existed, since they prove nothing about it",
-        "Run the 10 tests three more times to make sure the green result is not a flaky run"
+        "Run the 10 tests three more times to make sure the green result is not a pass by chance"
       ],
       "correct": [
         0
@@ -414,7 +414,7 @@
       "prompt": "A static scanner reports a hard-coded secret for ARCHIVE_TOKEN = '...' and nothing for SMS_API_KEY = '...' in another file. What is the right conclusion?",
       "options": [
         "The second value is not a real secret, or the scanner would have flagged it",
-        "The scanner is broken and should be removed from the pipeline before it misleads anyone",
+        "The scanner is broken and should be removed from the checks before it misleads anyone",
         "Scanners find every secret if run twice",
         "Its rules match certain names; a clean scan does not prove there is no secret"
       ],
@@ -502,13 +502,13 @@
       "options": [
         "Revoke the token now, read its replacement at run time, and pin 1.6.0 in every dependency file and the lock",
         "Read the token from an environment variable and pin the PDF package at 1.6.0 in all three files",
-        "Merge this week as asked, then rotate the token and upgrade the package in a follow-up change",
+        "Merge this week as asked, then replace the token and upgrade the package in a follow-up change",
         "Revoke the token, read its replacement at run time, and pin the PDF package at 1.4.3 in every dependency file"
       ],
       "correct": [
         0
       ],
-      "explanation": "A pushed token is compromised: (52,000 - 1,000) x SAR 0.02 = SAR 1,020 of sending was someone else's, so the token is revoked at the provider whatever happens to the pull request, and its replacement is read at run time. Only 1.6.0 fixes both advisories, and it must be pinned in every dependency file and in the lock file that the pipeline installs from.",
+      "explanation": "A pushed token is compromised: (52,000 - 1,000) x SAR 0.02 = SAR 1,020 of sending was someone else's, so the token is revoked at the provider whatever happens to the pull request, and its replacement is read at run time. Only 1.6.0 fixes both advisories, and it must be pinned in every dependency file and in the lock file that every install reads.",
       "misconceptions": [
         "",
         "Fixing the file does not stop the abuse: a pushed token stays usable until it is revoked",
