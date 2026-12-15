@@ -47,7 +47,7 @@
   <table class="t">
     <tr><th>Class</th><th>Means</th><th>The caller's code does</th></tr>
     <tr><td>2xx</td><td>Done</td><td>Uses the body</td></tr>
-    <tr><td>4xx</td><td>Your request is wrong</td><td>Shows what to fix; never resends it unchanged</td></tr>
+    <tr><td>4xx</td><td>Your request is wrong</td><td>Shows what to fix; only a 429 is resent unchanged, after a wait</td></tr>
     <tr class="hl"><td>5xx</td><td>Our side failed</td><td>Tries later, or reports the request id</td></tr>
   </table>
   <div class="callout warn mt"><b>What goes wrong.</b> A 500 for a bad request invites useless retries; a 400 for an outage makes callers give up.</div>
@@ -72,14 +72,14 @@
 
 <section class="slide" data-label="4xx" id="client-errors" data-lo="LO3">
   <div class="kicker">Client errors</div>
-  <h2>A 4xx says: change the request before you send it again</h2>
+  <h2>Most 4xx answers say: change the request before you send it again</h2>
   <div class="cols cols-3 gap-s">
     <div class="card c-teal"><h4>400 Bad Request</h4><p class="small mb0">The body is not JSON, or not a JSON object.</p></div>
     <div class="card c-cyan"><h4>422 Unprocessable Content</h4><p class="small mb0">Valid JSON that breaks a rule: the text is missing, empty or over 2,000 characters.</p></div>
     <div class="card c-purple"><h4>404 Not Found</h4><p class="small mb0">No draft with that id.</p></div>
   </div>
   <div class="callout tip mt"><b>Check early.</b> Refuse a bad request before the model call: it costs nothing and tells the caller exactly what to fix.</div>
-  <aside class="notes"><p>400 versus 422 is the distinction participants mix up most. 400: the server cannot read the request. 422: it can read it, and the content is not acceptable. Both tell the caller not to resend the same bytes.</p><p>Sources: RFC 9110, sections 15.5.1, 15.5.5 and 15.5.21.</p></aside>
+  <aside class="notes"><p>400 versus 422 is the distinction participants mix up most. 400: the server cannot read the request. 422: it can read it, and the content is not acceptable. Both tell the caller not to resend the same bytes. The exception is 429 Too Many Requests: the request is fine, there were too many of them, so the caller waits (for Retry-After, when it is sent) and resends it unchanged; session 4 retries it. 408 Request Timeout is the other 4xx that may be repeated.</p><p>Sources: RFC 9110, sections 15.5.1, 15.5.5, 15.5.9 and 15.5.21; RFC 6585, section 4.</p></aside>
 </section>
 
 <section class="slide" data-label="5xx" id="server-faults" data-lo="LO3">
@@ -324,7 +324,7 @@ else:
     <div class="card c-coral"><h4>Deadline</h4><p class="small mb0">The moment the caller stops caring. The portal gives up after 800 milliseconds.</p></div>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> A chain of fixed timeouts keeps working long after its caller has gone.</div>
-  <aside class="notes"><p>AE-203 passed the time left to a tool call inside one program. Here the deadline crosses services, so it travels in a header, and every hop must act on it.</p></aside>
+  <aside class="notes"><p>AE-203 fitted one call and its retries into a time budget inside one program. Here the deadline crosses services, so it travels in a header, and every hop must act on it.</p></aside>
 </section>
 
 <section class="slide" data-label="The chain" id="chain-outlives-caller" data-lo="LO4">
@@ -464,12 +464,12 @@ result = self.extractor.run(
   <h2>Retry what may pass next time; never what the model rejected</h2>
   <table class="t">
     <tr><th>Failure</th><th>Retry?</th></tr>
-    <tr><td>429, 503 from the model</td><td>Yes, after Retry-After</td></tr>
+    <tr><td>429, 502, 503 from the model</td><td>Yes, after Retry-After or a backoff</td></tr>
     <tr><td>504, a timeout, a dropped connection</td><td>Yes, if the deadline leaves room</td></tr>
     <tr class="hl"><td>400, 401, 404, 422</td><td>No: the same request gets the same answer</td></tr>
   </table>
   <div class="callout note mt"><b>Measured.</b> 10 rejected requests cost 640 calls before the fix, 10 after.</div>
-  <aside class="notes"><p>The client already sorts errors into ModelUnavailable, ModelTimeout and ModelRejected; <code>retryable()</code> in the kit says yes to all of them. That one line is half of the storm.</p></aside>
+  <aside class="notes"><p>The client already sorts errors into ModelUnavailable, ModelTimeout and ModelRejected; <code>retryable()</code> in the kit says yes to all of them. That one line is half of the storm. A 500 from the model is not in the table: AE-203 retried it for one call, and retrying it a few times with backoff is common; the kit sorts it with the rejections, and the stand-in never sends one.</p></aside>
 </section>
 
 <section class="slide" data-label="Idempotency" id="safe-to-repeat" data-lo="LO4">
@@ -488,7 +488,7 @@ result = self.extractor.run(
   <pre class="code" data-file="full jitter"><code class="language-python">wait = min(cap, base * 2 ** (retry - 1))   # 100, 200, 400 ms ... cap 2 s
 sleep(random.uniform(0, wait))</code></pre>
   <div class="bars mt">
-    <div class="row"><span>No jitter: most retries in one 10 ms</span><div class="bar c-coral" style="--w:100%"></div><span class="val">100</span></div>
+    <div class="row"><span>No jitter: retries in the busiest 10 ms</span><div class="bar c-coral" style="--w:100%"></div><span class="val">100</span></div>
     <div class="row"><span>Full jitter</span><div class="bar c-teal" style="--w:18%"></div><span class="val">18</span></div>
   </div>
   <aside class="notes"><p>100 callers that fail together and wait the same 100 ms come back together, again and again. Full jitter picks a random wait between zero and the backoff, which also halves the average wait.</p><p>Sources: Amazon Builders' Library, Timeouts, retries and backoff with jitter.</p></aside>
