@@ -1,0 +1,13 @@
+# Changes
+
+## 2027.2.0 (2026-12-15)
+
+Track alignment: the course becomes "Software Engineering and Integration for AI Services" («هندسة البرمجيات والتكامل لخدمات الذكاء الاصطناعي»). Reading code, tests, review, security, the pipeline and debugging stay; agent internals and agent configuration leave; two days of service-side integration arrive. AE-203 (the client side of one model call) is now a prerequisite.
+
+- Kept, compressed: Day 1 "Reading code by hand" (the AI-off checkpoint, Lab 1.1), "Tests as the contract" (Lab 1.2, one property-test slide), "Reviewing generated code by risk" (Lab 1.3) and "Securing generated code" (Lab 1.4, with a licence check).
+- Changed: continuous integration is Day 4 session 2, built on FN-102 and aimed at installing from the lock file (Lab 4.2); debugging a regression is Day 4 session 4, "roll back, then debug" (Lab 4.4).
+- Added: Day 2, the HTTP contract and status semantics, validating model output before it is written, deadlines, timeouts and cancellation, and retries with backoff, jitter and a retry budget; Day 3, durable queues and asynchronous jobs, batch endpoints, rate limits and keep-alive pools, caching by input and streaming through a gateway, and configuration and secrets at run time; Day 4, stubs and contract checks against the hosted model, and migration behind a facade. Ten new labs (2.1 to 3.4, 4.1, 4.3) on the booking assistant, with a stand-in model that runs on the participant's laptop and checks in `lab.py`.
+- Removed: how a coding agent works, from request to specification (AE-311 owns it), plans for an agent, context files, skills and hooks, executing in small steps, agent permissions, property-based and mutation testing as a session, explaining a change, team rules for agent use, and the supplied repositories of the old capstone.
+- Changed: all seven outcomes. The capstone hardens one model-backed integration; rubric: contract and validation 20, deadlines, retries, queues and limits 25, caching, configuration and secrets 15, tests, contract checks and pipeline 25, measured evidence and the defence 15.
+- Questions: 26 new practice questions in `assessments/bank.json`; 22 kept, their options evened out in length.
+- Sources: a new group, Integration engineering (RFC 9110, RFC 6585, RFC 9111, JSON Schema, gRPC deadlines, the Amazon Builders' Library on retries and jitter, the SRE book on cascading failures, the IETF idempotency-key draft, server-sent events, nginx proxy buffering, the Twelve-Factor App, the OWASP secrets and logging cheat sheets, Fowler's Strangler Fig and Contract Test, uv locking and syncing).
