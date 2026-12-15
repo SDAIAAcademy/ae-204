@@ -207,7 +207,7 @@ Lab 1.1 · 25 min
 
 Trace a booking request through the code and find the cause of a failing test without assistance.
 
-[D1_1_trace_booking_request.html](https://sdaiaacademy.github.io/ae-204/labs/D1_1_trace_booking_request.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D1_1_trace_booking_request.html)
 
 - [ ] Run the failing test and read what it reports (3 min)
 - [ ] Trace POST /bookings and write the trace (10 min)
@@ -322,7 +322,7 @@ Lab 1.2 · 25 min
 
 Write acceptance tests first and have the agent make them pass without editing them.
 
-[D1_2_write_acceptance_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D1_2_write_acceptance_tests.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D1_2_write_acceptance_tests.html)
 
 - [ ] Write the acceptance tests from the specification (11 min)
 - [ ] See them fail; commit and protect them (4 min)
@@ -415,7 +415,7 @@ Lab 1.3 · 25 min
 
 Review three agent pull requests with a risk checklist and decide merge, revise or reject.
 
-[D1_3_review_three_agent.html](https://sdaiaacademy.github.io/ae-204/labs/D1_3_review_three_agent.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D1_3_review_three_agent.html)
 
 - [ ] Give each pull request a tier (4 min)
 - [ ] Review pr/2 with the checklist (8 min)
@@ -538,7 +538,7 @@ Lab 1.4 · 25 min
 
 Scan the changes and dependencies, find the seeded vulnerability and secret, and fix both.
 
-[D1_4_scan_changes_dependencies.html](https://sdaiaacademy.github.io/ae-204/labs/D1_4_scan_changes_dependencies.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D1_4_scan_changes_dependencies.html)
 
 - [ ] Scan the code; read each finding (6 min)
 - [ ] Audit the dependencies and their licences (4 min)
@@ -736,7 +736,7 @@ Lab 2.1 · 25 min
 
 Make the booking assistant's endpoint pass eight contract cases: client errors as 4xx, server faults as 5xx with Retry-After, no stack traces, and version identifiers in every answer.
 
-[D2_1_contract_callers_rely.html](https://sdaiaacademy.github.io/ae-204/labs/D2_1_contract_callers_rely.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D2_1_contract_callers_rely.html)
 
 - [ ] Start the lab and run the contract cases (4 min)
 - [ ] Read each failure: status, body and headers (4 min)
@@ -871,7 +871,7 @@ Lab 2.2 · 25 min
 
 Run 120 booking requests through the extractor, count the invalid rows written today, then add validation, one repair and a review queue until none is written.
 
-[D2_2_nothing_invalid_reaches.html](https://sdaiaacademy.github.io/ae-204/labs/D2_2_nothing_invalid_reaches.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D2_2_nothing_invalid_reaches.html)
 
 - [ ] Run the 120 requests and count the invalid rows (4 min)
 - [ ] Write the schema check (7 min)
@@ -997,7 +997,7 @@ Lab 2.3 · 25 min
 
 Measure abandoned requests and orphan drafts when every hop keeps its own fixed timeout, then pass the caller's deadline down the chain and measure again.
 
-[D2_3_one_deadline_down.html](https://sdaiaacademy.github.io/ae-204/labs/D2_3_one_deadline_down.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D2_3_one_deadline_down.html)
 
 - [ ] Run the chain with slow model calls (4 min)
 - [ ] Find the hop that outlives its caller (4 min)
@@ -1117,7 +1117,7 @@ Lab 2.4 · 25 min
 
 Measure how three layers of retries multiply the calls to a failing model, then retry at one layer with backoff, jitter and a budget, and measure again.
 
-[D2_4_stop_retry_storm.html](https://sdaiaacademy.github.io/ae-204/labs/D2_4_stop_retry_storm.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D2_4_stop_retry_storm.html)
 
 - [ ] Run the outage and count the model calls (4 min)
 - [ ] Calculate the multiplier by hand (3 min)
@@ -1302,7 +1302,7 @@ Lab 3.1 · 25 min
 
 Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one.
 
-[D3_1_keep_every_request.html](https://sdaiaacademy.github.io/ae-204/labs/D3_1_keep_every_request.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D3_1_keep_every_request.html)
 
 - [ ] Run the outage with the in-memory queue (4 min)
 - [ ] Store jobs in a table with a status (8 min)
@@ -1426,7 +1426,7 @@ Lab 3.2 · 25 min
 
 Re-check 100 stored requests one call at a time, then over one reused connection and through the batch endpoint, and compare refusals, connections and time.
 
-[D3_2_nightly_recheck_requests.html](https://sdaiaacademy.github.io/ae-204/labs/D3_2_nightly_recheck_requests.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D3_2_nightly_recheck_requests.html)
 
 - [ ] Run the re-check and read the refusals (4 min)
 - [ ] Count the connections and what they cost (4 min)
@@ -1553,7 +1553,7 @@ Lab 3.3 · 25 min
 
 Count model calls for 120 requests with and without a cache keyed by input and versions, then measure the first byte of a streamed reply through the gateway before and after buffering is switched off.
 
-[D3_3_cache_repeats_unblock.html](https://sdaiaacademy.github.io/ae-204/labs/D3_3_cache_repeats_unblock.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D3_3_cache_repeats_unblock.html)
 
 - [ ] Count the model calls for 120 requests (3 min)
 - [ ] Add a cache keyed by the normalised input (6 min)
@@ -1661,7 +1661,7 @@ Lab 3.4 · 25 min
 
 Change a timeout and rotate the model key while the service runs; count failed calls and leaked secrets, then read settings and the key at run time and redact them, and run it again.
 
-[D3_4_rotate_key_without.html](https://sdaiaacademy.github.io/ae-204/labs/D3_4_rotate_key_without.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D3_4_rotate_key_without.html)
 
 - [ ] Run the rotation scenario and read the failures (4 min)
 - [ ] Re-read the settings when their file changes (6 min)
@@ -1835,7 +1835,7 @@ Lab 4.1 · 25 min
 
 Run the stub tests, write a contract check that calls the hosted model, watch it fail on the provider's new version, then pin the version and refresh the recorded answers.
 
-[D4_1_green_stubs_red.html](https://sdaiaacademy.github.io/ae-204/labs/D4_1_green_stubs_red.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D4_1_green_stubs_red.html)
 
 - [ ] Run the stub tests (3 min)
 - [ ] Write the contract check (8 min)
@@ -1946,7 +1946,7 @@ Lab 4.2 · 25 min
 
 Build a pipeline with tests, type checks, a security scan and a dependency audit.
 
-[D4_2_build_pipeline_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D4_2_build_pipeline_tests.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D4_2_build_pipeline_tests.html)
 
 - [ ] Write the workflow file (10 min)
 - [ ] Rehearse its steps on your machine; commit (4 min)
@@ -2070,7 +2070,7 @@ Lab 4.3 · 25 min
 
 Route booking requests through a facade, run the model-backed extractor in shadow beside the legacy parser, keep every input with both outputs, and move one slice on measured agreement.
 
-[D4_3_shadow_new_extractor.html](https://sdaiaacademy.github.io/ae-204/labs/D4_3_shadow_new_extractor.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D4_3_shadow_new_extractor.html)
 
 - [ ] Route every request through the facade (4 min)
 - [ ] Run the new path in shadow; keep both outputs (7 min)
@@ -2198,7 +2198,7 @@ Lab 4.4 · 25 min
 
 Decide between rollback and fix-forward for a pricing regression, reproduce it with a failing test, find the first bad commit by bisection, and compare your diagnosis with the agent's.
 
-[D4_4_locate_regression_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D4_4_locate_regression_tests.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D4_4_locate_regression_tests.html)
 
 - [ ] Decide: roll back or fix forward, and why (3 min)
 - [ ] Reproduce the ticket with a failing test (5 min)

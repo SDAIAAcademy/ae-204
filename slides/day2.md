@@ -186,7 +186,7 @@ Lab 2.1 · 25 min
 
 Make the booking assistant's endpoint pass eight contract cases: client errors as 4xx, server faults as 5xx with Retry-After, no stack traces, and version identifiers in every answer.
 
-[D2_1_contract_callers_rely.html](https://sdaiaacademy.github.io/ae-204/labs/D2_1_contract_callers_rely.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D2_1_contract_callers_rely.html)
 
 - [ ] Start the lab and run the contract cases (4 min)
 - [ ] Read each failure: status, body and headers (4 min)
@@ -321,7 +321,7 @@ Lab 2.2 · 25 min
 
 Run 120 booking requests through the extractor, count the invalid rows written today, then add validation, one repair and a review queue until none is written.
 
-[D2_2_nothing_invalid_reaches.html](https://sdaiaacademy.github.io/ae-204/labs/D2_2_nothing_invalid_reaches.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D2_2_nothing_invalid_reaches.html)
 
 - [ ] Run the 120 requests and count the invalid rows (4 min)
 - [ ] Write the schema check (7 min)
@@ -447,7 +447,7 @@ Lab 2.3 · 25 min
 
 Measure abandoned requests and orphan drafts when every hop keeps its own fixed timeout, then pass the caller's deadline down the chain and measure again.
 
-[D2_3_one_deadline_down.html](https://sdaiaacademy.github.io/ae-204/labs/D2_3_one_deadline_down.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D2_3_one_deadline_down.html)
 
 - [ ] Run the chain with slow model calls (4 min)
 - [ ] Find the hop that outlives its caller (4 min)
@@ -567,7 +567,7 @@ Lab 2.4 · 25 min
 
 Measure how three layers of retries multiply the calls to a failing model, then retry at one layer with backoff, jitter and a budget, and measure again.
 
-[D2_4_stop_retry_storm.html](https://sdaiaacademy.github.io/ae-204/labs/D2_4_stop_retry_storm.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D2_4_stop_retry_storm.html)
 
 - [ ] Run the outage and count the model calls (4 min)
 - [ ] Calculate the multiplier by hand (3 min)

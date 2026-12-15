@@ -162,7 +162,7 @@ Lab 4.1 · 25 min
 
 Run the stub tests, write a contract check that calls the hosted model, watch it fail on the provider's new version, then pin the version and refresh the recorded answers.
 
-[D4_1_green_stubs_red.html](https://sdaiaacademy.github.io/ae-204/labs/D4_1_green_stubs_red.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D4_1_green_stubs_red.html)
 
 - [ ] Run the stub tests (3 min)
 - [ ] Write the contract check (8 min)
@@ -273,7 +273,7 @@ Lab 4.2 · 25 min
 
 Build a pipeline with tests, type checks, a security scan and a dependency audit.
 
-[D4_2_build_pipeline_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D4_2_build_pipeline_tests.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D4_2_build_pipeline_tests.html)
 
 - [ ] Write the workflow file (10 min)
 - [ ] Rehearse its steps on your machine; commit (4 min)
@@ -397,7 +397,7 @@ Lab 4.3 · 25 min
 
 Route booking requests through a facade, run the model-backed extractor in shadow beside the legacy parser, keep every input with both outputs, and move one slice on measured agreement.
 
-[D4_3_shadow_new_extractor.html](https://sdaiaacademy.github.io/ae-204/labs/D4_3_shadow_new_extractor.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D4_3_shadow_new_extractor.html)
 
 - [ ] Route every request through the facade (4 min)
 - [ ] Run the new path in shadow; keep both outputs (7 min)
@@ -525,7 +525,7 @@ Lab 4.4 · 25 min
 
 Decide between rollback and fix-forward for a pricing regression, reproduce it with a failing test, find the first bad commit by bisection, and compare your diagnosis with the agent's.
 
-[D4_4_locate_regression_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D4_4_locate_regression_tests.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D4_4_locate_regression_tests.html)
 
 - [ ] Decide: roll back or fix forward, and why (3 min)
 - [ ] Reproduce the ticket with a failing test (5 min)

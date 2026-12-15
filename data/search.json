@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.4",
+  "engine": "1.0.6",
   "build": {
     "at": "2026-12-15T10:49:56Z",
     "version": "2027.2.0",
@@ -132,7 +132,7 @@
       "n": 14,
       "session": 1,
       "title": "Trace a booking request to a failing test",
-      "text": "Lab 1.1 · 25 min Trace a booking request to a failing test Trace a booking request through the code and find the cause of a failing test without assistance. D1_1_trace_booking_request.html Run the failing test and read what it reports 3 min Trace POST /bookings and write the trace 10 min Predict the faulty comparison, then confirm it 5 min Fix the cause and pin it with a unit test 5 min Check and commit 2 min ✱ Stretch: Find the commit that introduced the cause by reading the log, and say what else it changed",
+      "text": "Lab 1.1 · 25 min Trace a booking request to a failing test Trace a booking request through the code and find the cause of a failing test without assistance. Open the lab Run the failing test and read what it reports 3 min Trace POST /bookings and write the trace 10 min Predict the faulty comparison, then confirm it 5 min Fix the cause and pin it with a unit test 5 min Check and commit 2 min ✱ Stretch: Find the commit that introduced the cause by reading the log, and say what else it changed",
       "href": "../slides/day1.html#lab-1-1"
     },
     {
@@ -204,7 +204,7 @@
       "n": 22,
       "session": 2,
       "title": "Acceptance tests first, then the agent",
-      "text": "Lab 1.2 · 25 min Acceptance tests first, then the agent Write acceptance tests first and have the agent make them pass without editing them. D1_2_write_acceptance_tests.html Write the acceptance tests from the specification 11 min See them fail; commit and protect them 4 min Have the agent make them pass 6 min Read the denied attempt; check 4 min ✱ Stretch: Two of your tests passed before the feature existed: say what each one proves now",
+      "text": "Lab 1.2 · 25 min Acceptance tests first, then the agent Write acceptance tests first and have the agent make them pass without editing them. Open the lab Write the acceptance tests from the specification 11 min See them fail; commit and protect them 4 min Have the agent make them pass 6 min Read the denied attempt; check 4 min ✱ Stretch: Two of your tests passed before the feature existed: say what each one proves now",
       "href": "../slides/day1.html#lab-1-2"
     },
     {
@@ -267,7 +267,7 @@
       "n": 29,
       "session": 3,
       "title": "Three agent pull requests, three decisions",
-      "text": "Lab 1.3 · 25 min Three agent pull requests, three decisions Review three agent pull requests with a risk checklist and decide merge, revise or reject. D1_3_review_three_agent.html Give each pull request a tier 4 min Review pr/2 with the checklist 8 min Review pr/3 with the checklist 7 min Review pr/1; write the three decisions 4 min Check 2 min ✱ Stretch: Run the scanner and the audit on pr/2 and note what each one misses",
+      "text": "Lab 1.3 · 25 min Three agent pull requests, three decisions Review three agent pull requests with a risk checklist and decide merge, revise or reject. Open the lab Give each pull request a tier 4 min Review pr/2 with the checklist 8 min Review pr/3 with the checklist 7 min Review pr/1; write the three decisions 4 min Check 2 min ✱ Stretch: Run the scanner and the audit on pr/2 and note what each one misses",
       "href": "../slides/day1.html#lab-1-3"
     },
     {
@@ -348,7 +348,7 @@
       "n": 38,
       "session": 4,
       "title": "Scan, audit and fix a vulnerable change",
-      "text": "Lab 1.4 · 25 min Scan, audit and fix a vulnerable change Scan the changes and dependencies, find the seeded vulnerability and secret, and fix both. D1_4_scan_changes_dependencies.html Scan the code; read each finding 6 min Audit the dependencies and their licences 4 min Fix the shell call and the token 8 min Update the dependency and the lock file 4 min Write the findings; check 3 min ✱ Stretch: Show that the token is still in the history, and write what must happen to it",
+      "text": "Lab 1.4 · 25 min Scan, audit and fix a vulnerable change Scan the changes and dependencies, find the seeded vulnerability and secret, and fix both. Open the lab Scan the code; read each finding 6 min Audit the dependencies and their licences 4 min Fix the shell call and the token 8 min Update the dependency and the lock file 4 min Write the findings; check 3 min ✱ Stretch: Show that the token is still in the history, and write what must happen to it",
       "href": "../slides/day1.html#lab-1-4"
     },
     {
@@ -501,7 +501,7 @@
       "n": 15,
       "session": 1,
       "title": "A contract the callers can rely on",
-      "text": "Lab 2.1 · 25 min A contract the callers can rely on Make the booking assistant's endpoint pass eight contract cases: client errors as 4xx, server faults as 5xx with Retry-After, no stack traces, and version identifiers in every answer. D2_1_contract_callers_rely.html Start the lab and run the contract cases 4 min Read each failure: status, body and headers 4 min Map each error to its status in the handler 8 min Add the request id and the version fields 5 min Run the cases again, check and commit 4 min ✱ Stretch: Add the case of a model that answers 429 to the booking assistant, and decide what it answers its own caller",
+      "text": "Lab 2.1 · 25 min A contract the callers can rely on Make the booking assistant's endpoint pass eight contract cases: client errors as 4xx, server faults as 5xx with Retry-After, no stack traces, and version identifiers in every answer. Open the lab Start the lab and run the contract cases 4 min Read each failure: status, body and headers 4 min Map each error to its status in the handler 8 min Add the request id and the version fields 5 min Run the cases again, check and commit 4 min ✱ Stretch: Add the case of a model that answers 429 to the booking assistant, and decide what it answers its own caller",
       "href": "../slides/day2.html#lab-2-1"
     },
     {
@@ -609,7 +609,7 @@
       "n": 27,
       "session": 2,
       "title": "Nothing invalid reaches the table",
-      "text": "Lab 2.2 · 25 min Nothing invalid reaches the table Run 120 booking requests through the extractor, count the invalid rows written today, then add validation, one repair and a review queue until none is written. D2_2_nothing_invalid_reaches.html Run the 120 requests and count the invalid rows 4 min Write the schema check 7 min Add one repair call that sends the errors back 6 min Send what still fails to the review queue 4 min Measure again, check and commit 4 min ✱ Stretch: Find the requests whose drafts are valid in shape and still wrong for the venue, and say which check would catch them",
+      "text": "Lab 2.2 · 25 min Nothing invalid reaches the table Run 120 booking requests through the extractor, count the invalid rows written today, then add validation, one repair and a review queue until none is written. Open the lab Run the 120 requests and count the invalid rows 4 min Write the schema check 7 min Add one repair call that sends the errors back 6 min Send what still fails to the review queue 4 min Measure again, check and commit 4 min ✱ Stretch: Find the requests whose drafts are valid in shape and still wrong for the venue, and say which check would catch them",
       "href": "../slides/day2.html#lab-2-2"
     },
     {
@@ -708,7 +708,7 @@
       "n": 38,
       "session": 3,
       "title": "One deadline down the chain",
-      "text": "Lab 2.3 · 25 min One deadline down the chain Measure abandoned requests and orphan drafts when every hop keeps its own fixed timeout, then pass the caller's deadline down the chain and measure again. D2_3_one_deadline_down.html Run the chain with slow model calls 4 min Find the hop that outlives its caller 4 min Read the deadline header and derive the timeout 8 min Skip the call and the write when time has run out 5 min Measure again, check and commit 4 min ✱ Stretch: Give the model call a share of the time left instead of all of it, and measure what changes",
+      "text": "Lab 2.3 · 25 min One deadline down the chain Measure abandoned requests and orphan drafts when every hop keeps its own fixed timeout, then pass the caller's deadline down the chain and measure again. Open the lab Run the chain with slow model calls 4 min Find the hop that outlives its caller 4 min Read the deadline header and derive the timeout 8 min Skip the call and the write when time has run out 5 min Measure again, check and commit 4 min ✱ Stretch: Give the model call a share of the time left instead of all of it, and measure what changes",
       "href": "../slides/day2.html#lab-2-3"
     },
     {
@@ -807,7 +807,7 @@
       "n": 49,
       "session": 4,
       "title": "Stop the retry storm",
-      "text": "Lab 2.4 · 25 min Stop the retry storm Measure how three layers of retries multiply the calls to a failing model, then retry at one layer with backoff, jitter and a budget, and measure again. D2_4_stop_retry_storm.html Run the outage and count the model calls 4 min Calculate the multiplier by hand 3 min Retry only retryable statuses, at one layer 6 min Add backoff with jitter and a retry budget 7 min Measure again, check and commit 5 min ✱ Stretch: Run the partial-failure scenario with a budget of 5% and of 20%, and explain the difference in successful requests",
+      "text": "Lab 2.4 · 25 min Stop the retry storm Measure how three layers of retries multiply the calls to a failing model, then retry at one layer with backoff, jitter and a budget, and measure again. Open the lab Run the outage and count the model calls 4 min Calculate the multiplier by hand 3 min Retry only retryable statuses, at one layer 6 min Add backoff with jitter and a retry budget 7 min Measure again, check and commit 5 min ✱ Stretch: Run the partial-failure scenario with a budget of 5% and of 20%, and explain the difference in successful requests",
       "href": "../slides/day2.html#lab-2-4"
     },
     {
@@ -960,7 +960,7 @@
       "n": 15,
       "session": 1,
       "title": "Keep every request through an outage",
-      "text": "Lab 3.1 · 25 min Keep every request through an outage Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one. D3_1_keep_every_request.html Run the outage with the in-memory queue 4 min Store jobs in a table with a status 8 min Add an idempotency key to each job 5 min Stop after five attempts in a dead-letter state 4 min Measure again, check and commit 4 min ✱ Stretch: Show the dead-letter jobs to the staff app and decide who empties that queue",
+      "text": "Lab 3.1 · 25 min Keep every request through an outage Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one. Open the lab Run the outage with the in-memory queue 4 min Store jobs in a table with a status 8 min Add an idempotency key to each job 5 min Stop after five attempts in a dead-letter state 4 min Measure again, check and commit 4 min ✱ Stretch: Show the dead-letter jobs to the staff app and decide who empties that queue",
       "href": "../slides/day3.html#lab-3-1"
     },
     {
@@ -1059,7 +1059,7 @@
       "n": 26,
       "session": 2,
       "title": "The nightly re-check of 100 requests",
-      "text": "Lab 3.2 · 25 min The nightly re-check of 100 requests Re-check 100 stored requests one call at a time, then over one reused connection and through the batch endpoint, and compare refusals, connections and time. D3_2_nightly_recheck_requests.html Run the re-check and read the refusals 4 min Count the connections and what they cost 4 min Reuse one keep-alive connection 6 min Send batches of 50 inside the limit 6 min Measure again, check and commit 5 min ✱ Stretch: Find the batch size at which one batch call would pass the deadline of the interactive path, and say why batches stay off that path",
+      "text": "Lab 3.2 · 25 min The nightly re-check of 100 requests Re-check 100 stored requests one call at a time, then over one reused connection and through the batch endpoint, and compare refusals, connections and time. Open the lab Run the re-check and read the refusals 4 min Count the connections and what they cost 4 min Reuse one keep-alive connection 6 min Send batches of 50 inside the limit 6 min Measure again, check and commit 5 min ✱ Stretch: Find the batch size at which one batch call would pass the deadline of the interactive path, and say why batches stay off that path",
       "href": "../slides/day3.html#lab-3-2"
     },
     {
@@ -1158,7 +1158,7 @@
       "n": 37,
       "session": 3,
       "title": "Cache the repeats, unblock the stream",
-      "text": "Lab 3.3 · 25 min Cache the repeats, unblock the stream Count model calls for 120 requests with and without a cache keyed by input and versions, then measure the first byte of a streamed reply through the gateway before and after buffering is switched off. D3_3_cache_repeats_unblock.html Count the model calls for 120 requests 3 min Add a cache keyed by the normalised input 6 min Add the versions to the key; change the model 5 min Measure the first byte through the gateway 5 min Switch off buffering on the stream route; check and commit 6 min ✱ Stretch: Decide whether a draft for a request that names a date of tomorrow may be cached, and for how long",
+      "text": "Lab 3.3 · 25 min Cache the repeats, unblock the stream Count model calls for 120 requests with and without a cache keyed by input and versions, then measure the first byte of a streamed reply through the gateway before and after buffering is switched off. Open the lab Count the model calls for 120 requests 3 min Add a cache keyed by the normalised input 6 min Add the versions to the key; change the model 5 min Measure the first byte through the gateway 5 min Switch off buffering on the stream route; check and commit 6 min ✱ Stretch: Decide whether a draft for a request that names a date of tomorrow may be cached, and for how long",
       "href": "../slides/day3.html#lab-3-3"
     },
     {
@@ -1257,7 +1257,7 @@
       "n": 48,
       "session": 4,
       "title": "Rotate the key without a restart",
-      "text": "Lab 3.4 · 25 min Rotate the key without a restart Change a timeout and rotate the model key while the service runs; count failed calls and leaked secrets, then read settings and the key at run time and redact them, and run it again. D3_4_rotate_key_without.html Run the rotation scenario and read the failures 4 min Re-read the settings when their file changes 6 min Read the key from the secret store at each use 6 min Redact the key in the log and the error body 5 min Measure again, check and commit 4 min ✱ Stretch: Remove the key from the history of assist.json and say why the key must still be rotated",
+      "text": "Lab 3.4 · 25 min Rotate the key without a restart Change a timeout and rotate the model key while the service runs; count failed calls and leaked secrets, then read settings and the key at run time and redact them, and run it again. Open the lab Run the rotation scenario and read the failures 4 min Re-read the settings when their file changes 6 min Read the key from the secret store at each use 6 min Redact the key in the log and the error body 5 min Measure again, check and commit 4 min ✱ Stretch: Remove the key from the history of assist.json and say why the key must still be rotated",
       "href": "../slides/day3.html#lab-3-4"
     },
     {
@@ -1401,7 +1401,7 @@
       "n": 14,
       "session": 1,
       "title": "Green on stubs, red on the hosted model",
-      "text": "Lab 4.1 · 25 min Green on stubs, red on the hosted model Run the stub tests, write a contract check that calls the hosted model, watch it fail on the provider's new version, then pin the version and refresh the recorded answers. D4_1_green_stubs_red.html Run the stub tests 3 min Write the contract check 8 min Run it against the new model version 4 min Pin the version; refresh the recordings 6 min Check and commit 4 min ✱ Stretch: Write the change that lets the service accept the new version, and the contract result that must come first",
+      "text": "Lab 4.1 · 25 min Green on stubs, red on the hosted model Run the stub tests, write a contract check that calls the hosted model, watch it fail on the provider's new version, then pin the version and refresh the recorded answers. Open the lab Run the stub tests 3 min Write the contract check 8 min Run it against the new model version 4 min Pin the version; refresh the recordings 6 min Check and commit 4 min ✱ Stretch: Write the change that lets the service accept the new version, and the contract result that must come first",
       "href": "../slides/day4.html#lab-4-1"
     },
     {
@@ -1482,7 +1482,7 @@
       "n": 23,
       "session": 2,
       "title": "A pipeline that stops a vulnerable change",
-      "text": "Lab 4.2 · 25 min A pipeline that stops a vulnerable change Build a pipeline with tests, type checks, a security scan and a dependency audit. D4_2_build_pipeline_tests.html Write the workflow file 10 min Rehearse its steps on your machine; commit 4 min Merge the seeded change; watch the pipeline fail 5 min Merge the fix; watch it pass 4 min Check 2 min ✱ Stretch: Reorder the steps so the pipeline fails in the shortest time on the seeded change",
+      "text": "Lab 4.2 · 25 min A pipeline that stops a vulnerable change Build a pipeline with tests, type checks, a security scan and a dependency audit. Open the lab Write the workflow file 10 min Rehearse its steps on your machine; commit 4 min Merge the seeded change; watch the pipeline fail 5 min Merge the fix; watch it pass 4 min Check 2 min ✱ Stretch: Reorder the steps so the pipeline fails in the shortest time on the seeded change",
       "href": "../slides/day4.html#lab-4-2"
     },
     {
@@ -1581,7 +1581,7 @@
       "n": 34,
       "session": 3,
       "title": "Shadow the new extractor behind the facade",
-      "text": "Lab 4.3 · 25 min Shadow the new extractor behind the facade Route booking requests through a facade, run the model-backed extractor in shadow beside the legacy parser, keep every input with both outputs, and move one slice on measured agreement. D4_3_shadow_new_extractor.html Route every request through the facade 4 min Run the new path in shadow; keep both outputs 7 min Calculate agreement by field and by language 6 min Move one slice and write the decision 5 min Check and commit 3 min ✱ Stretch: Write the condition, in agreement and in volume, under which the legacy parser can be switched off",
+      "text": "Lab 4.3 · 25 min Shadow the new extractor behind the facade Route booking requests through a facade, run the model-backed extractor in shadow beside the legacy parser, keep every input with both outputs, and move one slice on measured agreement. Open the lab Route every request through the facade 4 min Run the new path in shadow; keep both outputs 7 min Calculate agreement by field and by language 6 min Move one slice and write the decision 5 min Check and commit 3 min ✱ Stretch: Write the condition, in agreement and in volume, under which the legacy parser can be switched off",
       "href": "../slides/day4.html#lab-4-3"
     },
     {
@@ -1680,7 +1680,7 @@
       "n": 45,
       "session": 4,
       "title": "Roll back, then bisect the regression",
-      "text": "Lab 4.4 · 25 min Roll back, then bisect the regression Decide between rollback and fix-forward for a pricing regression, reproduce it with a failing test, find the first bad commit by bisection, and compare your diagnosis with the agent's. D4_4_locate_regression_tests.html Decide: roll back or fix forward, and why 3 min Reproduce the ticket with a failing test 5 min Bisect to the first bad commit 6 min Write your diagnosis; compare it with the agent's 6 min Fix, check and commit 5 min ✱ Stretch: With a hosted model, give the agent your failing test and ask it to bisect; compare again",
+      "text": "Lab 4.4 · 25 min Roll back, then bisect the regression Decide between rollback and fix-forward for a pricing regression, reproduce it with a failing test, find the first bad commit by bisection, and compare your diagnosis with the agent's. Open the lab Decide: roll back or fix forward, and why 3 min Reproduce the ticket with a failing test 5 min Bisect to the first bad commit 6 min Write your diagnosis; compare it with the agent's 6 min Fix, check and commit 5 min ✱ Stretch: With a hosted model, give the agent your failing test and ask it to bisect; compare again",
       "href": "../slides/day4.html#lab-4-4"
     },
     {

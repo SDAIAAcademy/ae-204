@@ -35,22 +35,22 @@ Slides: https://sdaiaacademy.github.io/ae-204/slides/day1.md
   - Trace a request through the modules it visits
   - Predict what a function returns before running it
   - Locate the cause of a failing test and fix it by hand
-  - [Lab 1.1: Trace a booking request to a failing test (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_1_trace_booking_request.html)
+  - [Lab 1.1: Trace a booking request to a failing test](https://sdaiaacademy.github.io/ae-204/labs/D1_1_trace_booking_request.html)
 - **Session 2: Tests as the contract**
   - Write acceptance tests from a specification before any code
   - Protect the tests so an agent cannot change them
   - State a property that must hold for every input
-  - [Lab 1.2: Acceptance tests first, then the agent (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_2_write_acceptance_tests.html)
+  - [Lab 1.2: Acceptance tests first, then the agent](https://sdaiaacademy.github.io/ae-204/labs/D1_2_write_acceptance_tests.html)
 - **Session 3: Reviewing generated code by risk**
   - Assign a risk tier to a change by what it touches
   - Apply a review checklist to an agent's pull request
   - Decide merge, revise or reject and give the reasons
-  - [Lab 1.3: Three agent pull requests, three decisions (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_3_review_three_agent.html)
+  - [Lab 1.3: Three agent pull requests, three decisions](https://sdaiaacademy.github.io/ae-204/labs/D1_3_review_three_agent.html)
 - **Session 4: Securing generated code**
   - Scan a change for insecure code and written secrets
   - Audit dependencies for known vulnerabilities
   - Fix the findings and say what a fix does not undo
-  - [Lab 1.4: Scan, audit and fix a vulnerable change (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_4_scan_changes_dependencies.html)
+  - [Lab 1.4: Scan, audit and fix a vulnerable change](https://sdaiaacademy.github.io/ae-204/labs/D1_4_scan_changes_dependencies.html)
 
 ### Day 2: Contracts, deadlines and retries
 
@@ -60,22 +60,22 @@ Slides: https://sdaiaacademy.github.io/ae-204/slides/day2.md
   - Map each failure to a status that tells the caller to fix the request or try again later
   - Return error bodies with a request id and no stack trace or secret
   - Return the request id and the model and prompt versions with every answer
-  - [Lab 2.1: A contract the callers can rely on (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_1_contract_callers_rely.html)
+  - [Lab 2.1: A contract the callers can rely on](https://sdaiaacademy.github.io/ae-204/labs/D2_1_contract_callers_rely.html)
 - **Session 2: Validating model output before it is written**
   - Validate model output against a schema before any write
   - Repair once with the validation errors, then route what still fails to people
   - Record the request, model and prompt versions with every stored row
-  - [Lab 2.2: Nothing invalid reaches the table (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_2_nothing_invalid_reaches.html)
+  - [Lab 2.2: Nothing invalid reaches the table](https://sdaiaacademy.github.io/ae-204/labs/D2_2_nothing_invalid_reaches.html)
 - **Session 3: Deadlines, timeouts and cancellation**
   - Set each call's timeout from the time left before the caller's deadline
   - Pass the deadline to the next service in a header
   - Stop work and writes that the caller can no longer use
-  - [Lab 2.3: One deadline down the chain (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_3_one_deadline_down.html)
+  - [Lab 2.3: One deadline down the chain](https://sdaiaacademy.github.io/ae-204/labs/D2_3_one_deadline_down.html)
 - **Session 4: Retries, backoff and retry budgets**
   - Retry only failures that may pass on a later attempt
   - Spread retries with exponential backoff and jitter
   - Cap retries with a budget and calculate the load they add
-  - [Lab 2.4: Stop the retry storm (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_4_stop_retry_storm.html)
+  - [Lab 2.4: Stop the retry storm](https://sdaiaacademy.github.io/ae-204/labs/D2_4_stop_retry_storm.html)
 
 ### Day 3: Outages, load and configuration
 
@@ -85,22 +85,22 @@ Slides: https://sdaiaacademy.github.io/ae-204/slides/day3.md
   - Accept work into a durable queue and answer 202 with a job id
   - Make the worker safe to run twice for the same job
   - Move jobs that keep failing to a dead-letter state that people can see
-  - [Lab 3.1: Keep every request through an outage (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_1_keep_every_request.html)
+  - [Lab 3.1: Keep every request through an outage](https://sdaiaacademy.github.io/ae-204/labs/D3_1_keep_every_request.html)
 - **Session 2: Batch endpoints, rate limits and connection pools**
   - Choose between single calls and a batch endpoint from the limits and the deadline
   - Pace calls to stay under a provider's rate limit
   - Reuse connections and count what each new connection costs
-  - [Lab 3.2: The nightly re-check of 100 requests (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_2_nightly_recheck_requests.html)
+  - [Lab 3.2: The nightly re-check of 100 requests](https://sdaiaacademy.github.io/ae-204/labs/D3_2_nightly_recheck_requests.html)
 - **Session 3: Caching by input, and streaming through a gateway**
   - Key a response cache on the normalised input and the model and prompt versions
   - Decide what may be cached and for how long
   - Find and switch off the buffering that delays a stream
-  - [Lab 3.3: Cache the repeats, unblock the stream (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_3_cache_repeats_unblock.html)
+  - [Lab 3.3: Cache the repeats, unblock the stream](https://sdaiaacademy.github.io/ae-204/labs/D3_3_cache_repeats_unblock.html)
 - **Session 4: Configuration and secrets at run time**
   - Decide which settings are read at start and which while running
   - Read secrets from a store so that a rotation needs no restart
   - Keep secrets out of logs, error bodies and the repository
-  - [Lab 3.4: Rotate the key without a restart (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_4_rotate_key_without.html)
+  - [Lab 3.4: Rotate the key without a restart](https://sdaiaacademy.github.io/ae-204/labs/D3_4_rotate_key_without.html)
 
 ### Day 4: Change a live service safely
 
@@ -110,22 +110,22 @@ Slides: https://sdaiaacademy.github.io/ae-204/slides/day4.md
   - Test the service against stubs on every change
   - Check the hosted model against the contract before a version change
   - Pin the model version and refresh the stubs from real answers
-  - [Lab 4.1: Green on stubs, red on the hosted model (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_1_green_stubs_red.html)
+  - [Lab 4.1: Green on stubs, red on the hosted model](https://sdaiaacademy.github.io/ae-204/labs/D4_1_green_stubs_red.html)
 - **Session 2: Continuous integration as the gate**
   - Write a pipeline that installs from the lock file and runs tests, type checks, a scan and an audit
   - Order the stages so the first failure arrives fast
   - Show the pipeline failing on a vulnerable change and passing after the fix
-  - [Lab 4.2: A pipeline that stops a vulnerable change (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_2_build_pipeline_tests.html)
+  - [Lab 4.2: A pipeline that stops a vulnerable change](https://sdaiaacademy.github.io/ae-204/labs/D4_2_build_pipeline_tests.html)
 - **Session 3: Migrating behind a facade**
   - Put a facade in front of the old path so that callers see no change
   - Compare old and new outputs on retained real inputs
   - Move traffic slice by slice on measured agreement
-  - [Lab 4.3: Shadow the new extractor behind the facade (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_3_shadow_new_extractor.html)
+  - [Lab 4.3: Shadow the new extractor behind the facade](https://sdaiaacademy.github.io/ae-204/labs/D4_3_shadow_new_extractor.html)
 - **Session 4: A regression in production: roll back, then debug**
   - Choose between rollback and fix-forward from what is known about the cause
   - Write a test that reproduces a reported regression
   - Find the first bad commit with bisection
-  - [Lab 4.4: Roll back, then bisect the regression (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_4_locate_regression_tests.html)
+  - [Lab 4.4: Roll back, then bisect the regression](https://sdaiaacademy.github.io/ae-204/labs/D4_4_locate_regression_tests.html)
 
 ### Capstone: Capstone project presentations
 
@@ -242,4 +242,4 @@ One model-backed integration hardened end to end, on the booking assistant with 
 
 SDAIA Academy · AI Engineering Track · Software Engineering and Integration for AI Services
 
-Course version 2027.2.0 · engine 1.0.4 · built 2026-12-15 · commit c00b520
+Course version 2027.2.0 · engine 1.0.6 · built 2026-12-15 · commit c00b520

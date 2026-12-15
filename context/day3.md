@@ -173,7 +173,7 @@ Lab 3.1 · 25 min
 
 Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one.
 
-[D3_1_keep_every_request.html](https://sdaiaacademy.github.io/ae-204/labs/D3_1_keep_every_request.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D3_1_keep_every_request.html)
 
 - [ ] Run the outage with the in-memory queue (4 min)
 - [ ] Store jobs in a table with a status (8 min)
@@ -297,7 +297,7 @@ Lab 3.2 · 25 min
 
 Re-check 100 stored requests one call at a time, then over one reused connection and through the batch endpoint, and compare refusals, connections and time.
 
-[D3_2_nightly_recheck_requests.html](https://sdaiaacademy.github.io/ae-204/labs/D3_2_nightly_recheck_requests.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D3_2_nightly_recheck_requests.html)
 
 - [ ] Run the re-check and read the refusals (4 min)
 - [ ] Count the connections and what they cost (4 min)
@@ -424,7 +424,7 @@ Lab 3.3 · 25 min
 
 Count model calls for 120 requests with and without a cache keyed by input and versions, then measure the first byte of a streamed reply through the gateway before and after buffering is switched off.
 
-[D3_3_cache_repeats_unblock.html](https://sdaiaacademy.github.io/ae-204/labs/D3_3_cache_repeats_unblock.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D3_3_cache_repeats_unblock.html)
 
 - [ ] Count the model calls for 120 requests (3 min)
 - [ ] Add a cache keyed by the normalised input (6 min)
@@ -532,7 +532,7 @@ Lab 3.4 · 25 min
 
 Change a timeout and rotate the model key while the service runs; count failed calls and leaked secrets, then read settings and the key at run time and redact them, and run it again.
 
-[D3_4_rotate_key_without.html](https://sdaiaacademy.github.io/ae-204/labs/D3_4_rotate_key_without.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D3_4_rotate_key_without.html)
 
 - [ ] Run the rotation scenario and read the failures (4 min)
 - [ ] Re-read the settings when their file changes (6 min)

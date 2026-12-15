@@ -190,7 +190,7 @@ Lab 1.1 · 25 min
 
 Trace a booking request through the code and find the cause of a failing test without assistance.
 
-[D1_1_trace_booking_request.html](https://sdaiaacademy.github.io/ae-204/labs/D1_1_trace_booking_request.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D1_1_trace_booking_request.html)
 
 - [ ] Run the failing test and read what it reports (3 min)
 - [ ] Trace POST /bookings and write the trace (10 min)
@@ -305,7 +305,7 @@ Lab 1.2 · 25 min
 
 Write acceptance tests first and have the agent make them pass without editing them.
 
-[D1_2_write_acceptance_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D1_2_write_acceptance_tests.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D1_2_write_acceptance_tests.html)
 
 - [ ] Write the acceptance tests from the specification (11 min)
 - [ ] See them fail; commit and protect them (4 min)
@@ -398,7 +398,7 @@ Lab 1.3 · 25 min
 
 Review three agent pull requests with a risk checklist and decide merge, revise or reject.
 
-[D1_3_review_three_agent.html](https://sdaiaacademy.github.io/ae-204/labs/D1_3_review_three_agent.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D1_3_review_three_agent.html)
 
 - [ ] Give each pull request a tier (4 min)
 - [ ] Review pr/2 with the checklist (8 min)
@@ -521,7 +521,7 @@ Lab 1.4 · 25 min
 
 Scan the changes and dependencies, find the seeded vulnerability and secret, and fix both.
 
-[D1_4_scan_changes_dependencies.html](https://sdaiaacademy.github.io/ae-204/labs/D1_4_scan_changes_dependencies.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-204/labs/D1_4_scan_changes_dependencies.html)
 
 - [ ] Scan the code; read each finding (6 min)
 - [ ] Audit the dependencies and their licences (4 min)
