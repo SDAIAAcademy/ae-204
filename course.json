@@ -1158,6 +1158,23 @@
     "retry storm|retry storms",
     "idempotent|idempotency",
     "jitter",
-    "retry budget|retry budgets"
+    "retry budget|retry budgets",
+    "asynchronous job|asynchronous jobs|job|jobs",
+    "durable queue|durable queues",
+    "idempotency key|idempotency keys",
+    "at least once|at-least-once",
+    "dead letter|dead letters|dead-letter",
+    "rate limit|rate limits|rate-limited",
+    "batch endpoint|batch endpoints",
+    "keep-alive|kept-alive|kept alive",
+    "connection pool|connection pools|pool|pools",
+    "cache|caches|cached|caching",
+    "cache key|cache keys",
+    "stream|streams|streaming|streamed",
+    "time to first byte",
+    "buffering|buffer|buffers|buffered",
+    "rotate|rotates|rotated|rotating|rotation",
+    "secret store|secret stores",
+    "redact|redacts|redacted|redaction"
   ]
 }

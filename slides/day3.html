@@ -20,19 +20,19 @@
 </section>
 
 <section class="slide" data-label="Today" id="four-pressures">
-  <div class="kicker">Today</div>
+  <div class="kicker">The day at a glance</div>
   <h2>Four pressures on a working service, one mechanism each</h2>
   <div class="flow">
-    <div class="step c-coral"><b>Outage</b>keep the work in a durable queue</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Limits</b>batch, pace and reuse connections</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Repeats</b>cache by input; stream without delay</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Change</b>settings and keys read while running</div>
+    <div class="step c-coral frag"><b>Outage</b>keep the work until the model returns</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b>Limits</b>group, pace and reuse connections</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-teal frag" data-frag="c"><b>Repeats</b>reuse answers; send long ones in pieces</div>
+    <div class="arrow frag" data-frag="d">→</div>
+    <div class="step c-purple frag" data-frag="d"><b>Change</b>settings and keys read while running</div>
   </div>
-  <div class="callout note mt"><b>Every lab measures twice.</b> <code>tools/measure.py</code> runs the same faults before and after your change.</div>
-  <aside class="notes"><p>The stand-in model takes faults on purpose: down, rate-limited, slow to connect, a new version. Counts are the same on every laptop; times move by a few milliseconds. Coding agents stay the everyday tool in the labs; the subject is what the service does, not how the code was typed.</p></aside>
+  <div class="callout note mt frag" data-frag="e"><b>Every lab measures twice.</b> <code>tools/measure.py</code> runs the same faults before and after your change.</div>
+  <aside class="notes"><p>One sentence per session; do not teach yet. Press 1 to 4: the four pressures, one per session. Press 5: every lab measures before and after. The stand-in model takes faults on purpose: down, rate-limited, slow to connect, a new version. Counts are the same on every laptop; times move by a few milliseconds. Coding agents stay the everyday tool in the labs; the subject is what the service does, not how the code was typed.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -45,13 +45,13 @@
   <h2>When the model is down, a call that waits can only fail</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>Day 2 made the failure honest: 503 with <code>Retry-After</code></li>
-      <li>The resident still has to come back and type the request again</li>
-      <li>Most booking requests can wait minutes. None should be lost</li>
+      <li class="frag">Day 2 made the failure honest: 503 with <code>Retry-After</code></li>
+      <li class="frag">The resident still has to come back and type the request again</li>
+      <li class="frag">Most booking requests can wait minutes. None should be lost</li>
     </ul>
-    <div class="card c-teal"><h4>Change the promise</h4><p class="small mb0">Not "here is your draft", but "we have your request, and it will be read".</p></div>
+    <div class="card c-teal frag"><h4>Change the promise</h4><p class="small mb0">Not "here is your draft", but "we have your request, and it will be read": an <dfn data-term="asynchronous job|asynchronous jobs|job|jobs">asynchronous job</dfn>, done after the answer.</p></div>
   </div>
-  <aside class="notes"><p>Ask which requests really need an answer within a second. In the booking service, a person at the counter does; a request from the portal at night does not. The queue is for the second kind; the synchronous route stays for the first.</p></aside>
+  <aside class="notes"><p>Press 1: what Day 2 achieved. Press 2: what is still wrong for the resident. Press 3: most requests can wait. Press 4: the new promise, and its name. Ask which requests really need an answer within a second. In the booking service, a person at the counter does; a request from the portal at night does not. The queue is for the second kind; the synchronous route stays for the first.</p></aside>
 </section>
 
 <section class="slide" data-label="202" id="accept-now-work-later" data-lo="LO5">
@@ -67,69 +67,69 @@ HTTP/1.1 202 Accepted
 Location: /v1/jobs/J-0007
 {"job_id": "J-0007", "status": "queued"}</code></pre>
     <ul class="bullets">
-      <li><b>202</b> means accepted, not done</li>
-      <li>The caller polls <code>GET /v1/jobs/J-0007</code></li>
-      <li>Status: <code>queued</code>, <code>done</code> or <code>dead</code></li>
+      <li class="frag"><b>202</b> means accepted, not done</li>
+      <li class="frag">The caller polls <code>GET /v1/jobs/J-0007</code></li>
+      <li class="frag">Status: <code>queued</code>, <code>done</code> or <code>dead</code></li>
     </ul>
   </div>
-  <aside class="notes"><p>RFC 9110 defines 202 Accepted as a request accepted for processing that is not yet complete, with no promise that it will succeed. The Location header points at the status resource. A webhook back to the portal is the alternative to polling; it needs its own retries and is a capstone request.</p><p>Sources: RFC 9110, section 15.3.3.</p></aside>
+  <aside class="notes"><p>Press 1: what 202 means. Press 2: how the caller learns the result. Press 3: the three states. RFC 9110 defines 202 Accepted as a request accepted for processing that is not yet complete, with no promise that it will succeed. The Location header points at the status resource. A webhook back to the portal is the alternative to polling; it needs its own retries and is a capstone request.</p><p>Sources: RFC 9110, section 15.3.3.</p></aside>
 </section>
 
 <section class="slide" data-label="Memory" id="memory-is-not-a-queue" data-lo="LO5">
-  <div class="kicker">Lab 3.1, measured</div>
-  <h2>A queue in memory forgets everything when the worker restarts</h2>
+  <div class="kicker">Measured</div>
+  <h2>Where should waiting jobs live: in memory, or in a table?</h2>
   <table class="t small">
     <tr><th>30 jobs, an outage, a restart</th><th class="num">In memory</th><th class="num">Table with a key</th></tr>
-    <tr><td>Duplicate drafts (3 resends)</td><td class="num">3</td><td class="num">0</td></tr>
-    <tr><td>Lost of 25, after the restart</td><td class="num">25</td><td class="num">0</td></tr>
-    <tr><td>Dead-letter jobs</td><td class="num">0</td><td class="num">1</td></tr>
+    <tr class="frag"><td>Duplicate drafts (3 resends)</td><td class="num">3</td><td class="num">0</td></tr>
+    <tr class="frag"><td>Lost of 25, after the restart</td><td class="num">25</td><td class="num">0</td></tr>
+    <tr class="frag"><td>Jobs given up for good</td><td class="num">0</td><td class="num">1</td></tr>
   </table>
-  <div class="callout warn mt"><b>A 202 is a promise.</b> A dictionary in one process cannot keep it.</div>
-  <aside class="notes"><p>The measurement of lab 3.1: the portal sends 5 jobs and resends 3 of them with the same key; then the model goes down, 25 jobs and one blank one arrive, the worker restarts, the model returns. All 26 got 202. The in-memory queue lost every one. The one dead job in the right column is the blank request, which can never succeed.</p></aside>
+  <div class="callout warn mt frag"><b>A 202 is a promise.</b> A dictionary in one process cannot keep it.</div>
+  <aside class="notes"><p>Ask for a prediction of each row before its press. Press 1: duplicates. Press 2: jobs lost at the restart. Press 3: jobs given up. Press 4: why memory cannot keep the promise. The measurement of lab 3.1: the portal sends 5 jobs and resends 3 of them with the same key; then the model goes down, 25 jobs and one blank one arrive, the worker restarts, the model returns. All 26 got 202. The in-memory queue lost every one. The one job given up in the right column is the blank request, which can never succeed.</p></aside>
 </section>
 
 <section class="slide" data-label="A row" id="a-job-is-a-row" data-lo="LO5">
-  <div class="kicker">The durable queue</div>
-  <h2>A job is a row with a status, written before you answer 202</h2>
+  <div class="kicker">Keeping the work</div>
+  <h2>A <dfn data-term="durable queue|durable queues">durable queue</dfn> keeps each job as a row, written before the 202</h2>
   <div class="flow">
     <div class="step c-cyan"><b>queued</b><code>next_at</code> says when it is due</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>done</b>with the id of its draft</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>dead</b>with its last error</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-teal frag" data-frag="a"><b>done</b>with the id of its draft</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-coral frag" data-frag="b"><b>dead</b>with its last error</div>
   </div>
   <ul class="bullets mt">
-    <li>A failure adds one to <code>attempts</code> and moves <code>next_at</code> later</li>
-    <li>Any worker, after any restart, takes the rows that are due</li>
+    <li class="frag" data-frag="c">A failure adds one to <code>attempts</code> and moves <code>next_at</code> later</li>
+    <li class="frag" data-frag="d">Any worker, after any restart, takes the rows that are due</li>
   </ul>
-  <aside class="notes"><p>In the lab the table is SQLite, which is enough for one machine. A team with several machines uses a shared database table or a message broker; the states and the rules are the same. Stress the order: commit the row, then answer 202. The other way round, a crash between the two loses a job the caller thinks is safe.</p></aside>
+  <aside class="notes"><p>Press 1: done. Press 2: dead. Press 3: what a failure changes. Press 4: why a restart loses nothing. In the lab the table is SQLite, which is enough for one machine. A team with several machines uses a shared database table or a message broker; the states and the rules are the same. Stress the order: commit the row, then answer 202. The other way round, a crash between the two loses a job the caller thinks is safe.</p></aside>
 </section>
 
 <section class="slide" data-label="Resends" id="the-portal-sends-it-twice" data-lo="LO5">
-  <div class="kicker">Idempotency keys</div>
-  <h2>The portal will send the same request twice; the key makes it one job</h2>
+  <div class="kicker">One request, many posts</div>
+  <h2>The portal will send the same request twice; a key makes it one job</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>The portal times out and sends again. Its first post may have arrived</li>
-      <li>The <code>Idempotency-Key</code> names the request, not the attempt</li>
-      <li>A key seen before returns the first job's id: no second job</li>
+      <li class="frag">The portal times out and sends again. Its first post may have arrived</li>
+      <li class="frag">An <dfn data-term="idempotency key|idempotency keys">idempotency key</dfn>, in the <code>Idempotency-Key</code> header, names the request, not the attempt</li>
+      <li class="frag">A key seen before returns the first job's id: no second job</li>
     </ul>
-    <div class="card c-coral"><h4>Without it</h4><p class="small mb0">Lab 3.1: 8 posts for 5 requests made 8 drafts. Staff see one booking request twice.</p></div>
+    <div class="card c-coral frag"><h4>Without it</h4><p class="small mb0">Lab 3.1: 8 posts for 5 requests made 8 drafts. Staff see one booking request twice.</p></div>
   </div>
-  <aside class="notes"><p>The key is a UNIQUE column, so the database refuses a second row even if two posts race. The IETF draft on the Idempotency-Key header describes the same contract, and suggests 409 only while the first request is still being processed. Day 2's retries are what makes resends normal: a client that retries must be able to send the same request safely.</p><p>Sources: IETF draft, The Idempotency-Key HTTP Header Field.</p></aside>
+  <aside class="notes"><p>Press 1: why resends happen. Press 2: the idempotency key. Press 3: what a repeated key returns. Press 4: the measured cost without it. The key is a UNIQUE column, so the database refuses a second row even if two posts race. The IETF draft on the Idempotency-Key header describes the same contract, and suggests 409 only while the first request is still being processed. Day 2's retries are what makes resends normal: a client that retries must be able to send the same request safely.</p><p>Sources: IETF draft, The Idempotency-Key HTTP Header Field.</p></aside>
 </section>
 
 <section class="slide" data-label="Twice" id="at-least-once" data-lo="LO5">
   <div class="kicker">Workers fail too</div>
-  <h2>A queue delivers at least once, so the work must be safe to repeat</h2>
+  <h2>A queue delivers <dfn data-term="at least once|at-least-once">at least once</dfn>: a job may run twice, so the work must be safe to repeat</h2>
   <div class="trace s">
     <div class="ev call"><b>run</b>job J-0031 calls the model</div>
-    <div class="ev result"><b>write</b>draft saved</div>
-    <div class="ev error"><b>crash</b>before the job is marked done</div>
-    <div class="ev call"><b>restart</b>J-0031 is still queued, and runs again</div>
+    <div class="ev result frag"><b>write</b>draft saved</div>
+    <div class="ev error frag"><b>crash</b>before the job is marked done</div>
+    <div class="ev call frag"><b>restart</b>J-0031 is still queued, and runs again</div>
   </div>
-  <div class="callout tip mt"><b>Make the second run harmless.</b> Key the draft on the job id: a repeat replaces it or skips.</div>
-  <aside class="notes"><p>"Exactly once" is not on offer from a queue; at-least-once delivery plus idempotent work behaves the same. The lab's worker marks the job done right after the write, which narrows the window; it does not close it. Ask the room where else in the booking service a repeat would hurt: sending an SMS, charging a deposit.</p></aside>
+  <div class="callout tip mt frag"><b>Make the second run harmless.</b> Key the draft on the job id: a repeat replaces it or skips.</div>
+  <aside class="notes"><p>Before each press ask what happens next. Press 1: the write. Press 2: the crash. Press 3: the second run. Press 4: how to make it harmless. "Exactly once" is not on offer from a queue; at-least-once delivery plus idempotent work behaves the same. The lab's worker marks the job done right after the write, which narrows the window; it does not close it. Ask the room where else in the booking service a repeat would hurt: sending an SMS, charging a deposit.</p></aside>
 </section>
 
 <section class="slide" data-label="Backoff" id="backoff-per-job" data-lo="LO5">
@@ -140,21 +140,21 @@ Location: /v1/jobs/J-0007
     <tr><td>Wait before the next (s)</td><td class="num">2</td><td class="num">4</td><td class="num">8</td><td class="num">16</td><td class="num">dead</td></tr>
   </table>
   <ul class="bullets mt">
-    <li>Five attempts doubling from 2 s cover about 30 s of outage</li>
-    <li>For outages of an hour: cap the wait, allow more attempts</li>
+    <li class="frag">Five attempts doubling from 2 s cover about 30 s of outage</li>
+    <li class="frag">For outages of an hour: cap the wait, allow more attempts</li>
   </ul>
-  <aside class="notes"><p>2 + 4 + 8 + 16 = 30 seconds between the first and the fifth attempt. The lab's outage is short enough; a real provider outage often is not. A cap of five minutes with twenty attempts covers more than an hour without hammering the provider. The same reasoning as Day 2's backoff, applied per job instead of per call.</p></aside>
+  <aside class="notes"><p>Ask how long an outage these waits survive. Press 1: about 30 seconds. Press 2: what to change for longer outages. 2 + 4 + 8 + 16 = 30 seconds between the first and the fifth attempt. The lab's outage is short enough; a real provider outage often is not. A cap of five minutes with twenty attempts covers more than an hour without hammering the provider. The same reasoning as Day 2's backoff, applied per job instead of per call.</p></aside>
 </section>
 
 <section class="slide" data-label="Dead letter" id="dead-letter" data-lo="LO5">
-  <div class="kicker">Dead-letter state</div>
-  <h2>Some jobs will never succeed: stop, and show them to people</h2>
+  <div class="kicker">Jobs that never succeed</div>
+  <h2>A job that will never succeed becomes a <dfn data-term="dead letter|dead letters|dead-letter">dead letter</dfn>: stop, and show it to people</h2>
   <div class="cols cols-2">
-    <div class="card c-coral"><h4>Dead at once</h4><p class="small mb0">The model refused the request (a 4xx). Lab 3.1: the blank request.</p></div>
-    <div class="card c-navy"><h4>Dead after N attempts</h4><p class="small mb0">The fifth failure in a row.</p></div>
+    <div class="card c-coral frag"><h4>Dead at once</h4><p class="small mb0">The model refused the request (a 4xx). Lab 3.1: the blank request.</p></div>
+    <div class="card c-navy frag"><h4>Dead after N attempts</h4><p class="small mb0">The fifth failure in a row.</p></div>
   </div>
-  <div class="callout note mt"><b>Dead is a list, not a bin.</b> Staff can see it, an alert counts it, and a named role empties it.</div>
-  <aside class="notes"><p>Retrying a 4xx forever is the queue version of yesterday's retry of a 400: it costs calls and never succeeds. The stretch of lab 3.1 asks who owns the dead-letter list. A good answer names a role and a time: the duty clerk reads it each morning.</p></aside>
+  <div class="callout note mt frag"><b>Dead letters are a list, not a bin.</b> Staff can see it, an alert counts it, and a named role empties it.</div>
+  <aside class="notes"><p>Press 1: dead at once. Press 2: dead after the last attempt. Press 3: who sees the list. Retrying a 4xx forever is the queue version of yesterday's retry of a 400: it costs calls and never succeeds. The stretch of lab 3.1 asks who owns the dead-letter list. A good answer names a role and a time: the duty clerk reads it each morning.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-job-resend" data-lo="LO5">
@@ -178,48 +178,48 @@ Location: /v1/jobs/J-0007
 </section>
 
 <!-- ======================= SESSION 2 ======================= -->
-<section class="slide section" id="s2" data-auto="section" data-session="2" data-label="Batch and rate limits"></section>
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-label="Limits and load"></section>
 
 <section class="slide" data-label="The job" id="the-nightly-recheck" data-lo="LO5">
-  <div class="kicker">A batch job</div>
+  <div class="kicker">Work nobody waits for</div>
   <h2>The nightly re-check must finish; nobody waits for it</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>Each night: ask the model again about 100 stored requests</li>
-      <li>The staff read the results in the morning</li>
-      <li>The same key serves the daytime service</li>
+      <li class="frag">Each night: ask the model again about 100 stored requests</li>
+      <li class="frag">The staff read the results in the morning</li>
+      <li class="frag">The same key serves the daytime service</li>
     </ul>
-    <div class="card c-cyan"><h4>The provider's limits</h4><p class="small mb0">20 requests per second per key. A batch endpoint: up to 50 texts per request.</p></div>
+    <div class="card c-cyan frag"><h4>The provider's limits</h4><p class="small mb0">A <dfn data-term="rate limit|rate limits|rate-limited">rate limit</dfn>: 20 requests per second per key. A <dfn data-term="batch endpoint|batch endpoints">batch endpoint</dfn>: up to 50 texts in one request.</p></div>
   </div>
-  <aside class="notes"><p>The opposite of yesterday's interactive path, where a person waits and the deadline is 800 ms. Here the deadline is the morning, and the risk is being refused, not being slow. Providers state limits per key, per account or per model; some also count tokens per minute. Read the provider's own page for the numbers that apply.</p></aside>
+  <aside class="notes"><p>Press 1 to 3: the job, who reads it, and the shared key. Press 4: the two limits that shape it, a rate limit and a batch endpoint. The opposite of yesterday's interactive path, where a person waits and the deadline is 800 ms. Here the deadline is the morning, and the risk is being refused, not being slow. Providers state limits per key, per account or per model; some also count tokens per minute. Read the provider's own page for the numbers that apply.</p></aside>
 </section>
 
 <section class="slide" data-label="429" id="a-limit-answers-429" data-lo="LO5">
-  <div class="kicker">Rate limits</div>
+  <div class="kicker">Past the limit</div>
   <h2>Past the limit, the provider answers 429 and says when to come back</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="terminal"><code class="language-http">HTTP/1.1 429 Too Many Requests
 Retry-After: 1
 {"error": {"type": "rate_limit", ...}}</code></pre>
     <ul class="bullets">
-      <li>Lab 3.2: 8 threads, one call per text</li>
-      <li>19 to 40 of 100 refused, by laptop speed</li>
-      <li>Those texts get no answer</li>
+      <li class="frag">Lab 3.2: 8 threads, one call per text</li>
+      <li class="frag">19 to 40 of 100 refused, by laptop speed</li>
+      <li class="frag">Those texts get no answer</li>
     </ul>
   </div>
-  <div class="callout warn mt"><b>Retrying a 429 at once</b> adds load exactly when the limit is reached.</div>
-  <aside class="notes"><p>RFC 6585 defines 429 and allows Retry-After with it. The refusal count before the fix depends on how fast the laptop sends: a faster machine is refused more. That is the point of the session, not a flaw of the lab: the limit is a rate, and speed alone moves you into it.</p><p>Sources: RFC 6585, section 4.</p></aside>
+  <div class="callout warn mt frag"><b>Retrying a 429 at once</b> adds load exactly when the limit is reached.</div>
+  <aside class="notes"><p>Press 1: the lab's sender. Press 2: how many are refused. Press 3: what that means. Press 4: why an immediate retry makes it worse. RFC 6585 defines 429 and allows Retry-After with it. The refusal count before the fix depends on how fast the laptop sends: a faster machine is refused more. That is the point of the session, not a flaw of the lab: the limit is a rate, and speed alone moves you into it.</p><p>Sources: RFC 6585, section 4.</p></aside>
 </section>
 
 <section class="slide" data-label="Arithmetic" id="limit-arithmetic" data-lo="LO5">
   <div class="kicker">Before you write code</div>
   <h2>Work out the requests per second first</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">5 s</div><div class="lbl">100 single calls at the full 20 per second</div></div>
-    <div class="stat center"><div class="big">10/s</div><div class="lbl">half the limit, so daytime traffic still fits</div></div>
-    <div class="stat center"><div class="big">2</div><div class="lbl">requests for 100 texts in batches of 50</div></div>
+    <div class="stat center frag"><div class="big">5 s</div><div class="lbl">100 single calls at the full 20 per second</div></div>
+    <div class="stat center frag"><div class="big">10/s</div><div class="lbl">half the limit, so daytime traffic still fits</div></div>
+    <div class="stat center frag"><div class="big">2</div><div class="lbl">requests for 100 texts in batches of 50</div></div>
   </div>
-  <aside class="notes"><p>Write the three numbers on the board. 100 / 20 = 5 seconds is the floor for single calls, and only if nothing else uses the key. Taking half of the limit is a team decision, written down next to the job. With batches, 100 texts are 2 requests, so the request limit stops mattering; the cost per item remains (2 ms per item on the stand-in).</p></aside>
+  <aside class="notes"><p>Ask the room to work out each number before its press. Press 1: the floor for single calls. Press 2: the share of the limit to use. Press 3: requests with batches. Write the three numbers on the board. 100 / 20 = 5 seconds is the floor for single calls, and only if nothing else uses the key. Taking half of the limit is a team decision, written down next to the job. With batches, 100 texts are 2 requests, so the request limit stops mattering; the cost per item remains (2 ms per item on the stand-in).</p></aside>
 </section>
 
 <section class="slide" data-label="Batch or single" id="batch-or-single" data-lo="LO5">
@@ -227,11 +227,11 @@ Retry-After: 1
   <h2>Batches for work nobody waits for, single calls for a person</h2>
   <table class="t small">
     <tr><th></th><th>Single call</th><th>Batch of 50</th></tr>
-    <tr><td>Use for</td><td>the counter, the portal</td><td>nightly and bulk jobs</td></tr>
-    <tr><td>Time</td><td>one item</td><td>the slowest batch</td></tr>
-    <tr><td>One bad item</td><td>one error</td><td>an error per item, in the answer</td></tr>
+    <tr class="frag"><td>Use for</td><td>the counter, the portal</td><td>nightly and bulk jobs</td></tr>
+    <tr class="frag"><td>Time</td><td>one item</td><td>the slowest batch</td></tr>
+    <tr class="frag"><td>One bad item</td><td>one error</td><td>an error per item, in the answer</td></tr>
   </table>
-  <aside class="notes"><p>The stretch of lab 3.2 asks for the batch size at which one batch call passes the interactive deadline. On the stand-in a batch takes about 10 ms plus 2 ms per item, so 800 ms is passed near 400 items; with a real model, minutes. Some providers run batches asynchronously with a delivery window of hours, which settles the question for interactive use.</p></aside>
+  <aside class="notes"><p>Press 1: what each is for. Press 2: how long each takes. Press 3: what one bad item does. The stretch of lab 3.2 asks for the batch size at which one batch call passes the interactive deadline. On the stand-in a batch takes about 10 ms plus 2 ms per item, so 800 ms is passed near 400 items; with a real model, minutes. Some providers run batches asynchronously with a delivery window of hours, which settles the question for interactive use.</p></aside>
 </section>
 
 <section class="slide" data-label="Connections" id="a-new-connection-costs" data-lo="LO5">
@@ -239,52 +239,53 @@ Retry-After: 1
   <h2>Every new connection pays for handshakes before the first byte</h2>
   <div class="flow">
     <div class="step c-navy"><b>TCP</b>one round trip</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>TLS</b>one or two more</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Request</b>at last</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-cyan frag" data-frag="a"><b>TLS</b>one or two more</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-teal frag" data-frag="b"><b>Request</b>at last</div>
   </div>
   <ul class="bullets mt">
-    <li>The stand-in charges 30 ms per new connection</li>
-    <li>Lab 3.2: 100 connections, 3.0 s of setup for 100 calls</li>
+    <li class="frag" data-frag="c">The stand-in charges 30 ms per new connection</li>
+    <li class="frag" data-frag="c">Lab 3.2: 100 connections, 3.0 s of setup for 100 calls</li>
+    <li class="frag" data-frag="d"><dfn data-term="keep-alive|kept-alive|kept alive">Keep-alive</dfn> holds a connection open for the next request, so setup is paid once</li>
   </ul>
-  <aside class="notes"><p>On a real network to a provider abroad, a round trip can be tens of milliseconds, and TLS adds one round trip (TLS 1.3) or two (TLS 1.2). HTTP/1.1 keeps a connection open for the next request unless one side closes it; the lab's client closes it after every call until you change that.</p></aside>
+  <aside class="notes"><p>Press 1: TLS on top of TCP. Press 2: the request, at last. Press 3: what the lab pays. Press 4: keep-alive. On a real network to a provider abroad, a round trip can be tens of milliseconds, and TLS adds one round trip (TLS 1.3) or two (TLS 1.2). HTTP/1.1 keeps a connection open for the next request unless one side closes it; the lab's client closes it after every call until you change that.</p></aside>
 </section>
 
 <section class="slide" data-label="Measured" id="keep-alive-made-it-worse" data-lo="LO5">
-  <div class="kicker">Lab 3.2, measured</div>
-  <h2>Keep-alive alone made the refusals worse; batches and pacing fixed both</h2>
+  <div class="kicker">Measured three ways</div>
+  <h2>Three ways to send 100 texts: what happens to the refusals?</h2>
   <table class="t small">
     <tr><th>100 texts</th><th class="num">One per text</th><th class="num">+ keep-alive</th><th class="num">Batches, paced</th></tr>
-    <tr><td>Requests</td><td class="num">100</td><td class="num">100</td><td class="num">2</td></tr>
-    <tr><td>Connections</td><td class="num">100</td><td class="num">8</td><td class="num">1</td></tr>
-    <tr><td>Refused (429)</td><td class="num">19 to 40</td><td class="num">about 80</td><td class="num">0</td></tr>
-    <tr><td>Seconds</td><td class="num">3 to 4.7</td><td class="num">0.4 to 1.6</td><td class="num">0.4</td></tr>
+    <tr class="frag"><td>Requests</td><td class="num">100</td><td class="num">100</td><td class="num">2</td></tr>
+    <tr class="frag"><td>Connections</td><td class="num">100</td><td class="num">8</td><td class="num">1</td></tr>
+    <tr class="frag"><td>Refused (429)</td><td class="num">19 to 40</td><td class="num">about 80</td><td class="num">0</td></tr>
+    <tr class="frag"><td>Seconds</td><td class="num">3 to 4.7</td><td class="num">0.4 to 1.6</td><td class="num">0.4</td></tr>
   </table>
-  <aside class="notes"><p>The middle column surprises the room: one connection per thread (8), setup down to 0.24 s, and the calls now come so fast that most land in the same second and are refused. Fixing speed without fixing the rate moves the problem into the limit. Exact counts in the first two columns vary with the laptop.</p></aside>
+  <aside class="notes"><p>Before press 3 ask: with keep-alive, will more calls be refused, or fewer? Press 1: requests. Press 2: connections. Press 3: refusals. Press 4: time. The middle column surprises the room: one connection per thread (8), setup down to 0.24 s, and the calls now come so fast that most land in the same second and are refused. Fixing speed without fixing the rate moves the problem into the limit. Exact counts in the first two columns vary with the laptop.</p></aside>
 </section>
 
 <section class="slide" data-label="Pacing" id="pace-under-the-limit" data-lo="LO5">
-  <div class="kicker">Pacing</div>
+  <div class="kicker">A steady rate</div>
   <h2>Send at a steady rate under the limit, not as fast as you can</h2>
   <pre class="code s" data-file="pacing"><code class="language-python">gap = 1 / PER_SECOND          # 10 per second: 0.1 s
 for chunk in chunks(texts, 50):
     began = time.monotonic()
     send(chunk)
     time.sleep(max(0, gap - (time.monotonic() - began)))</code></pre>
-  <div class="callout tip mt"><b>On a 429 anyway:</b> wait <code>Retry-After</code>, then go on at the same pace.</div>
-  <aside class="notes"><p>A fixed gap is enough for one sender. Several senders sharing a key need a shared limiter, for example a token bucket in the gateway in front of the model. The gateway is also where a team puts one key for many services, which comes back in session 3.</p></aside>
+  <div class="callout tip mt frag"><b>On a 429 anyway:</b> wait <code>Retry-After</code>, then go on at the same pace.</div>
+  <aside class="notes"><p>Read the loop with the room. Press 1: what to do when a 429 still comes. A fixed gap is enough for one sender. Several senders sharing a key need a shared limiter, for example a token bucket in the gateway in front of the model. The gateway is also where a team puts one key for many services, which comes back in session 3.</p></aside>
 </section>
 
 <section class="slide" data-label="Pools" id="pools-for-the-service" data-lo="LO5">
   <div class="kicker">The daytime service</div>
-  <h2>One client per process, with a small pool of kept-alive connections</h2>
+  <h2>One client per process, with a <dfn data-term="connection pool|connection pools|pool|pools">connection pool</dfn>: a few kept-alive connections it reuses</h2>
   <ul class="bullets">
-    <li>Never create a client per request: each one opens new connections</li>
-    <li>A pool with a maximum size caps how many calls run at once</li>
-    <li>Close idle connections before the provider does</li>
+    <li class="frag">Never create a client per request: each one opens new connections</li>
+    <li class="frag">A pool with a maximum size caps how many calls run at once</li>
+    <li class="frag">Close idle connections before the provider does</li>
   </ul>
-  <aside class="notes"><p>Most HTTP client libraries pool connections when one client object is reused (a session in requests, a client in httpx). The classic bug is a client built inside the request handler. A pool also bounds concurrency at the provider when a full pool makes the next call wait, as httpx does with its connection limit; requests opens extra connections past its pool size unless pool_block is set. Either way it is a second rate control next to pacing.</p></aside>
+  <aside class="notes"><p>Press 1: the classic bug. Press 2: the pool as a limit. Press 3: idle connections. Most HTTP client libraries pool connections when one client object is reused (a session in requests, a client in httpx). The classic bug is a client built inside the request handler. A pool also bounds concurrency at the provider when a full pool makes the next call wait, as httpx does with its connection limit; requests opens extra connections past its pool size unless pool_block is set. Either way it is a second rate control next to pacing.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-nightly-plan" data-lo="LO5">
@@ -308,7 +309,7 @@ for chunk in chunks(texts, 50):
 </section>
 
 <!-- ======================= SESSION 3 ======================= -->
-<section class="slide section" id="s3" data-auto="section" data-session="3" data-label="Caching and streaming"></section>
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-label="Repeats and waiting"></section>
 
 <section class="slide" data-label="Repeats" id="the-same-request-twice" data-lo="LO5">
   <div class="kicker">Repeated requests</div>
@@ -317,82 +318,83 @@ for chunk in chunks(texts, 50):
     <pre class="code s" data-file="two requests"><code>Book V-07 on 2026-11-03 for 2 hours, 9 people.
 book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
     <ul class="bullets">
-      <li>Lab 3.3: 120 requests need only 92 model calls</li>
-      <li>Each model call costs money and about a second</li>
+      <li class="frag">Lab 3.3: 120 requests need only 92 model calls</li>
+      <li class="frag">Each model call costs money and about a second</li>
+      <li class="frag">A <dfn data-term="cache|caches|cached|caching">cache</dfn> keeps answers and serves one again when its request repeats</li>
     </ul>
   </div>
-  <aside class="notes"><p>The repeats come from the partner portal's templates and from residents who submit twice. Normalising here means case and white space only; anything more (reordering, synonyms) changes meaning and belongs to the model, not to the key.</p></aside>
+  <aside class="notes"><p>Press 1: how many calls are really needed. Press 2: what each call costs. Press 3: the cache. The repeats come from the partner portal's templates and from residents who submit twice. Normalising here means case and white space only; anything more (reordering, synonyms) changes meaning and belongs to the model, not to the key.</p></aside>
 </section>
 
 <section class="slide" data-label="The key" id="the-key-is-the-design" data-lo="LO5">
   <div class="kicker">Caching by input</div>
-  <h2>The key decides what counts as "the same request"</h2>
+  <h2>The <dfn data-term="cache key|cache keys">cache key</dfn>, computed from each request, decides what counts as "the same request"</h2>
   <pre class="code" data-file="cache key"><code>key = SHA-256( normalise(text) + model version + prompt version )</code></pre>
   <div class="cols cols-3 gap-s mt">
-    <div class="card c-teal flat"><h4>Normalised text</h4><p class="small mb0">Repeats are found.</p></div>
-    <div class="card c-cyan flat"><h4>Versions</h4><p class="small mb0">A new model or prompt is a clean miss.</p></div>
-    <div class="card c-navy flat"><h4>A hash</h4><p class="small mb0">Fixed length; no request text in the key store.</p></div>
+    <div class="card c-teal flat frag"><h4>Normalised text</h4><p class="small mb0">Repeats are found.</p></div>
+    <div class="card c-cyan flat frag"><h4>Versions</h4><p class="small mb0">A new model or prompt is a clean miss.</p></div>
+    <div class="card c-navy flat frag"><h4>A hash</h4><p class="small mb0">Fixed length; no request text in the key store.</p></div>
   </div>
-  <aside class="notes"><p>This is an application cache keyed by meaning, not an HTTP cache: RFC 9111 governs shared HTTP caches with Cache-Control, and responses to POST are rarely cached there. The prompt version is already in every row since Day 2, so it is at hand.</p><p>Sources: RFC 9111.</p></aside>
+  <aside class="notes"><p>Ask why each part is in the key. Press 1: the normalised text. Press 2: the versions. Press 3: the hash. This is an application cache keyed by meaning, not an HTTP cache: RFC 9111 governs shared HTTP caches with Cache-Control, and responses to POST are rarely cached there. The prompt version is already in every row since Day 2, so it is at hand.</p><p>Sources: RFC 9111.</p></aside>
 </section>
 
 <section class="slide" data-label="Measured" id="three-keys-measured" data-lo="LO5">
-  <div class="kicker">Lab 3.3, measured</div>
-  <h2>The key with the most hits served 20 answers of the old model</h2>
+  <div class="kicker">Measured with three keys</div>
+  <h2>Which key gets the most hits, and at what cost?</h2>
   <table class="t small">
     <tr><th>120 requests; model changed at 60</th><th class="num">Calls</th><th class="num">Hits</th><th class="num">Old-version answers</th></tr>
     <tr><td>No cache</td><td class="num">120</td><td class="num">0</td><td class="num">0</td></tr>
-    <tr><td>Raw text</td><td class="num">88</td><td class="num">32</td><td class="num">15</td></tr>
-    <tr><td>Normalised text</td><td class="num">78</td><td class="num">42</td><td class="num">20</td></tr>
-    <tr class="hl"><td>Normalised text and versions</td><td class="num">92</td><td class="num">28</td><td class="num">0</td></tr>
+    <tr class="frag"><td>Raw text</td><td class="num">88</td><td class="num">32</td><td class="num">15</td></tr>
+    <tr class="frag"><td>Normalised text</td><td class="num">78</td><td class="num">42</td><td class="num">20</td></tr>
+    <tr class="hl frag"><td>Normalised text and versions</td><td class="num">92</td><td class="num">28</td><td class="num">0</td></tr>
   </table>
-  <aside class="notes"><p>Halfway through, the measurement moves the model from m-2026-09 to m-2026-10, which fixes the date mistakes. 92 is the floor: the number of distinct pairs of normalised text and version. A key with more hits than that is serving something it should not.</p></aside>
+  <aside class="notes"><p>Ask for a prediction of each row before its press. Press 1: the raw text. Press 2: the normalised text, most hits and most old answers. Press 3: with the versions, fewer hits and none old. Halfway through, the measurement moves the model from m-2026-09 to m-2026-10, which fixes the date mistakes. 92 is the floor: the number of distinct pairs of normalised text and version. A key with more hits than that is serving something it should not.</p></aside>
 </section>
 
 <section class="slide" data-label="Stale" id="stale-after-a-change" data-lo="LO5">
   <div class="kicker">Stale answers</div>
   <h2>Without versions in the key, a fixed model keeps serving its old mistakes</h2>
   <ul class="bullets">
-    <li>The new version writes dates correctly</li>
-    <li>The cache still returns the old version's day-first dates</li>
-    <li>Emptying the cache nightly hides this until the next change</li>
+    <li class="frag">The new version writes dates correctly</li>
+    <li class="frag">The cache still returns the old version's day-first dates</li>
+    <li class="frag">Emptying the cache nightly hides this until the next change</li>
   </ul>
-  <div class="callout tip mt"><b>Also set a lifetime.</b> Versions handle change; expiry bounds memory.</div>
-  <aside class="notes"><p>The same holds for a prompt change, which is more frequent than a model change. Day 4 pins the model version on purpose; the cache key must follow the pin.</p></aside>
+  <div class="callout tip mt frag"><b>Also set a lifetime.</b> Versions handle change; expiry bounds memory.</div>
+  <aside class="notes"><p>Press 1 to 3: the new version, the stale cache, the nightly emptying that hides it. Press 4: a lifetime as well. The same holds for a prompt change, which is more frequent than a model change. Day 4 pins the model version on purpose; the cache key must follow the pin.</p></aside>
 </section>
 
 <section class="slide" data-label="Never cache" id="what-never-to-cache" data-lo="LO5">
   <div class="kicker">Limits of a cache</div>
   <h2>Never cache errors, or one person's data for another</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-coral"><h4>Errors</h4><p class="small mb0">A cached 503 turns a short outage into a long one.</p></div>
-    <div class="card c-coral"><h4>Time-bound answers</h4><p class="small mb0">"Tomorrow" means another date tomorrow.</p></div>
-    <div class="card c-coral"><h4>Personal data</h4><p class="small mb0">Under the PDPL a cache is a copy, with the same duties.</p></div>
+    <div class="card c-coral frag"><h4>Errors</h4><p class="small mb0">A cached 503 turns a short outage into a long one.</p></div>
+    <div class="card c-coral frag"><h4>Time-bound answers</h4><p class="small mb0">"Tomorrow" means another date tomorrow.</p></div>
+    <div class="card c-coral frag"><h4>Personal data</h4><p class="small mb0">Under the PDPL a cache is a copy, with the same duties.</p></div>
   </div>
-  <aside class="notes"><p>Under Saudi Arabia's Personal Data Protection Law, a cached answer that holds personal data is personal data: retention limits and deletion requests reach the cache too. Keep the customer out of the key and out of the value, or keep the cache per customer with a short lifetime. The stretch of lab 3.3 asks about "tomorrow".</p></aside>
+  <aside class="notes"><p>Press 1 to 3: errors, answers bound to a date, personal data. Under Saudi Arabia's Personal Data Protection Law, a cached answer that holds personal data is personal data: retention limits and deletion requests reach the cache too. Keep the customer out of the key and out of the value, or keep the cache per customer with a short lifetime. The stretch of lab 3.3 asks about "tomorrow".</p></aside>
 </section>
 
 <section class="slide" data-label="Streaming" id="a-stream-sends-pieces" data-lo="LO5">
-  <div class="kicker">Streaming</div>
-  <h2>A stream shows the first words long before the last</h2>
+  <div class="kicker">Answers in pieces</div>
+  <h2>A <dfn data-term="stream|streams|streaming|streamed">stream</dfn> sends the reply in pieces: the first words arrive long before the last</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">60 to 80 ms</div><div class="lbl">first piece, direct</div></div>
-    <div class="stat center"><div class="big">500 to 700 ms</div><div class="lbl">last of 12 pieces</div></div>
+    <div class="stat center frag"><div class="big">60 to 80 ms</div><div class="lbl">first piece, direct</div></div>
+    <div class="stat center frag"><div class="big">500 to 700 ms</div><div class="lbl">last of 12 pieces</div></div>
   </div>
-  <div class="callout note mt"><b>Time to first byte</b> is what a waiting person feels.</div>
-  <aside class="notes"><p>The stand-in streams its reply as server-sent events: 12 pieces, 40 ms apart, each a "data:" line, ending with "data: [DONE]". The format is the HTML standard's EventSource; providers use the same shape for chat completions.</p><p>Sources: WHATWG HTML, server-sent events.</p></aside>
+  <div class="callout note mt frag"><b><dfn>Time to first byte</dfn></b>, the wait until the first piece arrives, is what a waiting person feels.</div>
+  <aside class="notes"><p>Press 1: the first piece. Press 2: the last piece. Press 3: time to first byte. The stand-in streams its reply as server-sent events: 12 pieces, 40 ms apart, each a "data:" line, ending with "data: [DONE]". The format is the HTML standard's EventSource; providers use the same shape for chat completions.</p><p>Sources: WHATWG HTML, server-sent events.</p></aside>
 </section>
 
 <section class="slide" data-label="Gateway" id="the-gateway-holds-it" data-lo="LO5">
-  <div class="kicker">Lab 3.3, measured</div>
-  <h2>A buffering gateway turns the stream into one late reply</h2>
+  <div class="kicker">Through a gateway</div>
+  <h2><dfn data-term="buffering|buffer|buffers|buffered">Buffering</dfn>: a gateway holds the whole answer before passing any of it on</h2>
   <div class="bars">
-    <div class="row"><span>Direct</span><div class="bar c-teal" style="--w:9%"></div><span class="val">about 70 ms</span></div>
-    <div class="row"><span>Gateway, buffering on</span><div class="bar c-coral" style="--w:100%"></div><span class="val">500 to 900 ms</span></div>
-    <div class="row"><span>Gateway, buffering off</span><div class="bar c-teal" style="--w:12%"></div><span class="val">80 to 120 ms</span></div>
+    <div class="row frag"><span>Direct</span><div class="bar c-teal" style="--w:9%"></div><span class="val">about 70 ms</span></div>
+    <div class="row frag"><span>Gateway, buffering on</span><div class="bar c-coral" style="--w:100%"></div><span class="val">500 to 900 ms</span></div>
+    <div class="row frag"><span>Gateway, buffering off</span><div class="bar c-teal" style="--w:12%"></div><span class="val">80 to 120 ms</span></div>
   </div>
-  <div class="callout warn mt"><b>Buffered:</b> the first byte arrives with the last.</div>
-  <aside class="notes"><p>Time to first byte, from the lab's measurement; the buffered figure moves with the laptop and its load (490 to 910 ms in the reference runs), the gap does not. The gateway reads the whole answer from upstream before it sends any of it, which many proxies do by default to free the upstream connection quickly. Nothing is lost; everything is late.</p></aside>
+  <div class="callout warn mt frag"><b>Buffered:</b> the first byte arrives with the last.</div>
+  <aside class="notes"><p>Ask how long the first byte takes through a buffering gateway. Press 1: direct. Press 2: buffering on. Press 3: buffering off. Press 4: why. Time to first byte, from the lab's measurement; the buffered figure moves with the laptop and its load (490 to 910 ms in the reference runs), the gap does not. The gateway reads the whole answer from upstream before it sends any of it, which many proxies do by default to free the upstream connection quickly. Nothing is lost; everything is late.</p></aside>
 </section>
 
 <section class="slide" data-label="Per route" id="buffering-off-per-route" data-lo="LO5">
@@ -403,10 +405,10 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
     proxy_buffering  off;
 }</code></pre>
   <ul class="bullets mt">
-    <li>Keep buffering on routes that never stream</li>
-    <li>An upstream can ask with <code>X-Accel-Buffering: no</code></li>
+    <li class="frag">Keep buffering on routes that never stream</li>
+    <li class="frag">An upstream can ask with <code>X-Accel-Buffering: no</code></li>
   </ul>
-  <aside class="notes"><p>The lab's gateway has the same switch in its ROUTES table. nginx documents proxy_buffering and the X-Accel-Buffering response header; other gateways and load balancers have their own name for it, and some buffer only when a response has no length. Measure the first byte after any gateway change.</p><p>Sources: nginx, ngx_http_proxy_module, proxy_buffering.</p></aside>
+  <aside class="notes"><p>Press 1: other routes keep buffering. Press 2: the header an upstream can send. The lab's gateway has the same switch in its ROUTES table. nginx documents proxy_buffering and the X-Accel-Buffering response header; other gateways and load balancers have their own name for it, and some buffer only when a response has no length. Measure the first byte after any gateway change.</p><p>Sources: nginx, ngx_http_proxy_module, proxy_buffering.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-stale-cache" data-lo="LO5">
@@ -435,11 +437,12 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
 <section class="slide" data-label="The problem" id="two-changes-while-running" data-lo="LO5">
   <div class="kicker">During an incident</div>
   <h2>A timeout and a key must change while the service runs</h2>
+  <div class="callout recap mb-s"><b>Recap.</b> To <dfn data-term="rotate|rotates|rotated|rotating|rotation">rotate</dfn> a key is to replace it with a new one and revoke the old one.</div>
   <div class="cols cols-2">
-    <div class="card c-navy"><h4>On call</h4><p class="small mb0">Lowers the model timeout to 1.5 s. Lab 3.4: still 5.0 s.</p></div>
-    <div class="card c-coral"><h4>Security engineer</h4><p class="small mb0">Rotates the model key. Lab 3.4: after the old key is revoked, 10 of 10 calls fail.</p></div>
+    <div class="card c-navy frag"><h4>On call</h4><p class="small mb0">Lowers the model timeout to 1.5 s. Lab 3.4: still 5.0 s.</p></div>
+    <div class="card c-coral frag"><h4>Security engineer</h4><p class="small mb0">Rotates the model key. Lab 3.4: after the old key is revoked, 10 of 10 calls fail.</p></div>
   </div>
-  <aside class="notes"><p>Both settings were read once, at start. A restart would fix both, at the price of dropped requests and a change window nobody wants during an incident. The session moves each one to the place where it is read when it is used.</p></aside>
+  <aside class="notes"><p>The recap line first: rotation, one line; depth is in FN-102. Press 1: the timeout that does not change. Press 2: the key that does not change. Both settings were read once, at start. A restart would fix both, at the price of dropped requests and a change window nobody wants during an incident. The session moves each one to the place where it is read when it is used.</p></aside>
 </section>
 
 <section class="slide" data-label="When read" id="read-at-start-or-while-running" data-lo="LO5">
@@ -447,79 +450,79 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
   <h2>Decide for each setting when it is read</h2>
   <table class="t small">
     <tr><th>Setting</th><th>Read</th><th>Why</th></tr>
-    <tr><td>Port, database path</td><td>at start</td><td>changing them live is unsafe</td></tr>
-    <tr><td>Timeouts, limits, switches</td><td>while running</td><td>levers during an incident</td></tr>
-    <tr><td>Model key</td><td>at each use</td><td>rotation without restart</td></tr>
-    <tr><td>Model version</td><td>at start</td><td>a pinned, tested change</td></tr>
+    <tr class="frag"><td>Port, database path</td><td>at start</td><td>changing them live is unsafe</td></tr>
+    <tr class="frag"><td>Timeouts, limits, switches</td><td>while running</td><td>levers during an incident</td></tr>
+    <tr class="frag"><td>Model key</td><td>at each use</td><td>rotation without restart</td></tr>
+    <tr class="frag"><td>Model version</td><td>at start</td><td>a pinned, tested change</td></tr>
   </table>
-  <aside class="notes"><p>The Twelve-Factor App asks for configuration kept outside the code and read from the environment; it says nothing against re-reading. The model version is in the "at start" row on purpose: Day 4 pins it and changes it only through a contract check and a deploy.</p><p>Sources: The Twelve-Factor App, III. Config.</p></aside>
+  <aside class="notes"><p>Ask for each row when it should be read before its press. Press 1 to 4: the four rows. The Twelve-Factor App asks for configuration kept outside the code and read from the environment; it says nothing against re-reading. The model version is in the "at start" row on purpose: Day 4 pins it and changes it only through a contract check and a deploy.</p><p>Sources: The Twelve-Factor App, III. Config.</p></aside>
 </section>
 
 <section class="slide" data-label="Re-read" id="re-read-when-changed" data-lo="LO5">
   <div class="kicker">Settings while running</div>
   <h2>Re-read the file when it changes, and keep the last good copy</h2>
   <ul class="bullets">
-    <li>On each use, compare the file's modification time with the last read</li>
-    <li>Changed: read and check it, then switch</li>
-    <li>Broken file: keep the old settings and log why</li>
+    <li class="frag">On each use, compare the file's modification time with the last read</li>
+    <li class="frag">Changed: read and check it, then switch</li>
+    <li class="frag">Broken file: keep the old settings and log why</li>
   </ul>
-  <aside class="notes"><p>Checking a modification time costs microseconds, so per use is fine at the booking service's volume. A configuration service that pushes changes is the larger form. The third bullet is the trap: an operator's typo in the file must not take the service down during the incident it was meant to fix.</p></aside>
+  <aside class="notes"><p>Press 1: the cheap check. Press 2: the switch. Press 3: the trap. Checking a modification time costs microseconds, so per use is fine at the booking service's volume. A configuration service that pushes changes is the larger form. The third bullet is the trap: an operator's typo in the file must not take the service down during the incident it was meant to fix.</p></aside>
 </section>
 
 <section class="slide" data-label="Secrets" id="a-secret-is-not-a-setting" data-lo="LO5">
-  <div class="kicker">Secrets</div>
+  <div class="kicker">Where the key lives</div>
   <h2>A key in assist.json is in every copy and in the history</h2>
   <div class="cols cols-2">
     <div class="card c-coral"><h4>In the config file</h4><p class="small mb0">Committed, cloned to every laptop, readable by all who can read the code.</p></div>
-    <div class="card c-teal"><h4>In a secret store</h4><p class="small mb0">Outside the repository, access controlled and logged; <code>.secrets/</code> is ignored by git.</p></div>
+    <div class="card c-teal frag"><h4>In a <dfn data-term="secret store|secret stores">secret store</dfn></h4><p class="small mb0">Kept outside the repository, access controlled and logged; <code>.secrets/</code> is ignored by git.</p></div>
   </div>
-  <aside class="notes"><p>In the lab, the store is a folder with one file per secret, the way platforms mount secrets into a container; a vault service is the larger form. OWASP's Secrets Management Cheat Sheet adds the rest: least access, audit, rotation, and no secrets in code or images.</p><p>Sources: OWASP Secrets Management Cheat Sheet.</p></aside>
+  <aside class="notes"><p>Ask where the key should live instead. Press 1: a secret store. In the lab, the store is a folder with one file per secret, the way platforms mount secrets into a container; a vault service is the larger form. OWASP's Secrets Management Cheat Sheet adds the rest: least access, audit, rotation, and no secrets in code or images.</p><p>Sources: OWASP Secrets Management Cheat Sheet.</p></aside>
 </section>
 
 <section class="slide" data-label="Rotation" id="rotate-with-an-overlap" data-lo="LO5">
-  <div class="kicker">Rotation</div>
+  <div class="kicker">Without an outage</div>
   <h2>Rotate with an overlap: add, switch, then revoke</h2>
   <div class="flow">
     <div class="step c-cyan"><b>Add</b>key B at the provider; A still works</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Switch</b>write B to the store; calls read B</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Revoke</b>key A, once nothing uses it</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-teal frag" data-frag="a"><b>Switch</b>write B to the store; calls read B</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-coral frag" data-frag="b"><b>Revoke</b>key A, once nothing uses it</div>
   </div>
-  <div class="callout note mt"><b>Lab 3.4:</b> key read at each use, 0 failed calls after the revoke.</div>
-  <aside class="notes"><p>Ask how the security engineer knows nothing still uses key A: the provider's usage page per key, or the service's own count of calls per key id (never the key itself). Without the overlap, every rotation is an outage, and teams that fear outages stop rotating.</p></aside>
+  <div class="callout note mt frag" data-frag="c"><b>Lab 3.4:</b> key read at each use, 0 failed calls after the revoke.</div>
+  <aside class="notes"><p>Press 1: switch. Press 2: revoke. Press 3: the measured result. Ask how the security engineer knows nothing still uses key A: the provider's usage page per key, or the service's own count of calls per key id (never the key itself). Without the overlap, every rotation is an outage, and teams that fear outages stop rotating.</p></aside>
 </section>
 
 <section class="slide" data-label="Leaks" id="where-keys-leak" data-lo="LO5">
-  <div class="kicker">Lab 3.4, measured</div>
-  <h2>31 copies of a key sat in the log and in error bodies</h2>
-  <pre class="code s" data-file="assist.log"><code>model call /v1/chat/completions headers={...,
+  <div class="kicker">In the log</div>
+  <h2>Where else does the key turn up?</h2>
+  <pre class="code s frag" data-file="assist.log"><code>model call /v1/chat/completions headers={...,
   'Authorization': 'Bearer standin-key-A'}
 model answered 401 for key standin-key-A: ...</code></pre>
-  <div class="callout warn mt"><b>Logs travel.</b> They are shipped, kept and read by more people than any secret store.</div>
-  <aside class="notes"><p>The first line is written for every call; the second is an error message that reaches the caller's body inside the stack trace that the start state's 500 answer still carries. The keys are synthetic. A real key in a log shared with a supplier is a security incident.</p></aside>
+  <div class="callout warn mt frag"><b>31 copies</b> in the log and in error bodies. Logs travel: they are shipped, kept and read by more people than any secret store.</div>
+  <aside class="notes"><p>Ask the room where a key ends up besides the store. Press 1: two lines of the log. Press 2: the count, and why logs matter. The first line is written for every call; the second is an error message that reaches the caller's body inside the stack trace that the start state's 500 answer still carries. The keys are synthetic. A real key in a log shared with a supplier is a security incident.</p></aside>
 </section>
 
 <section class="slide" data-label="Redact" id="redact-at-the-source" data-lo="LO5">
   <div class="kicker">Nothing secret in logs</div>
-  <h2>Redact where the value is written, and test for it</h2>
+  <h2>To <dfn data-term="redact|redacts|redacted|redaction">redact</dfn> is to mask a secret before it is written: do it at the source, and test for it</h2>
   <ul class="bullets">
-    <li>Mask <code>Authorization</code> before headers are logged</li>
-    <li>Error messages name the status, never the key</li>
-    <li>A test or a scan searches the log for the key pattern</li>
+    <li class="frag">Mask <code>Authorization</code> before headers are logged</li>
+    <li class="frag">Error messages name the status, never the key</li>
+    <li class="frag">A test or a scan searches the log for the key pattern</li>
   </ul>
-  <aside class="notes"><p>OWASP's Logging Cheat Sheet lists access tokens and keys among the data never to log; mask or remove them at the point of logging. A lower log level is not a fix: someone raises it during the next incident. The lab's check runs git grep for the key pattern over the tracked files.</p><p>Sources: OWASP Logging Cheat Sheet.</p></aside>
+  <aside class="notes"><p>Press 1: headers. Press 2: error messages. Press 3: a test that proves it. OWASP's Logging Cheat Sheet lists access tokens and keys among the data never to log; mask or remove them at the point of logging. A lower log level is not a fix: someone raises it during the next incident. The lab's check runs git grep for the key pattern over the tracked files.</p><p>Sources: OWASP Logging Cheat Sheet.</p></aside>
 </section>
 
 <section class="slide" data-label="History" id="a-leaked-key-is-rotated" data-lo="LO5">
   <div class="kicker">After a leak</div>
   <h2>A key that was ever committed is rotated, not just deleted</h2>
   <ul class="bullets">
-    <li>Deleting the line leaves the key in the git history</li>
-    <li>Clones and backups keep it too</li>
-    <li>Rotate and revoke first; then clean the history</li>
+    <li class="frag">Deleting the line leaves the key in the git history</li>
+    <li class="frag">Clones and backups keep it too</li>
+    <li class="frag">Rotate and revoke first; then clean the history</li>
   </ul>
-  <aside class="notes"><p>This is the stretch of lab 3.4. Tools such as git filter-repo rewrite history, but every clone made before keeps the key, so rewriting is hygiene, not remedy. In lab 1.4 the token the scan found stayed in the history for the same reason.</p></aside>
+  <aside class="notes"><p>Press 1: the history. Press 2: clones and backups. Press 3: the order. This is the stretch of lab 3.4. Tools such as git filter-repo rewrite history, but every clone made before keeps the key, so rewriting is hygiene, not remedy. In lab 1.4 the token the scan found stayed in the history for the same reason.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-rotation" data-lo="LO5">
@@ -547,16 +550,16 @@ model answered 401 for key standin-key-A: ...</code></pre>
   <div class="kicker">Day 3 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Keep the work</h4><p class="small mb0">A durable queue, one job per key, safe repeats, a dead-letter list people read.</p></div>
-    <div class="card c-cyan"><h4>Respect the limits</h4><p class="small mb0">Batch, pace under the limit, reuse connections, cache by input and version.</p></div>
-    <div class="card c-purple"><h4>Change without a restart</h4><p class="small mb0">Settings read while running, keys from the store, nothing secret in logs.</p></div>
+    <div class="card c-teal frag"><h4>Keep the work</h4><p class="small mb0">A durable queue, one job per key, safe repeats, a dead-letter list people read.</p></div>
+    <div class="card c-cyan frag"><h4>Respect the limits</h4><p class="small mb0">Batch, pace under the limit, reuse connections, cache by input and version.</p></div>
+    <div class="card c-purple frag"><h4>Change without a restart</h4><p class="small mb0">Settings read while running, keys from the store, nothing secret in logs.</p></div>
   </div>
-  <aside class="notes"><p>Ask each pair for one number from today they would put on a dashboard: dead-letter count, 429 rate, cache hit rate, calls per key. Each is a measurement the capstone README can report before and after.</p></aside>
+  <aside class="notes"><p>Before each press, ask the room for the idea in their own words. Press 1: queues. Press 2: limits and caches. Press 3: settings and keys. Ask each pair for one number from today they would put on a dashboard: dead-letter count, 429 rate, cache hit rate, calls per key. Each is a measurement the capstone README can report before and after.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-label="Next">
-  <div class="kicker">Next</div>
-  <h2>Day 4: change a live service safely</h2>
-  <p class="lead">Contract checks against the hosted model, a pipeline that installs from the lock file, a migration behind a facade, and rollback or fix-forward when production breaks.</p>
-  <aside class="notes"><p>Tomorrow the provider changes its model under the booking assistant, and the stubs do not notice. Participants who want to look ahead can read tests/assist in the workspace.</p></aside>
+  <div class="kicker">Tomorrow</div>
+  <h2><span data-noterm>Day 4: Change a live service safely</span></h2>
+  <p class="lead">Checks against the hosted model itself, automatic checks that gate every change, a migration in small steps, and what to do first when production breaks.</p>
+  <aside class="notes"><p>Tomorrow the provider changes its model under the booking assistant, and the tests that use a fake model do not notice. Participants who want to look ahead can read tests/assist in the workspace.</p></aside>
 </section>
