@@ -4,10 +4,10 @@ from datetime import datetime
 
 import pytest
 
-from hajz import seed
-from hajz.api import Api
-from hajz.service import BookingService
-from hajz.store import Store
+from booking import seed
+from booking.api import Api
+from booking.service import BookingService
+from booking.store import Store
 
 STAFF_KEY = "test-staff-key"
 

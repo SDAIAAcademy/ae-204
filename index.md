@@ -1,21 +1,21 @@
 ---
-course: "Software Engineering with Coding Agents"
+course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.1.0"
+version: "2027.2.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-204/index.html"
 ---
 
-# Software Engineering with Coding Agents
+# Software Engineering and Integration for AI Services
 
-هندسة البرمجيات باستخدام وكلاء البرمجة
+هندسة البرمجيات والتكامل لخدمات الذكاء الاصطناعي
 
 AI Engineering Track · 4 teaching days + capstone day · 26 hours · Level 200
 
-Direct a coding agent through specify, plan, execute and verify, and stay accountable for every merged line
+Read, test, review and secure code that agents write, then integrate a model-backed service that keeps its contract through slow, failing and rate-limited dependencies
 
-Participants build and change software by directing coding agents while staying accountable for every merged line. On the booking-service repository of a fictional government digital-services unit, they read and debug code by hand, write a specification and a plan before delegating, make the repository agent-ready with a short context file, a skill and test commands, run an agent with scoped permissions in an isolated worktree, review its changes by risk, add property-based and mutation tests, scan generated code and dependencies for vulnerabilities, and gate everything in continuous integration. One assessed checkpoint is done without AI.
+Participants work as engineers on a model-backed public service, with coding agents as their everyday tool and every merged line their own. On the booking service of a fictional government digital-services unit and its new request assistant, they read and debug code by hand, write acceptance tests first, review and secure generated changes, and then integrate the assistant with a stand-in hosted model whose faults are injected on purpose: HTTP status semantics, schema validation of model output before any write, deadlines and cancellation, retries with backoff, jitter and a budget, durable queues during an outage, batch endpoints under rate limits, keep-alive connections, caching by input, streaming through a gateway, configuration and secrets at run time, contract checks against the hosted model, a pipeline that gates every change, migration behind a facade, and the choice between rolling back and fixing forward. One assessed checkpoint is done without AI.
 
 **Who it is for:** Practitioners. Graduates and early-career developers who have completed the FN courses or passed the placement test, and software engineers moving into AI work.
 
@@ -23,109 +23,109 @@ Participants build and change software by directing coding agents while staying 
 
 ## The case study
 
-**Sahat Digital Services Unit.** Sahat Digital Services Unit is a fictional government unit that runs Hajz, the venue-booking service for a city's public halls, sports courts and meeting rooms: a Python code base with pricing, refund and booking rules, seeded defects, a vulnerable dependency and a stale README. Every lab changes Hajz from its own tagged branch, most of them with Sanad, a small open coding agent shipped with the course; all data is synthetic and every commit id is the same on every machine.
+**The booking service of a city's digital-services unit.** A fictional digital-services unit of a city government (the case organisation) runs the booking service for the city's public halls, sports courts and meeting rooms: a Python code base with pricing, refund and booking rules, seeded defects, a vulnerable dependency and a stale README. This year the digital-services unit adds the booking assistant, which turns a booking request written in Arabic or English into a draft booking with a hosted language model. In the labs that model is a local stand-in with faults injected on purpose (slow, failing, rate-limited, changed by its provider), so every number is measured on a laptop with no key. Coding agents are the everyday tool, with Sanad, a small open coding agent shipped with the course; all data is synthetic and every commit id is the same on every machine.
 
 ## The course
 
-### Day 1: Read, specify, plan
+### Day 1: Read, test, review and secure
 
 Slides: https://sdaiaacademy.github.io/ae-204/slides/day1.md
 
-- **Session 1: How a coding agent works**
-  - Describe a coding agent as a model in a loop with tools
-  - Classify each step of a transcript as search, read, edit or test
-  - Recognise over-engineering, stopping short and destructive actions in a run
-  - [Lab 1.1: Annotate a recorded agent run (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_1_annotate_recorded_agent.html)
-- **Session 2: Reading code by hand (assessed AI-off checkpoint)**
+- **Session 1: Reading code by hand (assessed AI-off checkpoint)**
   - Trace a request through the modules it visits
   - Predict what a function returns before running it
   - Locate the cause of a failing test and fix it by hand
-  - [Lab 1.2: Trace a booking request to a failing test (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_2_trace_booking_request.html)
-- **Session 3: From request to specification**
-  - Rewrite a request as acceptance criteria in given, when, then form
-  - Separate what is in scope, out of scope and still open
-  - Decide when a task should not go to an agent
-  - [Lab 1.3: A specification with five acceptance criteria (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_3_turn_product_owner.html)
-- **Session 4: Plans an agent can follow**
-  - Break a specification into steps of a few files each
-  - Give every step a check that is one command
-  - Estimate which steps need a person and which an agent can take
-  - [Lab 1.4: A plan with a check for every step (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_4_break_supplied_specification.html)
-
-### Day 2: Make the repository agent-ready
-
-Slides: https://sdaiaacademy.github.io/ae-204/slides/day2.md
-
-- **Session 1: Context files that stay short**
-  - Write a context file with build, test and style commands
-  - Decide what belongs in the file and what does not
-  - Measure what the file saves in an agent's steps
-  - [Lab 2.1: A context file under 100 lines (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_1_write_context_file.html)
-- **Session 2: Skills and hooks**
-  - Package a recurring task as a skill an agent loads on demand
-  - Add a hook that runs a check after every edit
-  - Choose between a context file, a skill, a hook and a tool server
-  - [Lab 2.2: A skill and a linter hook (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_2_package_recurring_task.html)
-- **Session 3: Permissions, sandboxes and secrets**
-  - Run an agent in a worktree apart from your own checkout
-  - Scope what an agent may read, run and reach on the network
-  - Confirm each limit from the transcript
-  - [Lab 2.3: A worktree, an allow-list and a secret out of reach (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_3_run_agent_separate.html)
-- **Session 4: Executing in small steps**
-  - Delegate one plan step at a time with its check
-  - Review each diff against the step before the next begins
-  - Reject a change the plan did not ask for
-  - [Lab 2.4: Two plan steps, reviewed one at a time (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_4_have_agent_implement.html)
-
-### Day 3: Verify and review
-
-Slides: https://sdaiaacademy.github.io/ae-204/slides/day3.md
-
-- **Session 1: Tests as the contract**
+  - [Lab 1.1: Trace a booking request to a failing test (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_1_trace_booking_request.html)
+- **Session 2: Tests as the contract**
   - Write acceptance tests from a specification before any code
   - Protect the tests so an agent cannot change them
-  - Use type checks and linters as part of the contract
-  - [Lab 3.1: Acceptance tests first, then the agent (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_1_write_acceptance_tests.html)
-- **Session 2: Property-based and mutation testing**
-  - Write property-based tests for a pricing rule
-  - Run mutation testing and read the survivors
-  - Report what the original tests missed
-  - [Lab 3.2: Properties and mutants on the pricing rule (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_2_add_property_tests.html)
-- **Session 3: Reviewing by risk**
+  - State a property that must hold for every input
+  - [Lab 1.2: Acceptance tests first, then the agent (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_2_write_acceptance_tests.html)
+- **Session 3: Reviewing generated code by risk**
   - Assign a risk tier to a change by what it touches
   - Apply a review checklist to an agent's pull request
   - Decide merge, revise or reject and give the reasons
-  - [Lab 3.3: Three agent pull requests, three decisions (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_3_review_three_agent.html)
-- **Session 4: Security of generated code**
+  - [Lab 1.3: Three agent pull requests, three decisions (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_3_review_three_agent.html)
+- **Session 4: Securing generated code**
   - Scan a change for insecure code and written secrets
   - Audit dependencies for known vulnerabilities
   - Fix the findings and say what a fix does not undo
-  - [Lab 3.4: Scan, audit and fix a vulnerable change (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_4_scan_changes_dependencies.html)
+  - [Lab 1.4: Scan, audit and fix a vulnerable change (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D1_4_scan_changes_dependencies.html)
 
-### Day 4: Integrate and deliver
+### Day 2: Contracts, deadlines and retries
+
+Slides: https://sdaiaacademy.github.io/ae-204/slides/day2.md
+
+- **Session 1: HTTP contracts and status semantics**
+  - Map each failure to a status that tells the caller to fix the request or try again later
+  - Return error bodies with a request id and no stack trace or secret
+  - Return the request id and the model and prompt versions with every answer
+  - [Lab 2.1: A contract the callers can rely on (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_1_contract_callers_rely.html)
+- **Session 2: Validating model output before it is written**
+  - Validate model output against a schema before any write
+  - Repair once with the validation errors, then route what still fails to people
+  - Record the request, model and prompt versions with every stored row
+  - [Lab 2.2: Nothing invalid reaches the table (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_2_nothing_invalid_reaches.html)
+- **Session 3: Deadlines, timeouts and cancellation**
+  - Set each call's timeout from the time left before the caller's deadline
+  - Pass the deadline to the next service in a header
+  - Stop work and writes that the caller can no longer use
+  - [Lab 2.3: One deadline down the chain (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_3_one_deadline_down.html)
+- **Session 4: Retries, backoff and retry budgets**
+  - Retry only failures that may pass on a later attempt
+  - Spread retries with exponential backoff and jitter
+  - Cap retries with a budget and calculate the load they add
+  - [Lab 2.4: Stop the retry storm (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D2_4_stop_retry_storm.html)
+
+### Day 3: Outages, load and configuration
+
+Slides: https://sdaiaacademy.github.io/ae-204/slides/day3.md
+
+- **Session 1: Queues and asynchronous jobs**
+  - Accept work into a durable queue and answer 202 with a job id
+  - Make the worker safe to run twice for the same job
+  - Move jobs that keep failing to a dead-letter state that people can see
+  - [Lab 3.1: Keep every request through an outage (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_1_keep_every_request.html)
+- **Session 2: Batch endpoints, rate limits and connection pools**
+  - Choose between single calls and a batch endpoint from the limits and the deadline
+  - Pace calls to stay under a provider's rate limit
+  - Reuse connections and count what each new connection costs
+  - [Lab 3.2: The nightly re-check of 100 requests (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_2_nightly_recheck_requests.html)
+- **Session 3: Caching by input, and streaming through a gateway**
+  - Key a response cache on the normalised input and the model and prompt versions
+  - Decide what may be cached and for how long
+  - Find and switch off the buffering that delays a stream
+  - [Lab 3.3: Cache the repeats, unblock the stream (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_3_cache_repeats_unblock.html)
+- **Session 4: Configuration and secrets at run time**
+  - Decide which settings are read at start and which while running
+  - Read secrets from a store so that a rotation needs no restart
+  - Keep secrets out of logs, error bodies and the repository
+  - [Lab 3.4: Rotate the key without a restart (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D3_4_rotate_key_without.html)
+
+### Day 4: Change a live service safely
 
 Slides: https://sdaiaacademy.github.io/ae-204/slides/day4.md
 
-- **Session 1: Continuous integration as the gate**
-  - Write a pipeline with tests, type checks, a scan and an audit
+- **Session 1: Stubs and contract checks against the hosted model**
+  - Test the service against stubs on every change
+  - Check the hosted model against the contract before a version change
+  - Pin the model version and refresh the stubs from real answers
+  - [Lab 4.1: Green on stubs, red on the hosted model (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_1_green_stubs_red.html)
+- **Session 2: Continuous integration as the gate**
+  - Write a pipeline that installs from the lock file and runs tests, type checks, a scan and an audit
   - Order the stages so the first failure arrives fast
   - Show the pipeline failing on a vulnerable change and passing after the fix
-  - [Lab 4.1: A pipeline that stops a vulnerable change (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_1_build_pipeline_tests.html)
-- **Session 2: Debugging a regression**
+  - [Lab 4.2: A pipeline that stops a vulnerable change (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_2_build_pipeline_tests.html)
+- **Session 3: Migrating behind a facade**
+  - Put a facade in front of the old path so that callers see no change
+  - Compare old and new outputs on retained real inputs
+  - Move traffic slice by slice on measured agreement
+  - [Lab 4.3: Shadow the new extractor behind the facade (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_3_shadow_new_extractor.html)
+- **Session 4: A regression in production: roll back, then debug**
+  - Choose between rollback and fix-forward from what is known about the cause
   - Write a test that reproduces a reported regression
   - Find the first bad commit with bisection
-  - Compare a diagnosis by evidence with an agent's diagnosis
-  - [Lab 4.2: Bisect a regression, then ask the agent (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_2_locate_regression_tests.html)
-- **Session 3: Explaining a change**
-  - Write a pull request description a maintainer can review in five minutes
-  - State how a change was verified and what was not tested
-  - Write a change note for the people who use the service
-  - [Lab 4.3: A pull request description and a change note (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_3_write_pull_request.html)
-- **Session 4: Team rules for agent use**
-  - Draft team rules that set autonomy levels and review tiers
-  - State which data and decisions never go to an agent or a hosted model
-  - Choose a capstone feature and draft its first criteria
-  - [Lab 4.4: The team's agent-use rules (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_4_draft_team_s.html)
+  - [Lab 4.4: Roll back, then bisect the regression (25 min)](https://sdaiaacademy.github.io/ae-204/labs/D4_4_locate_regression_tests.html)
 
 ### Capstone: Capstone project presentations
 
@@ -133,44 +133,48 @@ Slides: https://sdaiaacademy.github.io/ae-204/slides/capstone.md
 
 ## Capstone
 
-A feature delivered through the full cycle to one of three supplied repositories or an approved open-source project, submitted as a public repository or pull request with specification, plan, agent transcripts, tests and pipeline results, and a README reporting mutation score and review findings, followed by an eight-minute defence and four minutes of questions
+One model-backed integration hardened end to end, on the booking assistant with one of three supplied requests or on an approved open-source service, submitted as a public repository or pull request with contract and fault tests, a pipeline and a README that reports results measured before and after under injected faults, followed by an eight-minute defence and four minutes of questions
 
-**What you submit:** A public repository, or a pull request to an approved open-source project, that holds the specification, the plan, the agent transcripts, the tests and the pipeline results, with a README that reports the mutation score before and after and the review findings. Then an eight-minute live defence and four minutes of questions, in which the participant explains a diff the assessor selects and predicts what a failing test will report.
+**What you submit:** A public repository, or a pull request to an approved open-source project, that holds the change, its contract and fault tests, a contract check against the hosted (or stand-in) model, the pipeline results, and a README that reports the measured results before and after under the injected faults, with each design decision and its reason. Then an eight-minute live defence and four minutes of questions, in which the participant explains a diff the assessor selects and predicts what a fault scenario will report.
 
 **Rubric:**
 
-- Specification and plan: 20%
-- Agent configuration and permissions: 15%
-- Tests and mutation score: 25%
-- Review and security findings: 20%
-- Pipeline and change note: 20%
+- Contract, status codes and validation before writes: 20%
+- Deadlines, retries, queues and limits: 25%
+- Caching, configuration and secrets: 15%
+- Tests, contract checks and pipeline: 25%
+- Measured evidence and the defence: 15%
 
 ## Outcomes
 
-- **LO1** Analyse an unfamiliar code base by hand to trace a request path and locate the cause of a failing test, given the booking-service repository, one failing test and no AI assistance (Applied) Evidence: a written trace and a fix that makes the test pass in a supervised session
-- **LO2** Draft a specification with acceptance criteria and a plan of small, verifiable steps before delegating work to an agent, given a feature request written by a non-technical product owner (Applied) Evidence: a specification file and a plan that the assessor checks against the merged change
-- **LO3** Configure a repository for agent work with a short context file, one reusable skill, scoped permissions and commands for tests and linting, given the booking repository and an open-source or commercial coding agent (Applied) Evidence: a configuration commit and an agent transcript showing the agent running the tests before it proposes a change
-- **LO4** Test agent-written code with unit, property-based and mutation tests and report what the original tests missed, given an agent-produced pull request that changes a pricing rule (Applied) Evidence: a test report with the mutation score before and after and each surviving mutant explained
-- **LO5** Apply a risk-based review checklist to agent pull requests, including security scanning of the change and its dependencies, given three pull requests with seeded defects, one vulnerable dependency and one hard-coded secret (Applied) Evidence: review comments that find at least four of the five seeded problems, with a merge, revise or reject decision for each
-- **LO6** Configure continuous integration that runs tests, type checks, security scans and a dependency audit on every change, given a repository with no pipeline (Applied) Evidence: a pipeline run that fails on a seeded vulnerable change and passes after the fix
-- **LO7** Deliver a feature through the specify, plan, execute and verify cycle with an agent and defend each design decision to a reviewer, given a new feature request, the configured repository and a fixed time box (Performance) Evidence: a merged pull request with specification, agent transcript, tests and a change note, defended live
+- **LO1** Analyse an unfamiliar code base by hand to trace a request path and locate the cause of a failing test or a regression, given the booking-service repository, one failing test and no AI assistance (Applied) Evidence: a written trace and a fix that makes the test pass in a supervised session
+- **LO2** Verify changes written by a coding agent with acceptance tests written first, a risk-based review and security scans of the code, its dependencies and its secrets, given agent pull requests with seeded defects, one vulnerable dependency and one hard-coded secret (Applied) Evidence: protected acceptance tests, review decisions that find at least four of the five seeded problems, and a findings note with the fixes
+- **LO3** Implement the HTTP contract of a model-backed endpoint: status codes that separate client errors from server faults, schema validation of model output before any write with a repair and review path, and request and model version identifiers in every answer, given a booking-request service and a stand-in model (Applied) Evidence: the endpoint passing its contract cases and a measured run in which no invalid row is written
+- **LO4** Implement deadlines, timeouts, cancellation and retries with exponential backoff, jitter and a retry budget across a call chain, and calculate the load that retries add, given a local service whose model dependency fails and slows down on purpose (Applied) Evidence: measured runs before and after: abandoned requests, orphan writes and calls to the failing dependency
+- **LO5** Choose and measure the mechanisms that keep a service working under outages and load: durable queues and asynchronous jobs, batch endpoints under rate limits, keep-alive connections, response caching keyed by input, streaming through a gateway, and configuration and secrets read at run time, given injected outages, rate limits, slow responses and a key rotation (Applied) Evidence: measured runs before and after for each mechanism, with the reason for each choice
+- **LO6** Change a live model-backed service safely: a pipeline that installs from the lock file and gates every change, contract checks against the hosted model, migration behind a facade with retained input-output comparison, and rollback or fix-forward chosen from the evidence, given a service with stubs only, a legacy path and a reported regression (Applied) Evidence: a pipeline run that fails on a seeded vulnerable change and passes after the fix, a failing then passing contract check, and a migration decision backed by measured agreement
+- **LO7** Harden one model-backed integration end to end and defend each design decision to a reviewer, given a supplied service, a stand-in model with injected faults and a fixed time box (Performance) Evidence: a repository or pull request with contract and fault tests, a pipeline run and measured results before and after, defended live
 
 ## Tools
 
 - **Coding agent:** goose, OpenCode, Claude Code, Codex, GitHub Copilot
-- **Agent configuration conventions:** AGENTS.md, Agent Skills
 - **Language model for the agent:** a free hosted open-weight model, a locally served open-weight model, any commercial API
 - **Unit and property-based testing:** pytest, Hypothesis
-- **Mutation testing:** mutmut, Cosmic Ray
 - **Linting and type checking:** Ruff, mypy, Pyright
 - **Security and dependency scanning:** Semgrep, Bandit, pip-audit
+- **Schema validation:** JSON Schema, Pydantic
+- **HTTP services and clients:** Python http.server and http.client, FastAPI, httpx
+- **Durable queues:** a database table used as a queue, RabbitMQ, Redis Streams
+- **Gateways and reverse proxies:** nginx, Envoy
+- **Secret stores:** HashiCorp Vault, a cloud provider's secret manager, Kubernetes Secrets
+- **Contract testing:** pytest with a contract marker, Pact, Schemathesis
 - **Continuous integration:** GitHub Actions, GitLab CI
-- **Isolation for agent work:** Git worktrees, containers
 
 ## Prerequisites
 
 - FN-101 Python for Data and AI Work
 - FN-102 Command Line, Git and Reproducible Projects
+- AE-203 Building Applications on Language Models
 - Uses Git branches and pull requests
 - Reads and writes Python tests
 
@@ -186,9 +190,6 @@ A feature delivered through the full cycle to one of three supplied repositories
 
 ### Coding agents and their conventions
 
-- [AGENTS.md, the context-file convention](https://agents.md/)
-- [Agent Skills, the skill-folder convention](https://agentskills.io/)
-- [Model Context Protocol (tool servers)](https://modelcontextprotocol.io/)
 - [goose, an open-source coding agent](https://github.com/block/goose)
 - [OpenCode, an open-source coding agent](https://github.com/sst/opencode)
 - [Claude Code documentation](https://code.claude.com/docs/en/overview)
@@ -200,8 +201,6 @@ A feature delivered through the full cycle to one of three supplied repositories
 
 - [pytest documentation](https://docs.pytest.org/en/stable/)
 - [Hypothesis, property-based testing for Python](https://github.com/HypothesisWorks/hypothesis)
-- [mutmut, a mutation tester](https://mutmut.readthedocs.io/en/latest/)
-- [Cosmic Ray, a mutation tester](https://cosmic-ray.readthedocs.io/en/latest/)
 - [Ruff, a linter and formatter](https://docs.astral.sh/ruff/)
 - [mypy, a type checker](https://mypy.readthedocs.io/en/stable/)
 - [Pyright, a type checker](https://microsoft.github.io/pyright/)
@@ -215,11 +214,32 @@ A feature delivered through the full cycle to one of three supplied repositories
 - [Semgrep, a static analysis tool](https://github.com/semgrep/semgrep)
 - [GitHub Actions documentation](https://docs.github.com/en/actions)
 - [GitLab CI/CD documentation](https://docs.gitlab.com/ci/)
-- [git worktree](https://git-scm.com/docs/git-worktree)
 - [git bisect](https://git-scm.com/docs/git-bisect)
+
+### Integration engineering
+
+- [RFC 9110, HTTP Semantics (status codes, Retry-After)](https://www.rfc-editor.org/rfc/rfc9110)
+- [RFC 6585, Additional HTTP Status Codes (429 Too Many Requests)](https://www.rfc-editor.org/rfc/rfc6585)
+- [RFC 9111, HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111)
+- [JSON Schema](https://json-schema.org/)
+- [gRPC: Deadlines](https://grpc.io/docs/guides/deadlines/)
+- [Timeouts, retries and backoff with jitter (Amazon Builders' Library)](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+- [OpenAI API: error codes (which errors to retry)](https://developers.openai.com/api/docs/guides/error-codes)
+- [Claude API: errors and retries](https://platform.claude.com/docs/en/api/errors)
+- [Vertex AI: retry strategy (Google Cloud)](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/retry-strategy)
+- [Addressing Cascading Failures (Site Reliability Engineering, Google)](https://sre.google/sre-book/addressing-cascading-failures/)
+- [Idempotency keys for HTTP (IETF draft, httpapi working group)](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
+- [Server-sent events (HTML Living Standard)](https://html.spec.whatwg.org/multipage/server-sent-events.html)
+- [nginx: proxy_buffering and X-Accel-Buffering](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering)
+- [The Twelve-Factor App: Config](https://12factor.net/config)
+- [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
+- [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+- [Strangler Fig Application (Martin Fowler)](https://martinfowler.com/bliki/StranglerFigApplication.html)
+- [Contract Test (Martin Fowler)](https://martinfowler.com/bliki/ContractTest.html)
+- [uv: locking and syncing (uv sync --locked)](https://docs.astral.sh/uv/concepts/projects/sync/)
 
 ---
 
-SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents
+SDAIA Academy · AI Engineering Track · Software Engineering and Integration for AI Services
 
-Course version 2027.1.0 · engine 1.0.4 · built 2026-12-10 · commit 12d8ff2
+Course version 2027.2.0 · engine 1.0.4 · built 2026-12-15 · commit c00b520

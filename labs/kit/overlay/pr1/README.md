@@ -1,6 +1,6 @@
-# Hajz booking service
+# Venue booking service
 
-Hajz is the venue booking service of Sahat Digital Services Unit. Residents, companies,
+This is the venue booking service of a city's digital-services unit. Residents, companies,
 charities and government bodies book public halls, sports courts, meeting rooms and one
 exhibition space by the hour.
 
@@ -9,8 +9,8 @@ exhibition space by the hour.
 The service uses the Python standard library and Jinja2; there is no web framework.
 
     uv sync
-    uv run python -m hajz seed
-    uv run python -m hajz serve
+    uv run python -m booking seed
+    uv run python -m booking serve
 
 The server listens on port 8080 of this machine only.
 
@@ -24,8 +24,8 @@ All three must pass before a merge.
 
 ## Layout
 
-- `src/hajz/` holds the service; `docs/architecture.md` says how a request travels
-- `src/hajz/templates/` holds the notice templates
+- `src/booking/` holds the service; `docs/architecture.md` says how a request travels
+- `src/booking/templates/` holds the notice templates
 - `tests/` holds the tests, one file per module
 
 ## Pricing
@@ -35,4 +35,4 @@ Charities pay half of the hire. VAT is 15%. The deposit is 20% of the total, at 
 
 ## Contact
 
-Maintainer: maintainer@sahat.example, Sahat Digital Services Unit.
+Maintainer: maintainer@unit.example, the digital-services unit.

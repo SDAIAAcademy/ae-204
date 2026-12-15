@@ -1,8 +1,8 @@
 # Pre-work: code-reading drills
 
 About two hours, before Day 1, without an assistant and without running the code first. The
-entry quiz on Day 1 asks questions of the same kind. All of the code is from Hajz, the
-booking service you work on during the course (`labs/kit/base/src/hajz/`).
+entry quiz on Day 1 asks questions of the same kind. All of the code is from the booking service
+you work on during the course (`labs/kit/base/src/booking/`).
 
 How to do a drill: write your answer on paper, then run the code to check yourself. A wrong
 prediction is the useful result: find the line you misread.
@@ -67,10 +67,10 @@ print(deposit_for(138000), deposit_for(20000), deposit_for(6900))
 **P6.** One of these raises an exception. Which, and which exception?
 
 ```python
-values = {"HAJZ_PORT": "8080"}
-print(int(values.get("HAJZ_PORT", "9000")))
-print(values.get("HAJZ_DB", "hajz.sqlite"))
-print(int(values.get("HAJZ_STAFF_KEY", "")))
+values = {"BOOKING_PORT": "8080"}
+print(int(values.get("BOOKING_PORT", "9000")))
+print(values.get("BOOKING_DB", "booking.sqlite"))
+print(int(values.get("BOOKING_STAFF_KEY", "")))
 ```
 
 ## Part 2: Parsons problems

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3.1 · Keep every request through an outage · Software Engineering and Integration for AI Services</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.4">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D3_1_keep_every_request.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day3.html#lab-3-1">Back to the slides</a></nav></div>
+<span class="tag">Lab 3.1</span>
+<h1>Keep every request through an outage</h1>
+<p>Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one.</p>
+<div class="meta"><span>25 minutes</span><span>Day 3</span><span>Session 1: Queues and asynchronous jobs</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="3.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The model goes down while booking requests keep arriving, and the worker restarts halfway. Keep every request: store each job in a table with a status, make a resent request one job, and stop retrying what can never succeed. Measure lost and duplicated requests before and after.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/3.1</code>: the booking service with the booking assistant (<code>src/booking/assist/</code>, described in <code>docs/assist.md</code>), its stand-in model and <code>tools/measure.py</code></li>
+    <li>The queue module <code>src/booking/assist/jobs.py</code>: an in-memory queue in use, and a <code>SqliteQueue</code> whose table is given and whose five methods are empty</li>
+    <li>AI policy: full. Use Sanad or your own coding agent if you like; read every line it writes before you measure, and be ready to explain it</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run the outage with the in-memory queue <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 3.1
+uv run python tools/measure.py 3.1</code></pre>
+    <p>The measurement runs on a virtual clock and takes under a minute. The portal posts 5 requests to <code>/v1/jobs</code> and posts 3 of them again with the same <code>Idempotency-Key</code>, as a client does after a timeout. Then the model goes down, 25 more requests and one blank one arrive, the worker restarts, and the model comes back.</p>
+    <p>Read the table: duplicate drafts, requests answered 202, requests completed after the model came back, and lost. Then read <code>make_queue</code>, <code>MemoryQueue</code> and <code>Worker.run_once</code> in <code>jobs.py</code>. Which line explains each bad number?</p>
+  </div>
+
+  <div class="step">
+    <h3>Store jobs in a table with a status <span class="min">8 min</span></h3>
+    <p>Make <code>make_queue(path)</code> return a <code>SqliteQueue</code> on that path, and write its methods against the table <code>TABLE</code> at the top of the module:</p>
+    <ul>
+      <li><code>submit</code> inserts a row with status <code>queued</code> and returns a new id such as <code>J-0001</code>. Leave <code>idem_key</code> empty for now: step 3 uses it</li>
+      <li><code>due(now)</code> returns the queued rows whose <code>next_at</code> has come, as dictionaries</li>
+      <li><code>done</code> sets the status to <code>done</code> and keeps the draft id</li>
+      <li><code>failed</code> adds one to <code>attempts</code>, keeps the error, and moves <code>next_at</code> to <code>now + 2 ** attempts</code>: 2, 4, 8, 16 seconds</li>
+      <li><code>get</code> returns the row as a dictionary, or <code>None</code></li>
+    </ul>
+    <p>Take <code>self.lock</code> around every use of <code>self.db</code>, and commit after every write: a row that is not committed is lost at the restart like before. Measure again: nothing should be lost now.</p>
+  </div>
+
+  <div class="step">
+    <h3>Add an idempotency key to each job <span class="min">5 min</span></h3>
+    <p>In <code>submit</code>, when a key is given: if a row with that <code>idem_key</code> exists, return its id and insert nothing; otherwise store the key with the new row. The column is <code>UNIQUE</code>, so the database also refuses a second row if two posts race.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 3.1</code></pre>
+    <p>Duplicate drafts should be 0, and 5 drafts written for the 8 posts.</p>
+  </div>
+
+  <div class="step">
+    <h3>Stop after five attempts in a dead-letter state <span class="min">4 min</span></h3>
+    <p>In <code>failed</code>, set the status to <code>dead</code> when the worker says the error is not retryable (it passes <code>retryable=False</code> when the model refused the request, a 4xx) or when <code>attempts</code> reaches <code>MAX_ATTEMPTS</code>. Make sure <code>due</code> never returns a dead job. One job should end dead: which one, and why can it never succeed?</p>
+  </div>
+
+  <div class="step">
+    <h3>Measure again, check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 3.1
+uv run pytest
+git add -A
+git commit -m "Booking assistant: durable job queue with idempotency keys and a dead-letter state"
+uv run ../lab.py check 3.1</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Show the dead-letter jobs to the staff app: add a route to <code>service.py</code> that lists the dead jobs with their last error. Then decide who empties that queue, how often, and what they do with each job, and write it as three lines in <code>docs/assist.md</code>.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>All 26 posts during the outage got 202 in both runs. What does a 202 promise, and which run kept the promise?</li>
+    <li>The worker writes a draft and stops before it marks the job done. What happens after the restart, and what would make that harmless?</li>
+    <li>With waits of 2, 4, 8 and 16 seconds and five attempts, how long an outage does a job survive? What would you change for an outage of an hour?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Before: 8 posts make 8 drafts (3 duplicates); 26 requests answered 202 during the outage; after the restart 0 of 25 complete, so 25 are lost; 0 dead-letter jobs (the blank job is retried forever and then lost too). After: 5 drafts, 0 duplicates, 26 answered 202, 25 of 25 completed after the model came back, 0 lost, 1 dead job: the blank request, which the model refuses with 400 at its first attempt.</p>
+    <p>The outage runs from virtual second 10 to 50. A job fails at 10, 15 (due at 12), 20 (due at 19) and 30 (due at 28), is due again at 46, and succeeds at 50 after four failures: the fifth attempt is the one that works. Check-yourself 3: 2 + 4 + 8 + 16 = 30 seconds between the first and the fifth attempt; for an hour, cap the wait (for example five minutes) and allow about twenty attempts.</p>
+    <p>Common errors: setting <code>idem_key</code> in step 2, so the first resend raises an integrity error (leave it empty until step 3, or answer with the existing id); no commit after a write; <code>next_at</code> left unchanged, so a failed job is due again at once; <code>due</code> still returning dead jobs; returning <code>sqlite3.Row</code> from <code>get</code>, which the HTTP route cannot turn into JSON. The check runs the measurement and wants 0 lost, 0 duplicates and exactly 1 dead job, and the tests to pass. Solution: <code>labs/solutions/S3_1.py</code>, with the methods in <code>labs/solutions/files/3.1-jobs-methods.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_4_stop_retry_storm.html" rel="prev">← Previous lab</a><a href="D3_2_nightly_recheck_requests.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering and Integration for AI Services<br><span class="muted">Course version 2027.2.0 · engine 1.0.4 · built 2026-12-15 · commit c00b520</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-15T10:49:56Z","version":"2027.2.0","commit":"c00b520"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering and Integration for AI Services","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"3.1","title":"Keep every request through an outage","summary":"Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one.","minutes":25,"day":3,"unit":"Day 3","session":1,"deck":"../slides/day3.html#lab-3-1","prev":"D2_4_stop_retry_storm.html","next":"D3_2_nightly_recheck_requests.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

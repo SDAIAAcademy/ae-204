@@ -1,23 +1,25 @@
-"""Solution of lab 2.2: a skill for adding an endpoint, and a hook that lints after each edit."""
+"""Solution of lab 2.2: check every model answer against the schema before it is written; repair once, else review."""
 
-from common import commit, finish, put, reference, sanad, sh, workspace
+import json
+
+from assist_fixes import apply
+from common import commit, finish, put, reference, sh, workspace
 
 repo = workspace("2.2")
 
-# Without the skill and the hook: the route arrives with an unused import and no test.
-bare = sanad(repo, "2.2", "2.2-bare")
-assert "(6 tool calls, 0 denied, 0 hook runs)" in bare
-assert "F401" in sh("uv run ruff check .", repo, fails=True)
-assert "customer_bookings" not in (repo / "tests/test_api.py").read_text(encoding="utf-8")
-sh("git reset -q --hard", repo)
 
-put(repo, ".agents/skills/add-endpoint/SKILL.md", reference("2.2-SKILL.md"))
-put(repo, ".sanad/config.json", '{\n  "hooks": {"after_edit": ["uv run ruff check {path}"]}\n}\n')
-commit(repo, "Add the add-endpoint skill and a lint hook")
+def numbers() -> dict:
+    output = sh("uv run python tools/measure.py 2.2 --json", repo)
+    return json.loads(output.split("RESULT ", 1)[1].splitlines()[0])
 
-run = sanad(repo, "2.2", "2.2")
-assert "load_skill" in run and "F401" in run
-assert "hook runs)" in run and "0 hook runs" not in run
-assert "17 passed" in run, "fifteen API tests and the two new ones"
-commit(repo, "Add GET /customers/<id>/bookings")
+
+before = numbers()
+assert before["invalid"] == 9 and before["review"] == 0 and before["unversioned"] == 120, before
+print("before:", before)
+apply(repo, "2.2")
+put(repo, "tests/assist/test_schema.py", reference("2.2-test_schema.py"))
+after = numbers()
+assert after["invalid"] == 0 and after["review"] == 2 and after["drafts"] == 118 and after["calls"] == 129, after
+print("after: ", after)
+commit(repo, "Booking assistant: validate model output before writing; one repair, then the review queue")
 finish(repo, "2.2")

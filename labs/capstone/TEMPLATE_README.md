@@ -1,50 +1,47 @@
-# (the feature, in one line)
+# (the change, in one line)
 
-Repository: (Hajz, Mawqif, Dawr, or the open-source project and its issue).
-Agent: (which one). Model: (which one, hosted where). Author: (your name).
+Request: (1, 2 or 3 of booking-assistant-REQUESTS.md, or the open-source issue).
+Agent: (which one, or none). Model for the agent: (which one, hosted where).
 
-## The feature
+## Criteria
 
-Request: (link to the request). Specification: `specs/...`. Plan: `plans/...`.
+| Criterion | How it is measured | Before | After |
+|---|---|---|---|
+| (for example: no notification is sent twice during a 5-minute portal outage) | (scenario in tools/measure.py) | | |
 
-| Acceptance criterion | Test that proves it | Plan step |
+## The fault and the numbers
+
+Fault injected: (stand-in setting or your own). Command: `uv run python tools/measure.py ...`
+
+| Measure | Before | After |
 |---|---|---|
-| AC1 | | |
+| | | |
 
-## How the agent was set up
+## Design decisions
 
-- Context file: `AGENTS.md` (how many lines)
-- Skill: (name and what it packages)
-- Permissions: (what the agent could read, write, run and reach; where it worked)
-- Transcript in which it runs the tests before it proposes a change: (file)
+| Decision | Alternatives | Why this one |
+|---|---|---|
+| | | |
 
-## Tests and mutation score
+## Contract
 
-| | Tests | Mutants | Killed | Score |
-|---|---|---|---|---|
-| Before | | | | |
-| After | | | | |
+Routes, status codes and error bodies; what is validated before a write; ids recorded.
 
-Surviving mutants, each explained: (list)
+## Deadlines, retries, queues and limits
 
-What the original tests missed: (one paragraph)
+The deadline and how it is passed down; which layer retries, with which backoff, jitter and
+budget; the extra load retries add, calculated; queue or pacing if any.
 
-## Review and security findings
+## Caching, configuration and secrets
 
-| # | Tier | Where | Finding | Decision |
-|---|---|---|---|---|
+What is cached and under which key (or why nothing is); what is read at run time; where the
+key lives, how it is rotated, and how you checked that no log holds it.
 
-Scanner: (tool, result). Dependency audit: (tool, result). Rejected from the agent's work: (what, why).
+## Tests, contract checks and pipeline
 
-## Pipeline
-
-Workflow: `.github/workflows/...`. Last run: (link or log). Stages: tests, type check, security
-scan, dependency audit.
-
-## Change note
-
-(Three lines for the people who use the service.)
+Tests on stubs (count). Contract check (command, pinned version). Pipeline (file, last run,
+installs from the lock file).
 
 ## What I would do next
 
-(One improvement, and the first acceptance criterion for it.)
+(One improvement, and how you would measure it.)

@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.0.4",
   "build": {
-    "at": "2026-12-10T09:25:30Z",
-    "version": "2027.1.0",
-    "commit": "12d8ff2"
+    "at": "2026-12-15T10:49:56Z",
+    "version": "2027.2.0",
+    "commit": "c00b520"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,10 +15,10 @@
   "course": {
     "id": "ae-204",
     "code": "AE-204",
-    "version": "2027.1.0",
-    "title": "Software Engineering with Coding Agents",
-    "tagline": "Direct a coding agent through specify, plan, execute and verify, and stay accountable for every merged line",
-    "description": "Participants build and change software by directing coding agents while staying accountable for every merged line. On the booking-service repository of a fictional government digital-services unit, they read and debug code by hand, write a specification and a plan before delegating, make the repository agent-ready with a short context file, a skill and test commands, run an agent with scoped permissions in an isolated worktree, review its changes by risk, add property-based and mutation tests, scan generated code and dependencies for vulnerabilities, and gate everything in continuous integration. One assessed checkpoint is done without AI.",
+    "version": "2027.2.0",
+    "title": "Software Engineering and Integration for AI Services",
+    "tagline": "Read, test, review and secure code that agents write, then integrate a model-backed service that keeps its contract through slow, failing and rate-limited dependencies",
+    "description": "Participants work as engineers on a model-backed public service, with coding agents as their everyday tool and every merged line their own. On the booking service of a fictional government digital-services unit and its new request assistant, they read and debug code by hand, write acceptance tests first, review and secure generated changes, and then integrate the assistant with a stand-in hosted model whose faults are injected on purpose: HTTP status semantics, schema validation of model output before any write, deadlines and cancellation, retries with backoff, jitter and a budget, durable queues during an outage, batch endpoints under rate limits, keep-alive connections, caching by input, streaming through a gateway, configuration and secrets at run time, contract checks against the hosted model, a pipeline that gates every change, migration behind a facade, and the choice between rolling back and fixing forward. One assessed checkpoint is done without AI.",
     "track": "ai-engineering",
     "track_name": "AI Engineering Track",
     "level": 200,
@@ -30,6 +30,7 @@
     "prerequisites": [
       "FN-101 Python for Data and AI Work",
       "FN-102 Command Line, Git and Reproducible Projects",
+      "AE-203 Building Applications on Language Models",
       "Uses Git branches and pull requests",
       "Reads and writes Python tests"
     ],
@@ -51,50 +52,50 @@
     "outcomes": [
       {
         "id": "LO1",
-        "text": "Analyse an unfamiliar code base by hand to trace a request path and locate the cause of a failing test, given the booking-service repository, one failing test and no AI assistance",
+        "text": "Analyse an unfamiliar code base by hand to trace a request path and locate the cause of a failing test or a regression, given the booking-service repository, one failing test and no AI assistance",
         "level": "Applied",
         "evidence": "a written trace and a fix that makes the test pass in a supervised session"
       },
       {
         "id": "LO2",
-        "text": "Draft a specification with acceptance criteria and a plan of small, verifiable steps before delegating work to an agent, given a feature request written by a non-technical product owner",
+        "text": "Verify changes written by a coding agent with acceptance tests written first, a risk-based review and security scans of the code, its dependencies and its secrets, given agent pull requests with seeded defects, one vulnerable dependency and one hard-coded secret",
         "level": "Applied",
-        "evidence": "a specification file and a plan that the assessor checks against the merged change"
+        "evidence": "protected acceptance tests, review decisions that find at least four of the five seeded problems, and a findings note with the fixes"
       },
       {
         "id": "LO3",
-        "text": "Configure a repository for agent work with a short context file, one reusable skill, scoped permissions and commands for tests and linting, given the booking repository and an open-source or commercial coding agent",
+        "text": "Implement the HTTP contract of a model-backed endpoint: status codes that separate client errors from server faults, schema validation of model output before any write with a repair and review path, and request and model version identifiers in every answer, given a booking-request service and a stand-in model",
         "level": "Applied",
-        "evidence": "a configuration commit and an agent transcript showing the agent running the tests before it proposes a change"
+        "evidence": "the endpoint passing its contract cases and a measured run in which no invalid row is written"
       },
       {
         "id": "LO4",
-        "text": "Test agent-written code with unit, property-based and mutation tests and report what the original tests missed, given an agent-produced pull request that changes a pricing rule",
+        "text": "Implement deadlines, timeouts, cancellation and retries with exponential backoff, jitter and a retry budget across a call chain, and calculate the load that retries add, given a local service whose model dependency fails and slows down on purpose",
         "level": "Applied",
-        "evidence": "a test report with the mutation score before and after and each surviving mutant explained"
+        "evidence": "measured runs before and after: abandoned requests, orphan writes and calls to the failing dependency"
       },
       {
         "id": "LO5",
-        "text": "Apply a risk-based review checklist to agent pull requests, including security scanning of the change and its dependencies, given three pull requests with seeded defects, one vulnerable dependency and one hard-coded secret",
+        "text": "Choose and measure the mechanisms that keep a service working under outages and load: durable queues and asynchronous jobs, batch endpoints under rate limits, keep-alive connections, response caching keyed by input, streaming through a gateway, and configuration and secrets read at run time, given injected outages, rate limits, slow responses and a key rotation",
         "level": "Applied",
-        "evidence": "review comments that find at least four of the five seeded problems, with a merge, revise or reject decision for each"
+        "evidence": "measured runs before and after for each mechanism, with the reason for each choice"
       },
       {
         "id": "LO6",
-        "text": "Configure continuous integration that runs tests, type checks, security scans and a dependency audit on every change, given a repository with no pipeline",
+        "text": "Change a live model-backed service safely: a pipeline that installs from the lock file and gates every change, contract checks against the hosted model, migration behind a facade with retained input-output comparison, and rollback or fix-forward chosen from the evidence, given a service with stubs only, a legacy path and a reported regression",
         "level": "Applied",
-        "evidence": "a pipeline run that fails on a seeded vulnerable change and passes after the fix"
+        "evidence": "a pipeline run that fails on a seeded vulnerable change and passes after the fix, a failing then passing contract check, and a migration decision backed by measured agreement"
       },
       {
         "id": "LO7",
-        "text": "Deliver a feature through the specify, plan, execute and verify cycle with an agent and defend each design decision to a reviewer, given a new feature request, the configured repository and a fixed time box",
+        "text": "Harden one model-backed integration end to end and defend each design decision to a reviewer, given a supplied service, a stand-in model with injected faults and a fixed time box",
         "level": "Performance",
-        "evidence": "a merged pull request with specification, agent transcript, tests and a change note, defended live"
+        "evidence": "a repository or pull request with contract and fault tests, a pipeline run and measured results before and after, defended live"
       }
     ],
     "case_study": {
-      "name": "Sahat Digital Services Unit",
-      "summary": "Sahat Digital Services Unit is a fictional government unit that runs Hajz, the venue-booking service for a city's public halls, sports courts and meeting rooms: a Python code base with pricing, refund and booking rules, seeded defects, a vulnerable dependency and a stale README. Every lab changes Hajz from its own tagged branch, most of them with Sanad, a small open coding agent shipped with the course; all data is synthetic and every commit id is the same on every machine."
+      "name": "The booking service of a city's digital-services unit",
+      "summary": "A fictional digital-services unit of a city government (the case organisation) runs the booking service for the city's public halls, sports courts and meeting rooms: a Python code base with pricing, refund and booking rules, seeded defects, a vulnerable dependency and a stale README. This year the digital-services unit adds the booking assistant, which turns a booking request written in Arabic or English into a draft booking with a hosted language model. In the labs that model is a local stand-in with faults injected on purpose (slow, failing, rate-limited, changed by its provider), so every number is measured on a laptop with no key. Coding agents are the everyday tool, with Sanad, a small open coding agent shipped with the course; all data is synthetic and every commit id is the same on every machine."
     },
     "days": [
       {
@@ -103,8 +104,8 @@
         "n": 1,
         "number": 1,
         "label": "Day 1",
-        "title": "Read, specify, plan",
-        "subtitle": "How an agent works, reading code without one, and what to write before you delegate",
+        "title": "Read, test, review and secure",
+        "subtitle": "Reading code without an assistant, tests as the contract, review by risk and the security of generated code",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day1.html",
         "md": "../slides/day1.md",
@@ -113,47 +114,6 @@
           {
             "n": 1,
             "label": "Session 1",
-            "title": "How a coding agent works",
-            "summary": "The model and tool loop, how an agent searches and spends context, subagents, and the three ways a run goes wrong",
-            "outcomes": [
-              "Describe a coding agent as a model in a loop with tools",
-              "Classify each step of a transcript as search, read, edit or test",
-              "Recognise over-engineering, stopping short and destructive actions in a run"
-            ],
-            "lo": [
-              "LO1"
-            ],
-            "minutes": 50,
-            "lab": {
-              "id": "1.1",
-              "title": "Annotate a recorded agent run",
-              "summary": "Annotate a recorded agent transcript, marking each search, edit and test step and the one wrong turn.",
-              "minutes": 25,
-              "href": "../labs/D1_1_annotate_recorded_agent.html",
-              "steps": [
-                {
-                  "text": "Build the workspace and start the lab",
-                  "minutes": 5
-                },
-                {
-                  "text": "Read the transcript; give every step a kind",
-                  "minutes": 10
-                },
-                {
-                  "text": "Name the wrong turn and why it is one",
-                  "minutes": 6
-                },
-                {
-                  "text": "Check, then compare notes with a neighbour",
-                  "minutes": 4
-                }
-              ],
-              "stretch": "Replay the recording on the same start state and watch the same steps happen"
-            }
-          },
-          {
-            "n": 2,
-            "label": "Session 2",
             "title": "Reading code by hand (assessed AI-off checkpoint)",
             "summary": "Tracing a request, predicting output, debugging with a failing test and reading a diff, with no assistant",
             "outcomes": [
@@ -166,11 +126,11 @@
             ],
             "minutes": 50,
             "lab": {
-              "id": "1.2",
+              "id": "1.1",
               "title": "Trace a booking request to a failing test",
               "summary": "Trace a booking request through the code and find the cause of a failing test without assistance.",
               "minutes": 25,
-              "href": "../labs/D1_2_trace_booking_request.html",
+              "href": "../labs/D1_1_trace_booking_request.html",
               "steps": [
                 {
                   "text": "Run the failing test and read what it reports",
@@ -197,313 +157,25 @@
             }
           },
           {
-            "n": 3,
-            "label": "Session 3",
-            "title": "From request to specification",
-            "summary": "From a product owner's words to acceptance criteria that can be checked, and when not to use an agent",
-            "outcomes": [
-              "Rewrite a request as acceptance criteria in given, when, then form",
-              "Separate what is in scope, out of scope and still open",
-              "Decide when a task should not go to an agent"
-            ],
-            "lo": [
-              "LO2"
-            ],
-            "minutes": 50,
-            "lab": {
-              "id": "1.3",
-              "title": "A specification with five acceptance criteria",
-              "summary": "Turn a product owner's feature request into a specification with five acceptance criteria.",
-              "minutes": 25,
-              "href": "../labs/D1_3_turn_product_owner.html",
-              "steps": [
-                {
-                  "text": "Read the request; list what cannot be checked",
-                  "minutes": 5
-                },
-                {
-                  "text": "Write five criteria as given, when, then",
-                  "minutes": 12
-                },
-                {
-                  "text": "Add out of scope and open questions",
-                  "minutes": 5
-                },
-                {
-                  "text": "Check and commit",
-                  "minutes": 3
-                }
-              ],
-              "stretch": "Ask an assistant to attack your specification: which behaviour does no criterion decide?"
-            }
-          },
-          {
-            "n": 4,
-            "label": "Session 4",
-            "title": "Plans an agent can follow",
-            "summary": "Decomposing a specification into small steps an agent can follow, each with a command that proves it",
-            "outcomes": [
-              "Break a specification into steps of a few files each",
-              "Give every step a check that is one command",
-              "Estimate which steps need a person and which an agent can take"
-            ],
-            "lo": [
-              "LO2"
-            ],
-            "minutes": 50,
-            "lab": {
-              "id": "1.4",
-              "title": "A plan with a check for every step",
-              "summary": "Break a supplied specification into small steps, each with a check that proves it is done.",
-              "minutes": 25,
-              "href": "../labs/D1_4_break_supplied_specification.html",
-              "steps": [
-                {
-                  "text": "Read the specification and the modules it touches",
-                  "minutes": 6
-                },
-                {
-                  "text": "Write the steps: change, files, criteria covered",
-                  "minutes": 10
-                },
-                {
-                  "text": "Give each step one command as its check",
-                  "minutes": 6
-                },
-                {
-                  "text": "Check and commit",
-                  "minutes": 3
-                }
-              ],
-              "stretch": "Mark each step with the autonomy you would allow: suggest only, or edit and run"
-            }
-          }
-        ]
-      },
-      {
-        "id": "day2",
-        "kind": "day",
-        "n": 2,
-        "number": 2,
-        "label": "Day 2",
-        "title": "Make the repository agent-ready",
-        "subtitle": "A context file, a skill, a hook and scoped permissions, then the first delegated steps",
-        "shape": "4 sessions · 4 labs",
-        "deck": "../slides/day2.html",
-        "md": "../slides/day2.md",
-        "url": "https://sdaiaacademy.github.io/ae-204/slides/day2.html",
-        "sessions": [
-          {
-            "n": 1,
-            "label": "Session 1",
-            "title": "Context files that stay short",
-            "summary": "What a context file is for, what belongs in it, and what stale documentation costs an agent",
-            "outcomes": [
-              "Write a context file with build, test and style commands",
-              "Decide what belongs in the file and what does not",
-              "Measure what the file saves in an agent's steps"
-            ],
-            "lo": [
-              "LO3"
-            ],
-            "minutes": 50,
-            "lab": {
-              "id": "2.1",
-              "title": "A context file under 100 lines",
-              "summary": "Write a context file of under 100 lines with build, test and style commands and run an agent against it.",
-              "minutes": 25,
-              "href": "../labs/D2_1_write_context_file.html",
-              "steps": [
-                {
-                  "text": "Run the agent with no context file",
-                  "minutes": 5
-                },
-                {
-                  "text": "Write AGENTS.md: commands, layout, rules",
-                  "minutes": 12
-                },
-                {
-                  "text": "Run the same task again and compare",
-                  "minutes": 5
-                },
-                {
-                  "text": "Check and commit",
-                  "minutes": 3
-                }
-              ],
-              "stretch": "Correct the README so that people and agents read the same facts"
-            }
-          },
-          {
             "n": 2,
             "label": "Session 2",
-            "title": "Skills and hooks",
-            "summary": "A recurring task packaged as a skill, checks that run whatever the model decides, and where tool servers fit",
-            "outcomes": [
-              "Package a recurring task as a skill an agent loads on demand",
-              "Add a hook that runs a check after every edit",
-              "Choose between a context file, a skill, a hook and a tool server"
-            ],
-            "lo": [
-              "LO3"
-            ],
-            "minutes": 50,
-            "lab": {
-              "id": "2.2",
-              "title": "A skill and a linter hook",
-              "summary": "Package a recurring task, adding an API endpoint, as a skill and add a hook that runs the linter after each edit.",
-              "minutes": 25,
-              "href": "../labs/D2_2_package_recurring_task.html",
-              "steps": [
-                {
-                  "text": "Run the task with neither skill nor hook",
-                  "minutes": 5
-                },
-                {
-                  "text": "Write the add-endpoint skill",
-                  "minutes": 9
-                },
-                {
-                  "text": "Add a hook that lints after each edit",
-                  "minutes": 4
-                },
-                {
-                  "text": "Run again; read the hook in the transcript",
-                  "minutes": 5
-                },
-                {
-                  "text": "Check and commit",
-                  "minutes": 2
-                }
-              ],
-              "stretch": "Add a second hook that runs the type checker, and decide whether it earns its time"
-            }
-          },
-          {
-            "n": 3,
-            "label": "Session 3",
-            "title": "Permissions, sandboxes and secrets",
-            "summary": "Levels of autonomy, permission scopes, worktrees and containers, secrets, and instructions hidden in repository content",
-            "outcomes": [
-              "Run an agent in a worktree apart from your own checkout",
-              "Scope what an agent may read, run and reach on the network",
-              "Confirm each limit from the transcript"
-            ],
-            "lo": [
-              "LO3"
-            ],
-            "minutes": 50,
-            "lab": {
-              "id": "2.3",
-              "title": "A worktree, an allow-list and a secret out of reach",
-              "summary": "Run the agent in a separate worktree with network access limited to the model endpoint and no read access to the secrets file, and confirm both limits.",
-              "minutes": 25,
-              "href": "../labs/D2_3_run_agent_separate.html",
-              "steps": [
-                {
-                  "text": "Run the agent in your checkout; find what leaked",
-                  "minutes": 6
-                },
-                {
-                  "text": "Create a worktree for the agent",
-                  "minutes": 4
-                },
-                {
-                  "text": "Deny the secrets file, narrow commands and network",
-                  "minutes": 7
-                },
-                {
-                  "text": "Run again and confirm the three denials",
-                  "minutes": 5
-                },
-                {
-                  "text": "Check",
-                  "minutes": 3
-                }
-              ],
-              "stretch": "Keep the secret out of the worktree altogether, and say which limit you would still keep"
-            }
-          },
-          {
-            "n": 4,
-            "label": "Session 4",
-            "title": "Executing in small steps",
-            "summary": "One plan step, one diff, one review: how to execute with an agent and when to stop it",
-            "outcomes": [
-              "Delegate one plan step at a time with its check",
-              "Review each diff against the step before the next begins",
-              "Reject a change the plan did not ask for"
-            ],
-            "lo": [
-              "LO7"
-            ],
-            "minutes": 50,
-            "lab": {
-              "id": "2.4",
-              "title": "Two plan steps, reviewed one at a time",
-              "summary": "Have the agent implement two plan steps from a supplied plan, stopping for review after each.",
-              "minutes": 25,
-              "href": "../labs/D2_4_have_agent_implement.html",
-              "steps": [
-                {
-                  "text": "Step 1: run the agent, read the diff, run the check",
-                  "minutes": 8
-                },
-                {
-                  "text": "Commit step 1",
-                  "minutes": 2
-                },
-                {
-                  "text": "Step 2: run the agent and read the whole diff",
-                  "minutes": 8
-                },
-                {
-                  "text": "Reject what the plan did not ask for; commit",
-                  "minutes": 5
-                },
-                {
-                  "text": "Check",
-                  "minutes": 2
-                }
-              ],
-              "stretch": "Write the one sentence you would add to the task so the agent stays inside the step"
-            }
-          }
-        ]
-      },
-      {
-        "id": "day3",
-        "kind": "day",
-        "n": 3,
-        "number": 3,
-        "label": "Day 3",
-        "title": "Verify and review",
-        "subtitle": "Tests as the contract, properties and mutants, review by risk and security scanning",
-        "shape": "4 sessions · 4 labs",
-        "deck": "../slides/day3.html",
-        "md": "../slides/day3.md",
-        "url": "https://sdaiaacademy.github.io/ae-204/slides/day3.html",
-        "sessions": [
-          {
-            "n": 1,
-            "label": "Session 1",
             "title": "Tests as the contract",
-            "summary": "Acceptance tests written first as the contract, protected from the agent, with type checks and linters beside them",
+            "summary": "Acceptance tests written first and protected from the agent, a property that must hold for every input, and type checks and linters beside them",
             "outcomes": [
               "Write acceptance tests from a specification before any code",
               "Protect the tests so an agent cannot change them",
-              "Use type checks and linters as part of the contract"
+              "State a property that must hold for every input"
             ],
             "lo": [
-              "LO4"
+              "LO2"
             ],
             "minutes": 50,
             "lab": {
-              "id": "3.1",
+              "id": "1.2",
               "title": "Acceptance tests first, then the agent",
               "summary": "Write acceptance tests first and have the agent make them pass without editing them.",
               "minutes": 25,
-              "href": "../labs/D3_1_write_acceptance_tests.html",
+              "href": "../labs/D1_2_write_acceptance_tests.html",
               "steps": [
                 {
                   "text": "Write the acceptance tests from the specification",
@@ -526,50 +198,9 @@
             }
           },
           {
-            "n": 2,
-            "label": "Session 2",
-            "title": "Property-based and mutation testing",
-            "summary": "Properties that hold for every input, shrinking to the smallest failing case, and mutants that show what no test checks",
-            "outcomes": [
-              "Write property-based tests for a pricing rule",
-              "Run mutation testing and read the survivors",
-              "Report what the original tests missed"
-            ],
-            "lo": [
-              "LO4"
-            ],
-            "minutes": 50,
-            "lab": {
-              "id": "3.2",
-              "title": "Properties and mutants on the pricing rule",
-              "summary": "Add property tests to the pricing rule and run mutation testing to find untested behaviour.",
-              "minutes": 25,
-              "href": "../labs/D3_2_add_property_tests.html",
-              "steps": [
-                {
-                  "text": "Run mutation testing on the agent's tests",
-                  "minutes": 4
-                },
-                {
-                  "text": "Write three properties; read the failing case",
-                  "minutes": 9
-                },
-                {
-                  "text": "Fix the defect; add boundary examples",
-                  "minutes": 6
-                },
-                {
-                  "text": "Run mutation testing again; write the report",
-                  "minutes": 6
-                }
-              ],
-              "stretch": "Write the property a longer booking never costs less, and decide who should see the result"
-            }
-          },
-          {
             "n": 3,
             "label": "Session 3",
-            "title": "Reviewing by risk",
+            "title": "Reviewing generated code by risk",
             "summary": "Risk tiers for changes, a review checklist, and the three decisions a reviewer can take",
             "outcomes": [
               "Assign a risk tier to a change by what it touches",
@@ -577,15 +208,15 @@
               "Decide merge, revise or reject and give the reasons"
             ],
             "lo": [
-              "LO5"
+              "LO2"
             ],
             "minutes": 50,
             "lab": {
-              "id": "3.3",
+              "id": "1.3",
               "title": "Three agent pull requests, three decisions",
               "summary": "Review three agent pull requests with a risk checklist and decide merge, revise or reject.",
               "minutes": 25,
-              "href": "../labs/D3_3_review_three_agent.html",
+              "href": "../labs/D1_3_review_three_agent.html",
               "steps": [
                 {
                   "text": "Give each pull request a tier",
@@ -614,7 +245,7 @@
           {
             "n": 4,
             "label": "Session 4",
-            "title": "Security of generated code",
+            "title": "Securing generated code",
             "summary": "Scanning generated code, auditing dependencies and the supply chain, and what to do with a secret that was committed",
             "outcomes": [
               "Scan a change for insecure code and written secrets",
@@ -622,15 +253,15 @@
               "Fix the findings and say what a fix does not undo"
             ],
             "lo": [
-              "LO5"
+              "LO2"
             ],
             "minutes": 50,
             "lab": {
-              "id": "3.4",
+              "id": "1.4",
               "title": "Scan, audit and fix a vulnerable change",
               "summary": "Scan the changes and dependencies, find the seeded vulnerability and secret, and fix both.",
               "minutes": 25,
-              "href": "../labs/D3_4_scan_changes_dependencies.html",
+              "href": "../labs/D1_4_scan_changes_dependencies.html",
               "steps": [
                 {
                   "text": "Scan the code; read each finding",
@@ -659,13 +290,403 @@
         ]
       },
       {
+        "id": "day2",
+        "kind": "day",
+        "n": 2,
+        "number": 2,
+        "label": "Day 2",
+        "title": "Contracts, deadlines and retries",
+        "subtitle": "What a caller may rely on, what is written to the database, and how one slow or failing model call is contained",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day2.html",
+        "md": "../slides/day2.md",
+        "url": "https://sdaiaacademy.github.io/ae-204/slides/day2.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "HTTP contracts and status semantics",
+            "summary": "What a caller may do with each status code, error bodies without internals, and ids in every answer",
+            "outcomes": [
+              "Map each failure to a status that tells the caller to fix the request or try again later",
+              "Return error bodies with a request id and no stack trace or secret",
+              "Return the request id and the model and prompt versions with every answer"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "2.1",
+              "title": "A contract the callers can rely on",
+              "summary": "Make the booking assistant's endpoint pass eight contract cases: client errors as 4xx, server faults as 5xx with Retry-After, no stack traces, and version identifiers in every answer.",
+              "minutes": 25,
+              "href": "../labs/D2_1_contract_callers_rely.html",
+              "steps": [
+                {
+                  "text": "Start the lab and run the contract cases",
+                  "minutes": 4
+                },
+                {
+                  "text": "Read each failure: status, body and headers",
+                  "minutes": 4
+                },
+                {
+                  "text": "Map each error to its status in the handler",
+                  "minutes": 8
+                },
+                {
+                  "text": "Add the request id and the version fields",
+                  "minutes": 5
+                },
+                {
+                  "text": "Run the cases again, check and commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Add the case of a model that answers 429 to the booking assistant, and decide what it answers its own caller"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Validating model output before it is written",
+            "summary": "A schema check before the database, one repair with the errors, a review queue, versions on every row",
+            "outcomes": [
+              "Validate model output against a schema before any write",
+              "Repair once with the validation errors, then route what still fails to people",
+              "Record the request, model and prompt versions with every stored row"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "2.2",
+              "title": "Nothing invalid reaches the table",
+              "summary": "Run 120 booking requests through the extractor, count the invalid rows written today, then add validation, one repair and a review queue until none is written.",
+              "minutes": 25,
+              "href": "../labs/D2_2_nothing_invalid_reaches.html",
+              "steps": [
+                {
+                  "text": "Run the 120 requests and count the invalid rows",
+                  "minutes": 4
+                },
+                {
+                  "text": "Write the schema check",
+                  "minutes": 7
+                },
+                {
+                  "text": "Add one repair call that sends the errors back",
+                  "minutes": 6
+                },
+                {
+                  "text": "Send what still fails to the review queue",
+                  "minutes": 4
+                },
+                {
+                  "text": "Measure again, check and commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Find the requests whose drafts are valid in shape and still wrong for the venue, and say which check would catch them"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Deadlines, timeouts and cancellation",
+            "summary": "One deadline passed down every hop, timeouts taken from the time left, no work after the caller has gone",
+            "outcomes": [
+              "Set each call's timeout from the time left before the caller's deadline",
+              "Pass the deadline to the next service in a header",
+              "Stop work and writes that the caller can no longer use"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "2.3",
+              "title": "One deadline down the chain",
+              "summary": "Measure abandoned requests and orphan drafts when every hop keeps its own fixed timeout, then pass the caller's deadline down the chain and measure again.",
+              "minutes": 25,
+              "href": "../labs/D2_3_one_deadline_down.html",
+              "steps": [
+                {
+                  "text": "Run the chain with slow model calls",
+                  "minutes": 4
+                },
+                {
+                  "text": "Find the hop that outlives its caller",
+                  "minutes": 4
+                },
+                {
+                  "text": "Read the deadline header and derive the timeout",
+                  "minutes": 8
+                },
+                {
+                  "text": "Skip the call and the write when time has run out",
+                  "minutes": 5
+                },
+                {
+                  "text": "Measure again, check and commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Give the model call a share of the time left instead of all of it, and measure what changes"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Retries, backoff and retry budgets",
+            "summary": "What to retry, backoff with jitter, one retrying layer, and a budget against retry storms",
+            "outcomes": [
+              "Retry only failures that may pass on a later attempt",
+              "Spread retries with exponential backoff and jitter",
+              "Cap retries with a budget and calculate the load they add"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "2.4",
+              "title": "Stop the retry storm",
+              "summary": "Measure how three layers of retries multiply the calls to a failing model, then retry at one layer with backoff, jitter and a budget, and measure again.",
+              "minutes": 25,
+              "href": "../labs/D2_4_stop_retry_storm.html",
+              "steps": [
+                {
+                  "text": "Run the outage and count the model calls",
+                  "minutes": 4
+                },
+                {
+                  "text": "Calculate the multiplier by hand",
+                  "minutes": 3
+                },
+                {
+                  "text": "Retry only retryable statuses, at one layer",
+                  "minutes": 6
+                },
+                {
+                  "text": "Add backoff with jitter and a retry budget",
+                  "minutes": 7
+                },
+                {
+                  "text": "Measure again, check and commit",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Run the partial-failure scenario with a budget of 5% and of 20%, and explain the difference in successful requests"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day3",
+        "kind": "day",
+        "n": 3,
+        "number": 3,
+        "label": "Day 3",
+        "title": "Outages, load and configuration",
+        "subtitle": "Keeping work through an outage, staying inside a provider's limits, reusing what was already computed, and changing settings and secrets without a restart",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day3.html",
+        "md": "../slides/day3.md",
+        "url": "https://sdaiaacademy.github.io/ae-204/slides/day3.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Queues and asynchronous jobs",
+            "summary": "Work accepted while the model is down: a durable queue, 202 and a job id, safe reruns, dead letters",
+            "outcomes": [
+              "Accept work into a durable queue and answer 202 with a job id",
+              "Make the worker safe to run twice for the same job",
+              "Move jobs that keep failing to a dead-letter state that people can see"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "3.1",
+              "title": "Keep every request through an outage",
+              "summary": "Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one.",
+              "minutes": 25,
+              "href": "../labs/D3_1_keep_every_request.html",
+              "steps": [
+                {
+                  "text": "Run the outage with the in-memory queue",
+                  "minutes": 4
+                },
+                {
+                  "text": "Store jobs in a table with a status",
+                  "minutes": 8
+                },
+                {
+                  "text": "Add an idempotency key to each job",
+                  "minutes": 5
+                },
+                {
+                  "text": "Stop after five attempts in a dead-letter state",
+                  "minutes": 4
+                },
+                {
+                  "text": "Measure again, check and commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Show the dead-letter jobs to the staff app and decide who empties that queue"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Batch endpoints, rate limits and connection pools",
+            "summary": "Items per request against requests per second, pacing under a limit, and reused connections",
+            "outcomes": [
+              "Choose between single calls and a batch endpoint from the limits and the deadline",
+              "Pace calls to stay under a provider's rate limit",
+              "Reuse connections and count what each new connection costs"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "3.2",
+              "title": "The nightly re-check of 100 requests",
+              "summary": "Re-check 100 stored requests one call at a time, then over one reused connection and through the batch endpoint, and compare refusals, connections and time.",
+              "minutes": 25,
+              "href": "../labs/D3_2_nightly_recheck_requests.html",
+              "steps": [
+                {
+                  "text": "Run the re-check and read the refusals",
+                  "minutes": 4
+                },
+                {
+                  "text": "Count the connections and what they cost",
+                  "minutes": 4
+                },
+                {
+                  "text": "Reuse one keep-alive connection",
+                  "minutes": 6
+                },
+                {
+                  "text": "Send batches of 50 inside the limit",
+                  "minutes": 6
+                },
+                {
+                  "text": "Measure again, check and commit",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Find the batch size at which one batch call would pass the deadline of the interactive path, and say why batches stay off that path"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Caching by input, and streaming through a gateway",
+            "summary": "Cache keys with the model and prompt versions, what never to cache, and gateways that hold back streams",
+            "outcomes": [
+              "Key a response cache on the normalised input and the model and prompt versions",
+              "Decide what may be cached and for how long",
+              "Find and switch off the buffering that delays a stream"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "3.3",
+              "title": "Cache the repeats, unblock the stream",
+              "summary": "Count model calls for 120 requests with and without a cache keyed by input and versions, then measure the first byte of a streamed reply through the gateway before and after buffering is switched off.",
+              "minutes": 25,
+              "href": "../labs/D3_3_cache_repeats_unblock.html",
+              "steps": [
+                {
+                  "text": "Count the model calls for 120 requests",
+                  "minutes": 3
+                },
+                {
+                  "text": "Add a cache keyed by the normalised input",
+                  "minutes": 6
+                },
+                {
+                  "text": "Add the versions to the key; change the model",
+                  "minutes": 5
+                },
+                {
+                  "text": "Measure the first byte through the gateway",
+                  "minutes": 5
+                },
+                {
+                  "text": "Switch off buffering on the stream route; check and commit",
+                  "minutes": 6
+                }
+              ],
+              "stretch": "Decide whether a draft for a request that names a date of tomorrow may be cached, and for how long"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Configuration and secrets at run time",
+            "summary": "Settings read while running, secrets from a store, rotation without a restart, no secret in logs",
+            "outcomes": [
+              "Decide which settings are read at start and which while running",
+              "Read secrets from a store so that a rotation needs no restart",
+              "Keep secrets out of logs, error bodies and the repository"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "3.4",
+              "title": "Rotate the key without a restart",
+              "summary": "Change a timeout and rotate the model key while the service runs; count failed calls and leaked secrets, then read settings and the key at run time and redact them, and run it again.",
+              "minutes": 25,
+              "href": "../labs/D3_4_rotate_key_without.html",
+              "steps": [
+                {
+                  "text": "Run the rotation scenario and read the failures",
+                  "minutes": 4
+                },
+                {
+                  "text": "Re-read the settings when their file changes",
+                  "minutes": 6
+                },
+                {
+                  "text": "Read the key from the secret store at each use",
+                  "minutes": 6
+                },
+                {
+                  "text": "Redact the key in the log and the error body",
+                  "minutes": 5
+                },
+                {
+                  "text": "Measure again, check and commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Remove the key from the history of assist.json and say why the key must still be rotated"
+            }
+          }
+        ]
+      },
+      {
         "id": "day4",
         "kind": "day",
         "n": 4,
         "number": 4,
         "label": "Day 4",
-        "title": "Integrate and deliver",
-        "subtitle": "The pipeline as the gate, a regression found by evidence, and the change explained",
+        "title": "Change a live service safely",
+        "subtitle": "Contract checks against the hosted model, the pipeline as the gate, migration behind a facade, and rollback or fix-forward when a regression appears",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day4.html",
         "md": "../slides/day4.md",
@@ -674,10 +695,55 @@
           {
             "n": 1,
             "label": "Session 1",
-            "title": "Continuous integration as the gate",
-            "summary": "Pipeline stages, required checks and fast feedback: continuous integration as the gate for every change",
+            "title": "Stubs and contract checks against the hosted model",
+            "summary": "Fast stubs, a contract check against the real hosted model, pinned versions, stubs refreshed from real answers",
             "outcomes": [
-              "Write a pipeline with tests, type checks, a scan and an audit",
+              "Test the service against stubs on every change",
+              "Check the hosted model against the contract before a version change",
+              "Pin the model version and refresh the stubs from real answers"
+            ],
+            "lo": [
+              "LO6"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "4.1",
+              "title": "Green on stubs, red on the hosted model",
+              "summary": "Run the stub tests, write a contract check that calls the hosted model, watch it fail on the provider's new version, then pin the version and refresh the recorded answers.",
+              "minutes": 25,
+              "href": "../labs/D4_1_green_stubs_red.html",
+              "steps": [
+                {
+                  "text": "Run the stub tests",
+                  "minutes": 3
+                },
+                {
+                  "text": "Write the contract check",
+                  "minutes": 8
+                },
+                {
+                  "text": "Run it against the new model version",
+                  "minutes": 4
+                },
+                {
+                  "text": "Pin the version; refresh the recordings",
+                  "minutes": 6
+                },
+                {
+                  "text": "Check and commit",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Write the change that lets the service accept the new version, and the contract result that must come first"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Continuous integration as the gate",
+            "summary": "Install from the lock file, every check on every change, and a red run that blocks the merge",
+            "outcomes": [
+              "Write a pipeline that installs from the lock file and runs tests, type checks, a scan and an audit",
               "Order the stages so the first failure arrives fast",
               "Show the pipeline failing on a vulnerable change and passing after the fix"
             ],
@@ -686,11 +752,11 @@
             ],
             "minutes": 50,
             "lab": {
-              "id": "4.1",
+              "id": "4.2",
               "title": "A pipeline that stops a vulnerable change",
               "summary": "Build a pipeline with tests, type checks, a security scan and a dependency audit.",
               "minutes": 25,
-              "href": "../labs/D4_1_build_pipeline_tests.html",
+              "href": "../labs/D4_2_build_pipeline_tests.html",
               "steps": [
                 {
                   "text": "Write the workflow file",
@@ -717,135 +783,94 @@
             }
           },
           {
-            "n": 2,
-            "label": "Session 2",
-            "title": "Debugging a regression",
-            "summary": "A test that reproduces, bisection over the history, and a diagnosis that rests on evidence",
+            "n": 3,
+            "label": "Session 3",
+            "title": "Migrating behind a facade",
+            "summary": "A facade before the old path, the new path in shadow, inputs and outputs compared, traffic moved by slices",
             "outcomes": [
-              "Write a test that reproduces a reported regression",
-              "Find the first bad commit with bisection",
-              "Compare a diagnosis by evidence with an agent's diagnosis"
+              "Put a facade in front of the old path so that callers see no change",
+              "Compare old and new outputs on retained real inputs",
+              "Move traffic slice by slice on measured agreement"
             ],
             "lo": [
-              "LO1"
+              "LO6"
             ],
             "minutes": 50,
             "lab": {
-              "id": "4.2",
-              "title": "Bisect a regression, then ask the agent",
-              "summary": "Locate a regression with tests and bisection first, then compare your diagnosis with the agent's.",
+              "id": "4.3",
+              "title": "Shadow the new extractor behind the facade",
+              "summary": "Route booking requests through a facade, run the model-backed extractor in shadow beside the legacy parser, keep every input with both outputs, and move one slice on measured agreement.",
               "minutes": 25,
-              "href": "../labs/D4_2_locate_regression_tests.html",
+              "href": "../labs/D4_3_shadow_new_extractor.html",
               "steps": [
                 {
-                  "text": "Reproduce the ticket with a failing test",
+                  "text": "Route every request through the facade",
+                  "minutes": 4
+                },
+                {
+                  "text": "Run the new path in shadow; keep both outputs",
+                  "minutes": 7
+                },
+                {
+                  "text": "Calculate agreement by field and by language",
                   "minutes": 6
+                },
+                {
+                  "text": "Move one slice and write the decision",
+                  "minutes": 5
+                },
+                {
+                  "text": "Check and commit",
+                  "minutes": 3
+                }
+              ],
+              "stretch": "Write the condition, in agreement and in volume, under which the legacy parser can be switched off"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "A regression in production: roll back, then debug",
+            "summary": "Roll back when the cause is unknown, fix forward when it is known; then reproduce and bisect",
+            "outcomes": [
+              "Choose between rollback and fix-forward from what is known about the cause",
+              "Write a test that reproduces a reported regression",
+              "Find the first bad commit with bisection"
+            ],
+            "lo": [
+              "LO1",
+              "LO6"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "4.4",
+              "title": "Roll back, then bisect the regression",
+              "summary": "Decide between rollback and fix-forward for a pricing regression, reproduce it with a failing test, find the first bad commit by bisection, and compare your diagnosis with the agent's.",
+              "minutes": 25,
+              "href": "../labs/D4_4_locate_regression_tests.html",
+              "steps": [
+                {
+                  "text": "Decide: roll back or fix forward, and why",
+                  "minutes": 3
+                },
+                {
+                  "text": "Reproduce the ticket with a failing test",
+                  "minutes": 5
                 },
                 {
                   "text": "Bisect to the first bad commit",
                   "minutes": 6
                 },
                 {
-                  "text": "Write your diagnosis",
-                  "minutes": 4
-                },
-                {
-                  "text": "Ask the agent; compare the two",
-                  "minutes": 5
+                  "text": "Write your diagnosis; compare it with the agent's",
+                  "minutes": 6
                 },
                 {
                   "text": "Fix, check and commit",
-                  "minutes": 4
+                  "minutes": 5
                 }
               ],
               "stretch": "With a hosted model, give the agent your failing test and ask it to bisect; compare again"
-            }
-          },
-          {
-            "n": 3,
-            "label": "Session 3",
-            "title": "Explaining a change",
-            "summary": "A pull request description and a change note a maintainer can act on in five minutes, and release notes",
-            "outcomes": [
-              "Write a pull request description a maintainer can review in five minutes",
-              "State how a change was verified and what was not tested",
-              "Write a change note for the people who use the service"
-            ],
-            "lo": [
-              "LO7"
-            ],
-            "minutes": 50,
-            "lab": {
-              "id": "4.3",
-              "title": "A pull request description and a change note",
-              "summary": "Write a pull request description and a change note a maintainer can review in five minutes.",
-              "minutes": 25,
-              "href": "../labs/D4_3_write_pull_request.html",
-              "steps": [
-                {
-                  "text": "Read the branch: commits, diff size, test results",
-                  "minutes": 5
-                },
-                {
-                  "text": "Write the description in five sections",
-                  "minutes": 12
-                },
-                {
-                  "text": "Write the change note",
-                  "minutes": 4
-                },
-                {
-                  "text": "Check and commit",
-                  "minutes": 4
-                }
-              ],
-              "stretch": "Swap with a neighbour: can they say what to read first, in one minute?"
-            }
-          },
-          {
-            "n": 4,
-            "label": "Session 4",
-            "title": "Team rules for agent use",
-            "summary": "Autonomy levels, review tiers, what never goes to an agent, estimating agent work, and the capstone choice",
-            "outcomes": [
-              "Draft team rules that set autonomy levels and review tiers",
-              "State which data and decisions never go to an agent or a hosted model",
-              "Choose a capstone feature and draft its first criteria"
-            ],
-            "lo": [
-              "LO3",
-              "LO5"
-            ],
-            "minutes": 50,
-            "lab": {
-              "id": "4.4",
-              "title": "The team's agent-use rules",
-              "summary": "Draft the team's agent-use rules: autonomy levels, review tiers and what never goes to an agent, then choose the capstone feature.",
-              "minutes": 25,
-              "href": "../labs/D4_4_draft_team_s.html",
-              "steps": [
-                {
-                  "text": "Read the quarter's five incidents",
-                  "minutes": 3
-                },
-                {
-                  "text": "Draft autonomy levels and review tiers",
-                  "minutes": 8
-                },
-                {
-                  "text": "Write what never goes to an agent; how changes are recorded",
-                  "minutes": 6
-                },
-                {
-                  "text": "Choose the capstone feature; draft three criteria",
-                  "minutes": 6
-                },
-                {
-                  "text": "Check",
-                  "minutes": 2
-                }
-              ],
-              "stretch": "For each incident, name the one rule that would have prevented it"
             }
           }
         ]
@@ -866,30 +891,30 @@
       }
     ],
     "capstone": {
-      "summary": "A feature delivered through the full cycle to one of three supplied repositories or an approved open-source project, submitted as a public repository or pull request with specification, plan, agent transcripts, tests and pipeline results, and a README reporting mutation score and review findings, followed by an eight-minute defence and four minutes of questions",
-      "submission": "A public repository, or a pull request to an approved open-source project, that holds the specification, the plan, the agent transcripts, the tests and the pipeline results, with a README that reports the mutation score before and after and the review findings. Then an eight-minute live defence and four minutes of questions, in which the participant explains a diff the assessor selects and predicts what a failing test will report.",
+      "summary": "One model-backed integration hardened end to end, on the booking assistant with one of three supplied requests or on an approved open-source service, submitted as a public repository or pull request with contract and fault tests, a pipeline and a README that reports results measured before and after under injected faults, followed by an eight-minute defence and four minutes of questions",
+      "submission": "A public repository, or a pull request to an approved open-source project, that holds the change, its contract and fault tests, a contract check against the hosted (or stand-in) model, the pipeline results, and a README that reports the measured results before and after under the injected faults, with each design decision and its reason. Then an eight-minute live defence and four minutes of questions, in which the participant explains a diff the assessor selects and predicts what a fault scenario will report.",
       "talk_minutes": 8,
       "qa_minutes": 4,
       "rubric": [
         {
-          "criterion": "Specification and plan",
+          "criterion": "Contract, status codes and validation before writes",
           "weight": 20
         },
         {
-          "criterion": "Agent configuration and permissions",
-          "weight": 15
-        },
-        {
-          "criterion": "Tests and mutation score",
+          "criterion": "Deadlines, retries, queues and limits",
           "weight": 25
         },
         {
-          "criterion": "Review and security findings",
-          "weight": 20
+          "criterion": "Caching, configuration and secrets",
+          "weight": 15
         },
         {
-          "criterion": "Pipeline and change note",
-          "weight": 20
+          "criterion": "Tests, contract checks and pipeline",
+          "weight": 25
+        },
+        {
+          "criterion": "Measured evidence and the defence",
+          "weight": 15
         }
       ]
     },
@@ -909,13 +934,6 @@
         ]
       },
       {
-        "slot": "Agent configuration conventions",
-        "examples": [
-          "AGENTS.md",
-          "Agent Skills"
-        ]
-      },
-      {
         "slot": "Language model for the agent",
         "examples": [
           "a free hosted open-weight model",
@@ -928,13 +946,6 @@
         "examples": [
           "pytest",
           "Hypothesis"
-        ]
-      },
-      {
-        "slot": "Mutation testing",
-        "examples": [
-          "mutmut",
-          "Cosmic Ray"
         ]
       },
       {
@@ -954,17 +965,56 @@
         ]
       },
       {
+        "slot": "Schema validation",
+        "examples": [
+          "JSON Schema",
+          "Pydantic"
+        ]
+      },
+      {
+        "slot": "HTTP services and clients",
+        "examples": [
+          "Python http.server and http.client",
+          "FastAPI",
+          "httpx"
+        ]
+      },
+      {
+        "slot": "Durable queues",
+        "examples": [
+          "a database table used as a queue",
+          "RabbitMQ",
+          "Redis Streams"
+        ]
+      },
+      {
+        "slot": "Gateways and reverse proxies",
+        "examples": [
+          "nginx",
+          "Envoy"
+        ]
+      },
+      {
+        "slot": "Secret stores",
+        "examples": [
+          "HashiCorp Vault",
+          "a cloud provider's secret manager",
+          "Kubernetes Secrets"
+        ]
+      },
+      {
+        "slot": "Contract testing",
+        "examples": [
+          "pytest with a contract marker",
+          "Pact",
+          "Schemathesis"
+        ]
+      },
+      {
         "slot": "Continuous integration",
         "examples": [
           "GitHub Actions",
           "GitLab CI"
-        ]
-      },
-      {
-        "slot": "Isolation for agent work",
-        "examples": [
-          "Git worktrees",
-          "containers"
         ]
       }
     ],
@@ -997,18 +1047,6 @@
       {
         "group": "Coding agents and their conventions",
         "items": [
-          {
-            "title": "AGENTS.md, the context-file convention",
-            "url": "https://agents.md/"
-          },
-          {
-            "title": "Agent Skills, the skill-folder convention",
-            "url": "https://agentskills.io/"
-          },
-          {
-            "title": "Model Context Protocol (tool servers)",
-            "url": "https://modelcontextprotocol.io/"
-          },
           {
             "title": "goose, an open-source coding agent",
             "url": "https://github.com/block/goose"
@@ -1045,14 +1083,6 @@
           {
             "title": "Hypothesis, property-based testing for Python",
             "url": "https://github.com/HypothesisWorks/hypothesis"
-          },
-          {
-            "title": "mutmut, a mutation tester",
-            "url": "https://mutmut.readthedocs.io/en/latest/"
-          },
-          {
-            "title": "Cosmic Ray, a mutation tester",
-            "url": "https://cosmic-ray.readthedocs.io/en/latest/"
           },
           {
             "title": "Ruff, a linter and formatter",
@@ -1100,12 +1130,89 @@
             "url": "https://docs.gitlab.com/ci/"
           },
           {
-            "title": "git worktree",
-            "url": "https://git-scm.com/docs/git-worktree"
-          },
-          {
             "title": "git bisect",
             "url": "https://git-scm.com/docs/git-bisect"
+          }
+        ]
+      },
+      {
+        "group": "Integration engineering",
+        "items": [
+          {
+            "title": "RFC 9110, HTTP Semantics (status codes, Retry-After)",
+            "url": "https://www.rfc-editor.org/rfc/rfc9110"
+          },
+          {
+            "title": "RFC 6585, Additional HTTP Status Codes (429 Too Many Requests)",
+            "url": "https://www.rfc-editor.org/rfc/rfc6585"
+          },
+          {
+            "title": "RFC 9111, HTTP Caching",
+            "url": "https://www.rfc-editor.org/rfc/rfc9111"
+          },
+          {
+            "title": "JSON Schema",
+            "url": "https://json-schema.org/"
+          },
+          {
+            "title": "gRPC: Deadlines",
+            "url": "https://grpc.io/docs/guides/deadlines/"
+          },
+          {
+            "title": "Timeouts, retries and backoff with jitter (Amazon Builders' Library)",
+            "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+          },
+          {
+            "title": "OpenAI API: error codes (which errors to retry)",
+            "url": "https://developers.openai.com/api/docs/guides/error-codes"
+          },
+          {
+            "title": "Claude API: errors and retries",
+            "url": "https://platform.claude.com/docs/en/api/errors"
+          },
+          {
+            "title": "Vertex AI: retry strategy (Google Cloud)",
+            "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/retry-strategy"
+          },
+          {
+            "title": "Addressing Cascading Failures (Site Reliability Engineering, Google)",
+            "url": "https://sre.google/sre-book/addressing-cascading-failures/"
+          },
+          {
+            "title": "Idempotency keys for HTTP (IETF draft, httpapi working group)",
+            "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
+          },
+          {
+            "title": "Server-sent events (HTML Living Standard)",
+            "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+          },
+          {
+            "title": "nginx: proxy_buffering and X-Accel-Buffering",
+            "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering"
+          },
+          {
+            "title": "The Twelve-Factor App: Config",
+            "url": "https://12factor.net/config"
+          },
+          {
+            "title": "OWASP Secrets Management Cheat Sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+          },
+          {
+            "title": "OWASP Logging Cheat Sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+          },
+          {
+            "title": "Strangler Fig Application (Martin Fowler)",
+            "url": "https://martinfowler.com/bliki/StranglerFigApplication.html"
+          },
+          {
+            "title": "Contract Test (Martin Fowler)",
+            "url": "https://martinfowler.com/bliki/ContractTest.html"
+          },
+          {
+            "title": "uv: locking and syncing (uv sync --locked)",
+            "url": "https://docs.astral.sh/uv/concepts/projects/sync/"
           }
         ]
       }

@@ -1,9 +1,9 @@
 from datetime import datetime
 
-from hajz import seed
-from hajz.models import CustomerKind
-from hajz.pricing import cleaning_fee, customer_discount, deposit_for, pct, quote
-from hajz.timeslots import Slot
+from booking import seed
+from booking.models import CustomerKind
+from booking.pricing import cleaning_fee, customer_discount, deposit_for, pct, quote
+from booking.timeslots import Slot
 
 HALL = seed.VENUES[0]  # SAR 400 an hour, 300 people
 ROOM = seed.VENUES[6]  # SAR 60 an hour, 12 people

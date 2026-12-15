@@ -13,4 +13,4 @@
 - `store.py` is the only module that writes SQL.
 
 Staff routes (`/bookings/<id>/confirm`, `/reports/utilisation`) need the staff key in the
-`X-Api-Key` header. The key is read from the environment (`HAJZ_STAFF_KEY`).
+`X-Api-Key` header. The key is read from the environment (`BOOKING_STAFF_KEY`).

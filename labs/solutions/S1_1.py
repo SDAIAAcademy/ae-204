@@ -1,20 +1,14 @@
-"""Solution of lab 1.1: annotate the recorded transcript, then replay it and compare."""
+"""Solution of lab 1.1: trace POST /bookings by hand and fix the cause of the failing test."""
 
-import json
-
-from common import finish, put, reference, sanad, workspace
+from common import commit, edit, features, finish, put, reference, sh, workspace
 
 repo = workspace("1.1")
-shipped = (repo / "docs/agent-runs/refund-boundary.txt").read_text(encoding="utf-8")
-assert shipped.count("] call ") == 10, "the recorded transcript has ten tool calls"
+failing = sh("uv run pytest", repo, fails=True)
+assert "1 failed, 77 passed" in failing and "test_back_to_back_booking_is_accepted" in failing
+assert "assert 409 == 201" in failing, "the request is refused as a conflict"
 
-put(repo, "notes/1.1.md", reference("1.1-notes.md"))
-
-# Stretch: play the recording on the same start state. The steps must be the ones in the file.
-sanad(repo, "1.1", "1.1")
-events = [json.loads(line) for line in (repo / ".sanad/transcripts/1.1.jsonl").read_text(encoding="utf-8").splitlines()]
-replayed = [f"[{e['step']}] call    {e['tool']}(" for e in events if e["type"] == "call"]
-assert all(line in shipped for line in replayed), "the replay took a step the shipped transcript does not have"
-assert "78 passed" in json.dumps(events), "after the fix every test passes"
-print("replay: 10 tool calls, the same as the transcript; 78 tests pass after the fix")
+put(repo, "notes/1.1-trace.md", reference("1.1-trace.md"))
+edit(repo, features.OVERLAP_FIX)
+assert "79 passed" in sh("uv run pytest", repo)
+commit(repo, "Fix back-to-back bookings: slots are half-open")
 finish(repo, "1.1")

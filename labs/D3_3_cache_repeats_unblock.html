@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3.3 · Cache the repeats, unblock the stream · Software Engineering and Integration for AI Services</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.4">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D3_3_cache_repeats_unblock.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day3.html#lab-3-3">Back to the slides</a></nav></div>
+<span class="tag">Lab 3.3</span>
+<h1>Cache the repeats, unblock the stream</h1>
+<p>Count model calls for 120 requests with and without a cache keyed by input and versions, then measure the first byte of a streamed reply through the gateway before and after buffering is switched off.</p>
+<div class="meta"><span>25 minutes</span><span>Day 3</span><span>Session 3: Caching by input, and streaming through a gateway</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="3.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>A third of the booking requests repeat an earlier one, in another case or spacing, and every repeat is paid for again. Cache the model's answers by the normalised input and the model and prompt versions, so that no answer of an old model is served after a change. Then find why a streamed reply arrives all at once through the gateway, and fix it on that route only.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/3.3</code>: the booking service with the booking assistant, the cache module <code>src/booking/assist/cache.py</code> (<code>NoCache</code>, <code>DictCache</code>, <code>key_for</code>, <code>make_cache</code>) and the gateway <code>src/booking/assist/gateway.py</code> with its table <code>ROUTES</code></li>
+    <li>The measurement sends 120 requests and moves the model from m-2026-09 to m-2026-10 after the 60th; then it streams one reply of 12 pieces, 40 ms apart, directly and through the gateway</li>
+    <li>AI policy: full. Use Sanad or your own coding agent if you like; you own and explain every line</li>
+  </ul>
+
+  <div class="step">
+    <h3>Count the model calls for 120 requests <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 3.3
+uv run python tools/measure.py 3.3</code></pre>
+    <p>120 model calls, no answer from the cache, and 92 calls if every repeat were found. Read <code>Extractor.run</code> in <code>extract.py</code>: where does it ask the cache, and with which three values does it build the key?</p>
+  </div>
+
+  <div class="step">
+    <h3>Add a cache keyed by the normalised input <span class="min">6 min</span></h3>
+    <p>Make <code>make_cache</code> return a <code>DictCache</code>, and make <code>key_for</code> return the normalised text: <code>normalise</code> in <code>traffic.py</code> folds case and spaces. Measure again.</p>
+    <p>You should see about 78 calls and 42 answers from the cache, which is more than the 28 that 92 calls allow. Read the next line: about 20 answers came from the old model version, after the switch. Those are answers with the date mistakes the new version fixed.</p>
+  </div>
+
+  <div class="step">
+    <h3>Add the versions to the key; change the model <span class="min">5 min</span></h3>
+    <p>Build the key from the normalised text, the model version and the prompt version, joined with a separator, and return its SHA-256 hex digest (<code>hashlib</code>), so that the key has a fixed length and holds no request text. The measurement changes the model halfway, and at the end changes the prompt and sends ten requests again, for you.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 3.3</code></pre>
+    <p>Expect 92 calls, 28 answers from the cache, and 0 from the old version.</p>
+  </div>
+
+  <div class="step">
+    <h3>Measure the first byte through the gateway <span class="min">5 min</span></h3>
+    <p>Read the last four lines of the table. Directly, the first piece of the stream arrives after about 60 to 80 ms (a first run can take longer while the stand-in warms up) and the last after about 500 to 700 ms. Through the gateway, the first byte comes with the last one, somewhere between 500 and 900 ms. Read the handler in <code>gateway.py</code>: what does it do with the answer when the route says <code>"buffer": True</code>?</p>
+  </div>
+
+  <div class="step">
+    <h3>Switch off buffering on the stream route; check and commit <span class="min">6 min</span></h3>
+    <p>In <code>ROUTES</code>, switch off buffering for <code>/v1/chat/completions</code>, which streams. Leave <code>/v1/batch</code> as it is: its answers never stream.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 3.3
+uv run pytest
+git add -A
+git commit -m "Booking assistant: cache by normalised text and versions; no buffering on the stream route"
+uv run ../lab.py check 3.3</code></pre>
+    <p>The first byte through the gateway should now arrive in about 80 to 120 ms, and the stream should still arrive whole.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>A request reads "book V-03 tomorrow for 3 hours". Decide whether its draft may be cached, under which key and for how long, and write your rule as a comment above <code>key_for</code>.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>The key on normalised text alone found more repeats than the key with versions. Which number is right, and why is 92 the lowest possible number of calls?</li>
+    <li>Name two kinds of answer that your cache must never return.</li>
+    <li>Why keep buffering on <code>/v1/batch</code> at all?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Calls, cache hits and answers of the old version, for 120 requests: no cache 120, 0, 0; key on the raw text 88, 32, 15 (if a participant tries it); key on the normalised text 78, 42, 20; key on the normalised text and both versions 92, 28, 0. 92 is the number of distinct pairs of normalised text and model version in the traffic, so no correct key can do better. Stream: first byte directly about 60 to 80 ms (the first measurement of a run can take a few hundred while the stand-in warms up), last about 500 to 700 ms; through the buffering gateway between about 490 and 910 ms in the reference runs, first and last byte together; with buffering off about 80 to 120 ms. Times move with the laptop and its load; the gap between buffered and unbuffered does not.</p>
+    <p>The measurement changes the model after 60 requests, then the prompt (p-3 to p-4) for ten more: a key keyed by raw text serves 15 answers of the old model and 10 of the old prompt; the reference key serves none. Buffering switched off on every route also passes the check; ask why the batch route keeps it (a buffered answer frees the upstream connection at once, and protects the model from slow readers). Stretch: a relative date depends on the day of the request; either keep such requests out of the cache, put today's date in the key, or let the entry expire at midnight. The synthetic traffic uses absolute dates only.</p>
+    <p>The check runs the measurement and wants 0 answers of the old version, at least 25 hits, a first byte through the gateway under 300 ms, a whole stream, and the tests to pass. Solution: <code>labs/solutions/S3_3.py</code>; the changes are in <code>labs/solutions/assist_fixes.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D3_2_nightly_recheck_requests.html" rel="prev">← Previous lab</a><a href="D3_4_rotate_key_without.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering and Integration for AI Services<br><span class="muted">Course version 2027.2.0 · engine 1.0.4 · built 2026-12-15 · commit c00b520</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-15T10:49:56Z","version":"2027.2.0","commit":"c00b520"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering and Integration for AI Services","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"3.3","title":"Cache the repeats, unblock the stream","summary":"Count model calls for 120 requests with and without a cache keyed by input and versions, then measure the first byte of a streamed reply through the gateway before and after buffering is switched off.","minutes":25,"day":3,"unit":"Day 3","session":3,"deck":"../slides/day3.html#lab-3-3","prev":"D3_2_nightly_recheck_requests.html","next":"D3_4_rotate_key_without.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

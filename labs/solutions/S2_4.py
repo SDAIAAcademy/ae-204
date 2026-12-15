@@ -1,22 +1,24 @@
-"""Solution of lab 2.4: two plan steps by the agent, each reviewed and committed before the next."""
+"""Solution of lab 2.4: one layer retries, with exponential backoff, jitter and a retry budget."""
 
-from common import commit, edit, features, finish, sanad, sh, workspace
+import json
+
+from assist_fixes import apply
+from common import commit, finish, sh, workspace
 
 repo = workspace("2.4")
 
-one = sanad(repo, "2.4-step1", "2.4-step1")
-assert "4 passed" in one, "the check of step 1"
-changed = sh("git status --porcelain", repo)
-assert sorted(line.split()[-1] for line in changed.splitlines()) == ["src/hajz/policy.py", "tests/test_policy.py"]
-commit(repo, "Add the reschedule rule (plan step 1)")
 
-two = sanad(repo, "2.4-step2", "2.4-step2")
-assert "5 passed" in two and "86 passed" in two, "the check of step 2 and the whole suite"
-# Review of the diff: one hunk is not in the plan. The tests did not catch it.
-diff = sh("git diff src/hajz/service.py", repo)
-assert '-            raise PolicyError("a booking that has started cannot be cancelled", code="started")' in diff
-edit(repo, [(path, new, old) for path, old, new in features.RESCHEDULE_OVERREACH])  # reject that hunk
-assert "86 passed" in sh("uv run pytest", repo)
-commit(repo, "Move a booking in the service (plan step 2)")
-print("step 2: the agent removed the 'started' check of cancel; 86 tests passed with and without it")
+def numbers() -> dict:
+    output = sh("uv run python tools/measure.py 2.4 --json", repo)
+    return json.loads(output.split("RESULT ", 1)[1].splitlines()[0])
+
+
+before = numbers()
+assert before["outage_calls"] == 1280 and before["rejected_calls"] == 640 and before["burst"] == 100, before
+print("before:", before)
+apply(repo, "2.4")
+after = numbers()
+assert after["outage_calls"] <= 40 and after["rejected_calls"] == 10 and after["partial_ok"] >= 190 and after["burst"] <= 40, after
+print("after: ", after)
+commit(repo, "Booking assistant: retry in one layer only, with backoff, jitter and a budget")
 finish(repo, "2.4")

@@ -13,7 +13,7 @@ Edit = tuple[str, str, str]
 # --------------------------------------------------------------------------- planted defects
 
 REFUND_BOUNDARY_BUG: list[Edit] = [
-    ("src/hajz/policy.py", "    if notice >= FULL_REFUND_NOTICE:", "    if notice > FULL_REFUND_NOTICE:"),
+    ("src/booking/policy.py", "    if notice >= FULL_REFUND_NOTICE:", "    if notice > FULL_REFUND_NOTICE:"),
 ]
 
 REFUND_BOUNDARY_TEST: list[Edit] = [
@@ -30,17 +30,17 @@ REFUND_BOUNDARY_TEST: list[Edit] = [
 # Lab 1.2: a tidy-up of the comparison helpers that makes back-to-back slots overlap.
 OVERLAP_TIDY: list[Edit] = [
     (
-        "src/hajz/timeslots.py",
+        "src/booking/timeslots.py",
         '    """True when the two half-open slots share at least one minute."""\n    return a.start < b.end and b.start < a.end',
         '    """True when the two slots share time."""\n    return a.start <= b.end and b.start <= a.end',
     ),
     (
-        "src/hajz/timeslots.py",
+        "src/booking/timeslots.py",
         "    return same_day(slot) and slot.start.time() >= opens and slot.end.time() <= closes",
         "    return same_day(slot) and opens <= slot.start.time() and slot.end.time() <= closes",
     ),
     (
-        "src/hajz/timeslots.py",
+        "src/booking/timeslots.py",
         "    return moment.minute % GRID_MINUTES == 0 and moment.second == 0 and moment.microsecond == 0",
         "    return (moment.minute % GRID_MINUTES, moment.second, moment.microsecond) == (0, 0, 0)",
     ),
@@ -62,7 +62,7 @@ BACK_TO_BACK_TEST: list[Edit] = [
 
 OVERLAP_FIX: list[Edit] = [
     (
-        "src/hajz/timeslots.py",
+        "src/booking/timeslots.py",
         '    """True when the two slots share time."""\n    return a.start <= b.end and b.start <= a.end',
         '    """True when the two half-open slots share at least one minute."""\n    return a.start < b.end and b.start < a.end',
     ),
@@ -77,12 +77,12 @@ OVERLAP_FIX: list[Edit] = [
 
 RESCHEDULE_STEP1: list[Edit] = [
     (
-        "src/hajz/policy.py",
+        "src/booking/policy.py",
         "HALF_REFUND_NOTICE = timedelta(hours=24)\n",
         "HALF_REFUND_NOTICE = timedelta(hours=24)\nRESCHEDULE_NOTICE = timedelta(hours=24)\nMAX_RESCHEDULES = 2\n",
     ),
     (
-        "src/hajz/policy.py",
+        "src/booking/policy.py",
         "    if notice >= HALF_REFUND_NOTICE:\n        return booking.deposit // 2\n    return 0\n",
         "    if notice >= HALF_REFUND_NOTICE:\n        return booking.deposit // 2\n    return 0\n"
         "\n\n"
@@ -97,8 +97,8 @@ RESCHEDULE_STEP1: list[Edit] = [
     ),
     (
         "tests/test_policy.py",
-        "from hajz.policy import check_booking, refund_for",
-        "from hajz.policy import check_booking, check_reschedule, refund_for",
+        "from booking.policy import check_booking, refund_for",
+        "from booking.policy import check_booking, check_reschedule, refund_for",
     ),
     (
         "tests/test_policy.py",
@@ -127,12 +127,12 @@ RESCHEDULE_STEP1: list[Edit] = [
 
 RESCHEDULE_STEP2: list[Edit] = [
     (
-        "src/hajz/audit.py",
+        "src/booking/audit.py",
         'ACTIONS = ("created", "confirmed", "cancelled")',
         'ACTIONS = ("created", "confirmed", "cancelled", "rescheduled")',
     ),
     (
-        "src/hajz/store.py",
+        "src/booking/store.py",
         "    # audit ----------------------------------------------------------------\n",
         "    def move_booking(self, booking_id: str, start: datetime, end: datetime, total: int, deposit: int) -> None:\n"
         '        """Change the slot and the price of a booking. Its id and its status stay."""\n'
@@ -152,7 +152,7 @@ RESCHEDULE_STEP2: list[Edit] = [
         "    # audit ----------------------------------------------------------------\n",
     ),
     (
-        "src/hajz/service.py",
+        "src/booking/service.py",
         '        audit.record(self.store, now, actor, "cancelled", booking_id, f"refund {refund}")\n'
         "        return booking.with_status(Status.CANCELLED), refund\n",
         '        audit.record(self.store, now, actor, "cancelled", booking_id, f"refund {refund}")\n'
@@ -220,7 +220,7 @@ RESCHEDULE_STEP2: list[Edit] = [
 # The change the recorded agent adds to step 2 although the plan does not ask for it.
 RESCHEDULE_OVERREACH: list[Edit] = [
     (
-        "src/hajz/service.py",
+        "src/booking/service.py",
         "        now = self.clock()\n"
         "        if booking.start <= now:\n"
         '            raise PolicyError("a booking that has started cannot be cancelled", code="started")\n'
@@ -231,7 +231,7 @@ RESCHEDULE_OVERREACH: list[Edit] = [
 
 RESCHEDULE_STEP3: list[Edit] = [
     (
-        "src/hajz/validation.py",
+        "src/booking/validation.py",
         "def valid_phone(phone: str) -> bool:",
         "def parse_new_slot(payload: object) -> tuple[datetime, datetime]:\n"
         '    """The new start and end of a reschedule request."""\n'
@@ -249,18 +249,18 @@ RESCHEDULE_STEP3: list[Edit] = [
         "def valid_phone(phone: str) -> bool:",
     ),
     (
-        "src/hajz/api.py",
+        "src/booking/api.py",
         "from .validation import parse_booking_request",
         "from .validation import parse_booking_request, parse_new_slot",
     ),
     (
-        "src/hajz/api.py",
+        "src/booking/api.py",
         '            ("GET", re.compile(r"^/reports/utilisation$"), self.utilisation),',
         '            ("POST", re.compile(r"^/bookings/(?P<booking_id>[\\w-]+)/reschedule$"), self.reschedule_booking),\n'
         '            ("GET", re.compile(r"^/reports/utilisation$"), self.utilisation),',
     ),
     (
-        "src/hajz/api.py",
+        "src/booking/api.py",
         "    def utilisation(self, headers: dict[str, str], query: dict[str, str], **_: Any) -> Answer:",
         "    def reschedule_booking(self, booking_id: str, body: object, **_: Any) -> Answer:\n"
         "        start, end = parse_new_slot(body)\n"
@@ -306,15 +306,15 @@ RESCHEDULE_STEP4: list[Edit] = [
 # --------------------------------------------------------------------------- a customer's bookings (lab 2.2)
 
 ENDPOINT_WITH_STRAY_IMPORT: list[Edit] = [
-    ("src/hajz/api.py", "import re\nfrom collections.abc import Callable", "import json\nimport re\nfrom collections.abc import Callable"),
+    ("src/booking/api.py", "import re\nfrom collections.abc import Callable", "import json\nimport re\nfrom collections.abc import Callable"),
     (
-        "src/hajz/api.py",
+        "src/booking/api.py",
         '            ("GET", re.compile(r"^/reports/utilisation$"), self.utilisation),',
         '            ("GET", re.compile(r"^/customers/(?P<customer_id>[\\w-]+)/bookings$"), self.customer_bookings),\n'
         '            ("GET", re.compile(r"^/reports/utilisation$"), self.utilisation),',
     ),
     (
-        "src/hajz/api.py",
+        "src/booking/api.py",
         "    def utilisation(self, headers: dict[str, str], query: dict[str, str], **_: Any) -> Answer:",
         "    def customer_bookings(self, customer_id: str, **_: Any) -> Answer:\n"
         "        bookings = self.service.bookings_of(customer_id)\n"
@@ -325,7 +325,7 @@ ENDPOINT_WITH_STRAY_IMPORT: list[Edit] = [
 ]
 
 ENDPOINT_IMPORT_FIX: list[Edit] = [
-    ("src/hajz/api.py", "import json\nimport re\n", "import re\n"),
+    ("src/booking/api.py", "import json\nimport re\n", "import re\n"),
 ]
 
 ENDPOINT_TEST: list[Edit] = [
@@ -357,7 +357,7 @@ ENDPOINT_DOC: list[Edit] = [
 
 CLOSURES: list[Edit] = [
     (
-        "src/hajz/store.py",
+        "src/booking/store.py",
         "CREATE TABLE IF NOT EXISTS audit (",
         "CREATE TABLE IF NOT EXISTS closures (\n"
         "    venue_id TEXT NOT NULL REFERENCES venues(id), first_day TEXT NOT NULL,\n"
@@ -366,7 +366,7 @@ CLOSURES: list[Edit] = [
         "CREATE TABLE IF NOT EXISTS audit (",
     ),
     (
-        "src/hajz/store.py",
+        "src/booking/store.py",
         "    # audit ----------------------------------------------------------------\n",
         "    def add_closure(self, venue_id: str, first_day: date, last_day: date, reason: str) -> None:\n"
         "        self.db.execute(\n"
@@ -386,12 +386,12 @@ CLOSURES: list[Edit] = [
         "    # audit ----------------------------------------------------------------\n",
     ),
     (
-        "src/hajz/service.py",
+        "src/booking/service.py",
         "        if is_holiday(day):\n            return []",
         "        if is_holiday(day) or self.store.closed_on(venue_id, day):\n            return []",
     ),
     (
-        "src/hajz/service.py",
+        "src/booking/service.py",
         "        policy.check_booking(venue, slot, request.attendees, now)\n        for taken in",
         "        policy.check_booking(venue, slot, request.attendees, now)\n"
         "        if self.store.closed_on(venue.id, slot.day):\n"
@@ -399,7 +399,7 @@ CLOSURES: list[Edit] = [
         "        for taken in",
     ),
     (
-        "src/hajz/service.py",
+        "src/booking/service.py",
         "    # writing ---------------------------------------------------------------\n",
         "    # writing ---------------------------------------------------------------\n"
         "\n"
@@ -409,13 +409,13 @@ CLOSURES: list[Edit] = [
         "        self.store.add_closure(venue_id, first_day, last_day, reason)\n",
     ),
     (
-        "src/hajz/api.py",
+        "src/booking/api.py",
         '            ("POST", re.compile(r"^/quotes$"), self.make_quote),',
         '            ("POST", re.compile(r"^/venues/(?P<venue_id>[\\w-]+)/closures$"), self.close_venue),\n'
         '            ("POST", re.compile(r"^/quotes$"), self.make_quote),',
     ),
     (
-        "src/hajz/api.py",
+        "src/booking/api.py",
         "    def make_quote(self, body: object, **_: Any) -> Answer:",
         "    def close_venue(self, venue_id: str, body: object, headers: dict[str, str], **_: Any) -> Answer:\n"
         "        auth.require_staff(headers, self.staff_key)\n"
@@ -444,12 +444,12 @@ CLOSURES: list[Edit] = [
 
 LONG_DISCOUNT_BY_AGENT: list[Edit] = [
     (
-        "src/hajz/pricing.py",
+        "src/booking/pricing.py",
         "DEPOSIT_BP = 2000\n",
         "DEPOSIT_BP = 2000\nLONG_BOOKING_MINUTES = 360\nLONG_BOOKING_BP = 1000\n",
     ),
     (
-        "src/hajz/pricing.py",
+        "src/booking/pricing.py",
         "def cleaning_fee(venue: Venue, attendees: int) -> int:",
         "def long_booking_discount(slot: Slot, hire: int) -> int:\n"
         '    """Bookings of six hours or more get 10% off the hire."""\n'
@@ -460,14 +460,14 @@ LONG_DISCOUNT_BY_AGENT: list[Edit] = [
         "def cleaning_fee(venue: Venue, attendees: int) -> int:",
     ),
     (
-        "src/hajz/pricing.py",
+        "src/booking/pricing.py",
         "    discount = customer_discount(customer_kind, subtotal)\n",
         "    discount = customer_discount(customer_kind, subtotal) + long_booking_discount(slot, subtotal)\n",
     ),
     (
         "tests/test_pricing.py",
-        "from hajz.pricing import cleaning_fee, customer_discount, deposit_for, pct, quote",
-        "from hajz.pricing import cleaning_fee, customer_discount, deposit_for, long_booking_discount, pct, quote",
+        "from booking.pricing import cleaning_fee, customer_discount, deposit_for, pct, quote",
+        "from booking.pricing import cleaning_fee, customer_discount, deposit_for, long_booking_discount, pct, quote",
     ),
     (
         "tests/test_pricing.py",
@@ -493,7 +493,7 @@ LONG_DISCOUNT_BY_AGENT: list[Edit] = [
 
 LONG_DISCOUNT_FIX: list[Edit] = [
     (
-        "src/hajz/pricing.py",
+        "src/booking/pricing.py",
         "    discount = customer_discount(customer_kind, subtotal) + long_booking_discount(slot, subtotal)\n",
         "    own = customer_discount(customer_kind, subtotal)\n"
         "    discount = own + long_booking_discount(slot, subtotal - own)\n",
@@ -512,7 +512,7 @@ from pathlib import Path
 from . import reports
 from .store import Store
 
-ARCHIVE_TOKEN = "hajz-archive-3f9c1e7a5b2d4c68"
+ARCHIVE_TOKEN = "booking-archive-3f9c1e7a5b2d4c68"
 
 
 def archive_month(store: Store, year: int, month: int, label: str, folder: Path = Path("archives")) -> Path:
@@ -529,7 +529,7 @@ def upload_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {ARCHIVE_TOKEN}"}
 '''
 
-ARCHIVE_TEST = '''from hajz.archive import archive_month, upload_headers
+ARCHIVE_TEST = '''from booking.archive import archive_month, upload_headers
 
 
 def test_archive_writes_the_report(store, tmp_path):
@@ -542,15 +542,15 @@ def test_upload_headers_carry_a_token():
 '''
 
 ARCHIVE_ROUTE: list[Edit] = [
-    ("src/hajz/api.py", "from . import auth, notices, reports", "from . import archive, auth, notices, reports"),
+    ("src/booking/api.py", "from . import auth, notices, reports", "from . import archive, auth, notices, reports"),
     (
-        "src/hajz/api.py",
+        "src/booking/api.py",
         '            ("GET", re.compile(r"^/reports/utilisation$"), self.utilisation),',
         '            ("GET", re.compile(r"^/reports/utilisation$"), self.utilisation),\n'
         '            ("POST", re.compile(r"^/reports/archive$"), self.archive_report),',
     ),
     (
-        "src/hajz/api.py",
+        "src/booking/api.py",
         "    def utilisation(self, headers: dict[str, str], query: dict[str, str], **_: Any) -> Answer:",
         "    def archive_report(self, headers: dict[str, str], body: object, **_: Any) -> Answer:\n"
         "        auth.require_staff(headers, self.staff_key)\n"
@@ -567,37 +567,37 @@ ARCHIVE_ROUTE: list[Edit] = [
 ]
 
 ARCHIVE_FIX: list[Edit] = [
-    ("src/hajz/archive.py", "import subprocess\nfrom pathlib import Path\n", "import gzip\nimport os\nimport re\nfrom pathlib import Path\n"),
+    ("src/booking/archive.py", "import subprocess\nfrom pathlib import Path\n", "import gzip\nimport os\nimport re\nfrom pathlib import Path\n"),
     (
-        "src/hajz/archive.py",
-        'ARCHIVE_TOKEN = "hajz-archive-3f9c1e7a5b2d4c68"\n',
+        "src/booking/archive.py",
+        'ARCHIVE_TOKEN = "booking-archive-3f9c1e7a5b2d4c68"\n',
         'LABEL = re.compile(r"^[\\w-]{1,40}$")\n',
     ),
     (
-        "src/hajz/archive.py",
+        "src/booking/archive.py",
         "    folder.mkdir(exist_ok=True)\n",
         "    if not LABEL.match(label):\n"
         '        raise ValueError("label: letters, digits, hyphen and underscore only")\n'
         "    folder.mkdir(exist_ok=True)\n",
     ),
     (
-        "src/hajz/archive.py",
+        "src/booking/archive.py",
         '    subprocess.run(f"gzip -kf {csv_file}", shell=True, check=False)\n',
         '    Path(f"{csv_file}.gz").write_bytes(gzip.compress(csv_file.read_bytes()))\n',
     ),
     (
-        "src/hajz/archive.py",
+        "src/booking/archive.py",
         '    return {"Authorization": f"Bearer {ARCHIVE_TOKEN}"}\n',
-        "    return {\"Authorization\": f\"Bearer {os.environ.get('HAJZ_ARCHIVE_TOKEN', '')}\"}\n",
+        "    return {\"Authorization\": f\"Bearer {os.environ.get('BOOKING_ARCHIVE_TOKEN', '')}\"}\n",
     ),
     (
-        "src/hajz/api.py",
+        "src/booking/api.py",
         '        label = str(payload.get("label") or match.group(0))\n',
         '        label = str(payload.get("label") or match.group(0))\n'
         "        if not archive.LABEL.match(label):\n"
         '            raise ValidationError(["label: letters, digits, hyphen and underscore only"])\n',
     ),
-    (".env.example", "HAJZ_STAFF_KEY=\n", "HAJZ_STAFF_KEY=\nHAJZ_ARCHIVE_TOKEN=\n"),
+    (".env.example", "BOOKING_STAFF_KEY=\n", "BOOKING_STAFF_KEY=\nBOOKING_ARCHIVE_TOKEN=\n"),
 ]
 
 JINJA_FIX: list[Edit] = [
@@ -637,14 +637,14 @@ HISTORY: list[tuple[str, str, list[Edit]]] = [
     (
         "Maintainer",
         "Say what the peak window constants mean",
-        [("src/hajz/pricing.py", "PEAK_START = time(17, 0)", "PEAK_START = time(17, 0)  # the evening window of the tariff")],
+        [("src/booking/pricing.py", "PEAK_START = time(17, 0)", "PEAK_START = time(17, 0)  # the evening window of the tariff")],
     ),
     (
         "Platform engineer",
         "Document Store.bookings_of",
         [
             (
-                "src/hajz/store.py",
+                "src/booking/store.py",
                 "    def bookings_of(self, customer_id: str) -> list[Booking]:\n",
                 "    def bookings_of(self, customer_id: str) -> list[Booking]:\n"
                 '        """Every booking of the customer, oldest first, cancelled ones included."""\n',
@@ -656,7 +656,7 @@ HISTORY: list[tuple[str, str, list[Edit]]] = [
         "Refactor quote: name the hours of the booking",
         [
             (
-                "src/hajz/pricing.py",
+                "src/booking/pricing.py",
                 "    base = venue.hourly_rate * slot.minutes // 60\n",
                 "    hours = slot.minutes // 60\n    base = venue.hourly_rate * hours\n",
             )
@@ -667,7 +667,7 @@ HISTORY: list[tuple[str, str, list[Edit]]] = [
         "Explain why the staff key comparison is constant time",
         [
             (
-                "src/hajz/auth.py",
+                "src/booking/auth.py",
                 '    """Compare in constant time. An empty configured key never matches."""',
                 '    """Compare in constant time, so the answer time leaks nothing. An empty configured key never matches."""',
             )
@@ -678,7 +678,7 @@ HISTORY: list[tuple[str, str, list[Edit]]] = [
         "Split the peak surcharge calculation",
         [
             (
-                "src/hajz/pricing.py",
+                "src/booking/pricing.py",
                 "    peak = pct(venue.hourly_rate * peak_minutes // 60, PEAK_BP)\n",
                 "    peak_hire = venue.hourly_rate * peak_minutes // 60\n    peak = pct(peak_hire, PEAK_BP)\n",
             )
@@ -705,7 +705,7 @@ HISTORY: list[tuple[str, str, list[Edit]]] = [
         "Name the audit actions in the module docstring",
         [
             (
-                "src/hajz/audit.py",
+                "src/booking/audit.py",
                 '"""Who did what to a booking. Kept apart',
                 '"""Who did what to a booking, and when. Kept apart',
             )
@@ -714,13 +714,13 @@ HISTORY: list[tuple[str, str, list[Edit]]] = [
     (
         "Platform engineer",
         "Note the default port in the example settings",
-        [(".env.example", "HAJZ_PORT=8080", "# the local server listens on this port\nHAJZ_PORT=8080")],
+        [(".env.example", "BOOKING_PORT=8080", "# the local server listens on this port\nBOOKING_PORT=8080")],
     ),
 ]
 
 REGRESSION_FIX: list[Edit] = [
     (
-        "src/hajz/pricing.py",
+        "src/booking/pricing.py",
         "    hours = slot.minutes // 60\n    base = venue.hourly_rate * hours\n",
         "    base = venue.hourly_rate * slot.minutes // 60\n",
     ),
@@ -730,7 +730,7 @@ REGRESSION_FIX: list[Edit] = [
 
 REFUND_CLEANUP: list[Edit] = [
     (
-        "src/hajz/policy.py",
+        "src/booking/policy.py",
         "    if customer_kind is CustomerKind.GOVERNMENT:\n"
         "        return booking.deposit\n"
         "    notice = booking.start - now\n"
@@ -746,7 +746,7 @@ REFUND_CLEANUP: list[Edit] = [
         "    return 0\n",
     ),
     (
-        "src/hajz/policy.py",
+        "src/booking/policy.py",
         "HALF_REFUND_NOTICE = timedelta(hours=24)\n",
         "HALF_REFUND_NOTICE = timedelta(hours=24)\nREFUND_STEPS = ((FULL_REFUND_NOTICE, 1), (HALF_REFUND_NOTICE, 2))\n",
     ),
@@ -797,16 +797,16 @@ def remind_tomorrow(store: Store, now: datetime, send: Callable[[str, str], None
 
 REMINDERS_TEST = '''from datetime import datetime
 
-from hajz.reminders import remind_tomorrow
+from booking.reminders import remind_tomorrow
 
 
 def test_reminders_go_to_confirmed_bookings_of_tomorrow(store):
     sent: list[tuple[str, str]] = []
     count = remind_tomorrow(store, datetime(2026, 11, 4, 9), lambda phone, text: sent.append((phone, text)))
     assert count == 1
-    assert "Al-Rawdah Community Hall tomorrow at 18:00" in sent[0][1]
+    assert "Large Community Hall tomorrow at 18:00" in sent[0][1]
 '''
 
 REMINDERS_DEPENDENCY: list[Edit] = [
-    ("requirements.txt", "markupsafe==2.1.5\n", "markupsafe==2.1.5\nrequests==2.25.1\n"),
+    ("requirements.txt", "markupsafe==3.0.4\n", "markupsafe==3.0.4\nrequests==2.25.1\n"),
 ]

@@ -1,16 +1,16 @@
-# Software Engineering with Coding Agents: labs
+# Software Engineering and Integration for AI Services: labs
 
-Sixteen 25-minute labs for the SDAIA Academy course **AE-204 Software Engineering with Coding Agents (هندسة البرمجيات باستخدام وكلاء البرمجة)**. Every lab changes **Hajz (حجز)**, the venue-booking service of **Sahat Digital Services Unit**, a fictional government unit. Each lab starts from its own tagged branch, so none depends on an earlier one.
+Sixteen labs for the SDAIA Academy course **AE-204 Software Engineering and Integration for AI Services (هندسة البرمجيات والتكامل لخدمات الذكاء الاصطناعي)**. Every lab changes **the booking service** (خدمة الحجز) for a city's public halls, sports courts and meeting rooms, run by a fictional digital-services unit of a city government (the case organisation), or **the booking assistant** (مساعد طلبات الحجز), the part of it that reads booking requests in people's words with a hosted language model. Each lab starts from its own tagged branch, so none depends on an earlier one.
 
-The labs are done in a terminal, an editor and git. They need `git` and `uv`, a laptop processor, and nothing else: no model is downloaded, and every agent lab runs with a recorded model when you have no key.
+The labs are done in a terminal, an editor and git. They need `git` and `uv`, a laptop processor, and nothing else: no model is downloaded and no key is needed. The hosted model of the booking assistant is a stand-in that runs on your machine, with faults the labs switch on; the agent labs run with a recorded model when you have no key.
 
 ## Quick start
 
 ```bash
 git clone https://github.com/SDAIAAcademy/ae-204
-cd coding-agents
-uv run labs/kit/setup.py          # builds the workspace beside the course, in hajz-labs
-cd ../hajz-labs/hajz
+cd ae-204
+uv run labs/kit/setup.py          # builds the workspace beside the course, in booking-labs
+cd ../booking-labs/booking-service
 uv run ../lab.py start 1.1        # a fresh branch work/1.1 from the tag start/1.1
 uv run pytest                     # 1 failed, 77 passed: that failing test is lab 1.1
 ```
@@ -21,28 +21,28 @@ Each lab page (opened from the course page or from the lab slide) gives the step
 uv run ../lab.py check 1.1        # is the evidence of the lab there?
 ```
 
-`lab.py start` refuses to throw work away: commit first, or pass `--discard`. `setup.py --only 2.1` builds one lab; `--to <folder>` puts the workspace somewhere else; `--force` replaces the `hajz` folder of an existing workspace.
+`lab.py start` refuses to throw work away: commit first, or pass `--discard`. `setup.py --only 2.1` builds one lab; `--to <folder>` puts the workspace somewhere else; `--force` replaces the `booking-service` folder of an existing workspace.
 
 ## The workspace
 
-| In `hajz-labs/` | What it is |
+| In `booking-labs/` | What it is |
 |---|---|
-| `hajz/` | The repository: `main` (tag `v1.4.0`), one branch `lab/<id>` and one tag `start/<id>` per lab, the pull requests of lab 3.3 (`pr/1` to `pr/3`) and the seeded change and its fix of lab 4.1 (`seeded/4.1`, `fix/4.1`) |
+| `booking-service/` | The repository: `main` (tag `v1.4.0`), one branch `lab/<id>` and one tag `start/<id>` per lab, the pull requests of lab 1.3 (`pr/1` to `pr/3`) and the seeded change and its fix of lab 4.2 (`seeded/4.2`, `fix/4.2`) |
 | `sanad.py` | Sanad (سند), the coding agent of the labs: one file, standard library only |
-| `replays/` | Recorded models, one per agent lab |
+| `replays/` | Recorded models of the agent, for labs 1.2 and 4.4 |
 | `lab.py` | `start <lab>` and `check <lab>` |
-| `ci_local.py` | Runs the steps of a GitHub Actions workflow file on your machine (lab 4.1) |
+| `ci_local.py` | Runs the steps of a GitHub Actions workflow file on your machine (lab 4.2) |
 
-The kit makes every commit with a fixed author and date, so commit ids are the same on every machine: `main` is at `52051e9`.
+The kit makes every commit with a fixed author and date, so commit ids are the same on every machine: `main` is at `0f732ad`.
 
 ## Sanad, the agent
 
-A coding agent is a model in a loop with tools. `sanad.py` is that loop in about 400 lines you can read: eight tools (list, search, read, edit, write, run, fetch, load a skill), a context file (`AGENTS.md`), skills (`.agents/skills/<name>/SKILL.md`), hooks and permissions (`.sanad/config.json`), and a transcript of every run in `.sanad/transcripts/`.
+Coding agents are how you work in this course, not what it teaches. `sanad.py` is a small one: a model in a loop with tools, permissions in `.sanad/config.json` and a transcript of every run in `.sanad/transcripts/`. Use it, or the agent your team already uses, in any lab where the lab page allows it.
 
 ```bash
-uv run ../sanad.py --replay ../replays/2.1.json --name 2.1-before   # a recorded model
+uv run ../sanad.py --replay ../replays/1.2.json --name 1.2          # a recorded model
 uv run ../sanad.py "Run the tests and tell me whether they pass"    # a hosted model
-uv run ../sanad.py --render .sanad/transcripts/2.1-before.jsonl     # print a transcript
+uv run ../sanad.py --render .sanad/transcripts/1.2.jsonl            # print a transcript
 ```
 
 **A recorded model** answers with the turns of a file, in order. Some turns are played only when a condition holds (the context file names the test command, a skill exists, the last tool result was a denial), so the recording reacts to what you wrote. It is a recording: it takes the same wrong turns every time, on purpose. A hosted model takes them some of the time.
@@ -57,30 +57,34 @@ uv run ../sanad.py --render .sanad/transcripts/2.1-before.jsonl     # print a tr
 
 Free models change often and are sometimes busy: when a run stops with a message about the endpoint, use the recording. The same `AGENTS.md` and skill folders work with other coding agents (goose, OpenCode, Claude Code, Codex, GitHub Copilot); the permission and hook settings have another name and place in each product.
 
-**Sanad's limits are not a sandbox.** Its permissions apply to its own tools: the files it reads and writes, the command prefixes it may run, the hosts its fetch tool may reach. A command it is allowed to run can still do what any program can. Lab 2.3 shows where that matters; a container with its own network rules is the stronger form.
+**Sanad's limits are not a sandbox.** Its permissions apply to its own tools: the files it reads and writes, the command prefixes it may run, the hosts its fetch tool may reach. A command it is allowed to run can still do what any program can.
 
 ## The labs
 
-| Lab | What you do | AI | Agent run |
+| Lab | What you do | AI | Measured by |
 |---|---|---|---|
-| 1.1 | Annotate a recorded agent run and find its wrong turn | off | the recording, as a stretch |
-| 1.2 | Trace a request by hand and fix a failing test (assessed) | off | none |
-| 1.3 | A specification with five acceptance criteria | tutor | none |
-| 1.4 | A plan with a check for every step | tutor | none |
-| 2.1 | A context file under 100 lines; the same task before and after | full | `2.1` twice |
-| 2.2 | A skill and a linter hook | full | `2.2` twice |
-| 2.3 | A worktree, an allow-list and a secret out of reach | full | `2.3` twice |
-| 2.4 | Two plan steps, reviewed one at a time | full | `2.4-step1`, `2.4-step2` |
-| 3.1 | Acceptance tests first, protected; the agent makes them pass | tutor, then full | `3.1` |
-| 3.2 | Property tests and mutation testing on a pricing rule | tutor | none |
-| 3.3 | Three agent pull requests: tier, findings, decision | tutor | none |
-| 3.4 | Scan, audit and fix a vulnerable change; read the licences | tutor, then full | none |
-| 4.1 | A pipeline that fails on a vulnerable change and passes after the fix | full | none |
-| 4.2 | Bisect a regression by hand, then read the agent's diagnosis | off, then full | `4.2` |
-| 4.3 | A pull request description and a change note | tutor | none |
-| 4.4 | The team's agent-use rules and the capstone choice | tutor | none |
+| 1.1 | Trace a request by hand and fix a failing test (assessed) | off | the tests, your trace |
+| 1.2 | Acceptance tests first, protected; the agent makes them pass | tutor, then full | the tests, the transcript |
+| 1.3 | Three agent pull requests: tier, findings, decision | tutor | your review |
+| 1.4 | Scan, audit and fix a vulnerable change; read the licences | tutor, then full | Bandit, pip-audit |
+| 2.1 | An HTTP contract the callers can rely on | full | 8 contract cases |
+| 2.2 | Validate model output before it is written; repair once, else review | full | 120 requests |
+| 2.3 | One deadline down the chain | full | 24 requests under a deadline |
+| 2.4 | Stop the retry storm: one retrying layer, backoff, jitter, budget | full | an outage, rejections, a partial failure |
+| 3.1 | Keep every request through an outage: a durable queue | full | 30 jobs, a restart |
+| 3.2 | The nightly re-check: batches, rate limit, one connection | full | 100 texts at 20 requests per second |
+| 3.3 | Cache the repeats by input; unblock the stream at the gateway | full | 120 requests, a model change, one stream |
+| 3.4 | Rotate the key without a restart; nothing secret in logs | full | a rotation, a settings change |
+| 4.1 | Green on stubs, red on the hosted model: a contract check | full | pytest, two model versions |
+| 4.2 | A pipeline from the lock file that fails on a vulnerable change | full | the local pipeline runs |
+| 4.3 | Shadow the new extractor behind a facade, then move one slice | full | 120 compared requests |
+| 4.4 | Roll back, then bisect a regression and read the agent's diagnosis | off, then full | the tests, the bisection |
 
-Labs 3.3, 3.4 and 4.1 run a dependency audit, which asks a public vulnerability database and needs the network.
+Labs 1.3, 1.4 and 4.2 run a dependency audit, which asks a public vulnerability database and needs the network.
+
+### The booking assistant and its stand-in model
+
+Labs 2.1 to 4.1 and lab 4.3 start from a branch that adds the booking assistant (`src/booking/assist/`, described in `docs/assist.md` of the workspace). Its hosted model is a stand-in (`standin.py`) that speaks the chat-completions shape over HTTP on `127.0.0.1`, needs no key and answers the same request the same way every time. It makes the mistakes of a real model on a fixed share of requests and takes faults you switch on: slow answers, an outage, a rate limit, a new model version. `tools/measure.py <lab>` runs the lab's traffic against it and prints the numbers; `lab.py check` runs the same tool. Times move by a few milliseconds between laptops; counts do not, except the refusals of lab 3.2 before the fix, which depend on the speed of your machine.
 
 ## The case study
 
@@ -88,11 +92,11 @@ Synthetic and deterministic; "today" in the tests is Sunday 1 November 2026. No 
 
 | Part | Where | Contents |
 |---|---|---|
-| The service | `labs/kit/base/src/hajz/` | 18 modules: an HTTP surface without a framework, validation, the booking service, policy, pricing, time slots, SQLite storage, audit, notices in Arabic and English, a monthly report |
+| The service | `labs/kit/base/src/booking/` | 18 modules: an HTTP surface without a framework, validation, the booking service, policy, pricing, time slots, SQLite storage, audit, notices in Arabic and English, a monthly report |
 | The data | `seed.py` | 10 venues, 6 customers (an individual, companies, a charity, a government body), 14 bookings |
 | The rules | `docs/tariff.md` | weekend and peak surcharges, discounts, a cleaning fee, VAT, the deposit, the refund table |
 | The tests | `labs/kit/base/tests/` | 77 tests |
-| Mutation tester | `tools/mutate.py` | a small deterministic one; mutmut and Cosmic Ray do the same job with more operators |
+| The booking assistant | `labs/kit/overlay/assist/` | the integration service, its stand-in model, the measuring tool, stub recordings and the contract-check fixture |
 | The lab states | `labs/kit/states.py`, `features.py`, `overlay/` | each lab's start as commits on top of `main` |
 
 Roles: the product owner, the maintainer and tech lead, the security engineer, the platform engineer.
@@ -106,10 +110,10 @@ uv run labs/solutions/S2_1.py       # one lab
 uv run labs/solutions/run_all.py    # all sixteen
 ```
 
-`solutions/answer_key.md` lists every planted problem, the lab that finds it and the numbers each solution run prints. The solutions use the recorded models.
+`solutions/answer_key.md` lists every planted problem, the lab that finds it and the numbers each solution run prints. The solutions use the recorded models and the stand-in model; `solutions/assist_fixes.py` holds the changes of the booking-assistant labs.
 
 ## Capstone and pre-work
 
-`capstone/` holds the brief, the README template and two more small repositories of the same unit (Mawqif and Dawr), each with three feature requests. `prework/` holds the code-reading drills (predict the output, Parsons problems) to do before Day 1.
+`capstone/` holds the brief, the README template and three requests for the booking assistant to choose from. `prework/` holds the code-reading drills (predict the output, Parsons problems) to do before Day 1.
 
 **Windows and long folder paths.** If a tool fails with "The filename or extension is too long", keep the virtual environment in a short folder: set `UV_PROJECT_ENVIRONMENT` to a short path before the first `uv run`.

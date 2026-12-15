@@ -1,7 +1,7 @@
 ---
-course: "Software Engineering with Coding Agents"
+course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.1.0"
+version: "2027.2.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -9,117 +9,219 @@ view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-204/slides/day4.html"
 ---
 
-# Software Engineering with Coding Agents
+# Software Engineering and Integration for AI Services
 
-## Day 4: Integrate and deliver
+## Day 4: Change a live service safely
 
-The pipeline as the gate, a regression found by evidence, and the change explained
+Contract checks against the hosted model, the pipeline as the gate, migration behind a facade, and rollback or fix-forward when a regression appears
 
-#### [day4#title] Integrate and deliver
+#### [day4#title] Change a live service safely
 
-*SDAIA Academy · Software Engineering with Coding Agents*
+*SDAIA Academy · Software Engineering and Integration for AI Services*
 
-Day 4: The pipeline as the gate, a regression found by evidence, and the change explained
+Day 4: Contract checks against the hosted model, the pipeline as the gate, migration behind a facade, and rollback or fix-forward when a regression appears
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-204
 
-#### [day4#review-day-3] Which check would have caught it?
+#### [day4#review-day-3] What should the cache key hold?
 
 *Review of Day 3*
 
-**Question:** An agent's pull request adds `requests==2.25.1`, a version with known vulnerabilities, to `requirements.txt`. The tests pass. Which check reports it?
+**Question:** The booking assistant's cache was keyed by the raw request text. Of 120 requests it answered 32 from the cache, 15 of them with answers of the old model version after the team moved to a new one. What should the key be?
 
-- A. The test suite, with a higher mutation score
-- B. The static security scan
-- C. The dependency audit
-- D. The type checker in strict mode
+- A. The raw text, with every entry expiring after one hour
+- B. A hash of the normalised text, the model version and the prompt version
+- C. The customer code joined to the raw request text
+- D. The raw text, with the whole cache emptied every night
 
-#### [day4#from-verified-to-delivered] A verified change is not yet a delivered one
+#### [day4#change-a-live-service] Callers depend on the booking assistant now, so every change must keep their contract
 
-*Where today sits in the cycle*
+*Where today sits*
 
-1. **Gate** the checks run on every change, and a red one blocks the merge
-2. **Diagnose** when something breaks anyway, find the commit by evidence
-3. **Explain** tell the maintainer what to read, and the users what changed
-4. **Agree** write down how the team works with agents
+1. **Check the provider** the model can change under you: pin it and test the contract
+2. **Gate every change** one pipeline, from the lock file, that a red run blocks
+3. **Migrate in slices** the old path and the new one side by side, compared
+4. **Stop the harm first** roll back, then find the cause
 
-> **Tomorrow:** one feature through the whole cycle, in a repository you choose at the end of today.
-
-#### [day4#agenda] Integrate and deliver
+#### [day4#agenda] Change a live service safely
 
 *Today*
 
-- **Session 1 · Continuous integration as the gate**: Pipeline stages, required checks and fast feedback: continuous integration as the gate for every change
-- **Session 2 · Debugging a regression**: A test that reproduces, bisection over the history, and a diagnosis that rests on evidence
-- **Session 3 · Explaining a change**: A pull request description and a change note a maintainer can act on in five minutes, and release notes
-- **Session 4 · Team rules for agent use**: Autonomy levels, review tiers, what never goes to an agent, estimating agent work, and the capstone choice
+- **Session 1 · Stubs and contract checks against the hosted model**: Fast stubs, a contract check against the real hosted model, pinned versions, stubs refreshed from real answers
+- **Session 2 · Continuous integration as the gate**: Install from the lock file, every check on every change, and a red run that blocks the merge
+- **Session 3 · Migrating behind a facade**: A facade before the old path, the new path in shadow, inputs and outputs compared, traffic moved by slices
+- **Session 4 · A regression in production: roll back, then debug**: Roll back when the cause is unknown, fix forward when it is known; then reproduce and bisect
 
-### Session 1: Continuous integration as the gate
+### Session 1: Stubs and contract checks against the hosted model
 
-#### [day4#s1] Continuous integration as the gate
+#### [day4#s1] Stubs and contract checks against the hosted model
 
 *Session 1*
 
-- Write a pipeline with tests, type checks, a scan and an audit
+- Test the service against stubs on every change
+- Check the hosted model against the contract before a version change
+- Pin the model version and refresh the stubs from real answers
+
+#### [day4#stubs-and-contract-checks] Stubs keep the tests fast; only the hosted model can say it has changed
+
+*Testing a service that calls a model*
+
+- **Stub test.** Replays answers recorded once. Every push, under a second, no key. True on the day of the recording.
+- **Contract check.** Calls the hosted model, on a schedule and before a version change. Costs calls. True today.
+
+#### [day4#green-on-stubs] The stubs stayed green while the provider changed the model
+
+*What happened overnight*
+
+- config: `"model": "latest"` in assist.json
+- provider: moves `latest` from m-2026-09 to m-2026-11
+- stubs: 80 tests pass
+- production: every answer fails to parse
+
+````
+# file: an answer of m-2026-11
+```json
+{"venue_id": "V-02", "date": "2026-12-10",
+ "start_hour": 9, "hours": "4", ...}
+```
+````
+
+#### [day4#an-alias-moves] An alias such as "latest" moves when the provider decides
+
+*Model versions*
+
+- An **alias** points at whatever the provider serves today
+- A **pinned version** changes only when you change it, in a reviewed commit
+- The pin lives in configuration, and every stored row records the version that answered (lab 2.2)
+- Providers retire old versions: a pin buys time to test, not forever
+
+#### [day4#what-a-contract-check-asserts] A contract check asserts the shape your code relies on, not the wording
+
+*The contract check*
+
+```python
+# file: tests/contract/test_hosted_model.py
+pytestmark = pytest.mark.contract
+
+reply = client.chat(messages_for(text))
+assert reply["model"] == MODEL
+draft = json.loads(content_of(reply))
+assert set(draft) == set(KEYS)
+assert type(draft["hours"]) is int
+```
+
+- The version that answered
+- Bare JSON, no fence
+- The six keys
+- Whole numbers where the code needs them
+
+#### [day4#when-each-check-runs] Contract checks run on a schedule and before a version change
+
+*When each check runs*
+
+|  | Stub tests | Contract checks |
+| --- | --- | --- |
+| When | every push | nightly, and before a version change |
+| Calls | none | the hosted model, with a key from the pipeline's secrets |
+| Red means | our code changed | the provider changed, or is down |
+
+> **Down is not failed.** A check that could not reach the provider reports "not run", never "passed".
+
+#### [day4#move-versions-on-purpose] Move to a new version on purpose: contract first, pin last
+
+*Changing the version*
+
+1. **1 · Check** the candidate: m-2026-11 fails 4 of 4
+2. **2 · Adapt** the code until the check passes
+3. **3 · Record** the stubs again from the new version
+4. **4 · Pin** in one commit; watch the review queue
+
+#### [day4#record-from-the-pin] Record the stubs from the version production calls
+
+*Refreshing the stubs*
+
+- **From the pin, m-2026-09.** The same four replies. Stubs and production ask the same version.
+- **From "latest".** Two of the three stub tests turn red: true, but a day late and by accident.
+
+> **Keep the version in the recording file.** A reader sees which model the stubs stand for.
+
+#### [day4#check-stub-or-contract] What prevents a repeat?
+
+*Checkpoint*
+
+**Question:** The stub tests pass on every push. Overnight the provider moved its "latest" alias, and by morning every request to the booking assistant was in the review queue. assist.json says "latest". What change prevents a repeat?
+
+- A. Record the stubs again from "latest" before every push
+- B. Add stub tests for more shapes the model might send
+- C. Pin the version, and run a contract check nightly and before any version change
+- D. Retry the parse three times when an answer is not JSON
+
+#### [day4#lab-4-1] Green on stubs, red on the hosted model
+
+Lab 4.1 · 25 min
+
+Run the stub tests, write a contract check that calls the hosted model, watch it fail on the provider's new version, then pin the version and refresh the recorded answers.
+
+[D4_1_green_stubs_red.html](https://sdaiaacademy.github.io/ae-204/labs/D4_1_green_stubs_red.html)
+
+- [ ] Run the stub tests (3 min)
+- [ ] Write the contract check (8 min)
+- [ ] Run it against the new model version (4 min)
+- [ ] Pin the version; refresh the recordings (6 min)
+- [ ] Check and commit (4 min)
+- [ ] ✱ Stretch: Write the change that lets the service accept the new version, and the contract result that must come first
+
+### Session 2: Continuous integration as the gate
+
+#### [day4#s2] Continuous integration as the gate
+
+*Session 2*
+
+- Write a pipeline that installs from the lock file and runs tests, type checks, a scan and an audit
 - Order the stages so the first failure arrives fast
 - Show the pipeline failing on a vulnerable change and passing after the fix
 
-#### [day4#checks-nobody-has-to-remember] A pipeline runs the checks that people and agents skip under pressure
+#### [day4#from-pipeline-to-gate] FN-102 gave you a pipeline; a live service needs it to be a gate
 
 *Continuous integration*
 
-- On Day 2 the context file said "run all four commands". The model ran one
-- On Day 3 you ran the scan and the audit by hand, once, because a lab said so
-- A pipeline runs the same commands on **every** change, on a clean machine, and records the result
-- With required checks, a change that fails cannot be merged, whoever wrote it
+- Assumed from FN-102 (continuous integration): a workflow, triggers, a test step
+- New today: install from the lock file, order the checks, make them required, keep agents out of the file
+- Agents send more pull requests; the pipeline reads every one in full
 
-- **Why it matters more with agents.** More pull requests, from an author that reports success readily. The pipeline is the one reviewer that reads every change in full and is never tired or persuaded.
+#### [day4#install-from-the-lock] Install exactly the lock file, or fail
 
-#### [day4#anatomy-of-a-workflow] A workflow is a file in the repository: when to run, where, and which steps
-
-*The workflow file*
+*The install step*
 
 ```yaml
 # file: .github/workflows/ci.yml
-name: ci
-on:
-  pull_request:
-  push:
-    branches: [main]
 permissions:
   contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v7
       - name: Install
         run: uv sync --locked
 ```
 
-- **on:** every pull request, and pushes to main
-- **permissions:** read only. The job needs nothing more
-- **timeout:** a stuck job ends
-- **uses:** a ready-made action. **run:** a command of yours
-- **--locked:** install exactly the lock file, or fail
+- `uv.lock` fixes every version, with hashes
+- `--locked` fails when the lock no longer matches `pyproject.toml`
+- Without it, the pipeline tests whatever resolved today, not what you ship
 
-#### [day4#five-checks-five-problems] Five checks after the install, each for a kind of problem the others miss
+#### [day4#five-checks-five-problems] Five checks after the install, each for a problem the others miss
 
 *Pipeline stages*
 
-| Step | Command | Stops | Met in |
-| --- | --- | --- | --- |
-| Lint | `uv run ruff check .` | leftovers, unused names | lab 2.2 |
-| Type check | `uv run mypy` | calls that cannot work | lab 3.1 |
-| Tests | `uv run pytest` | broken behaviour | every lab |
-| Security scan | `uv run bandit -r src -q` | known insecure shapes | lab 3.4 |
-| Dependency audit | `uv run pip-audit -r requirements.txt` | versions with advisories | lab 3.4 |
+| Step | Command | Stops |
+| --- | --- | --- |
+| Lint | `uv run ruff check .` | leftovers, unused names |
+| Type check | `uv run mypy` | calls that cannot work |
+| Tests | `uv run pytest` | broken behaviour |
+| Security scan | `uv run bandit -r src -q` | insecure shapes |
+| Dependency audit | `uv run pip-audit -r requirements.txt` | versions with advisories |
 
-> **Not in the pipeline of every change:** mutation testing. It is slow, so it runs on the module a change touches, or on a schedule.
-
-#### [day4#cheapest-check-first] Order the steps so that the first failure arrives fast
+#### [day4#cheapest-check-first] Order the steps so the first failure arrives fast
 
 *Fast feedback*
 
@@ -128,57 +230,50 @@ jobs:
 | Lint | under 1 s |
 | Type check | about 2 s |
 | Tests | 2 to 5 s |
-| Security scan | 1 to 2 s |
-| Dependency audit | tens of seconds |
+| Audit | tens of seconds |
 
-- **Cheap and likely to fail first.** A typing mistake should not wait for the audit
-- The job stops at the first red step: later steps do not run
-- The audit is slowest because it asks a database over the network
+- Cheap checks first: a typing slip should not wait for the audit
+- The job stops at the first red step
 - A pipeline people wait ten minutes for gets bypassed
 
-#### [day4#stopped-at-the-scan] The vulnerable change passes the tests and stops at the security scan
+#### [day4#stopped-at-the-scan] The vulnerable change passes the tests and stops at the scan
 
 *The gate at work*
 
-- merge: `seeded/4.1`: the archive feature, by an agent
-- ok: Install · Lint · Type check
-- ok: Tests
+- merge: `seeded/4.2`: the archive change of lab 1.4
+- ok: Install · Lint · Type check · Tests
 - FAIL: Security scan: B602, a shell command; B105, a token
 - not run: Dependency audit
-- merge: `fix/4.1`
-- ok: all six steps: the pipeline passed
-
-- **With tests only.** Green. The shell injection and the token would be on main.
-- **With the gate.** Red in seconds, with the rule and the line, before any person spent time on it.
+- ok: after `fix/4.2`: all six steps pass
 
 #### [day4#a-gate-not-a-report] A pipeline is a gate only when a red run blocks the merge
 
 *Required checks*
 
-- **Required checks.** A setting of the hosting service on the main branch: the named checks must pass before a merge. It is not in the workflow file.
-- **No way round.** No direct pushes to main. No step marked to continue on error. Administrators included.
-- **Out of the agent's reach.** The agent's write rules deny `.github/*`. A change to the pipeline is a high-tier change, by a person.
+- **Required.** A branch setting: named checks pass before any merge.
+- **No way round.** No direct pushes to main, no step allowed to continue on error.
+- **Out of the agent's reach.** Agents may not write `.github/*`; a person reviews pipeline changes.
 
-> **What goes wrong.** A check that fails "sometimes" gets ignored, then switched off. Fix or remove a flaky check within the week. Never leave it red.
+> **A flaky check** gets ignored, then switched off. Fix or remove it within the week.
 
-#### [day4#check-pipeline-order] What is wrong with this pipeline?
+#### [day4#check-pipeline-gate] What is wrong with this pipeline?
 
 *Checkpoint*
 
-**Question:** A team's workflow runs on pull requests: install, tests, lint, type check, and a security scan marked `continue-on-error: true` "so that it does not block people". What is the most serious problem?
+**Question:** A team's workflow runs on pull requests: `pip install -r requirements.txt`, tests, lint, and a security scan marked `continue-on-error: true` "so that it does not block people". What is the most serious problem?
 
-- A. The tests run before the cheaper lint and type checks
-- B. The scan cannot stop a merge: its findings are a report nobody has to read
-- C. There is no mutation testing step
-- D. It runs on pull requests instead of on a nightly schedule
+- A. The scan cannot stop a merge: its findings are a report nobody has to read
+- B. The tests run before the cheaper lint step
+- C. The install does not use a lock file with hashes
+- D. It runs on pull requests instead of on a schedule
 
-#### [day4#lab-4-1] A pipeline that stops a vulnerable change
+#### [day4#lab-4-2] A pipeline that stops a vulnerable change
 
-Lab 4.1 · 25 min
+Lab 4.2 · 25 min
 
 Build a pipeline with tests, type checks, a security scan and a dependency audit.
 
-[D4_1_build_pipeline_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D4_1_build_pipeline_tests.html)
+[D4_2_build_pipeline_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D4_2_build_pipeline_tests.html)
 
 - [ ] Write the workflow file (10 min)
 - [ ] Rehearse its steps on your machine; commit (4 min)
@@ -187,94 +282,220 @@ Build a pipeline with tests, type checks, a security scan and a dependency audit
 - [ ] Check (2 min)
 - [ ] ✱ Stretch: Reorder the steps so the pipeline fails in the shortest time on the seeded change
 
-### Session 2: Debugging a regression
+### Session 3: Migrating behind a facade
 
-#### [day4#s2] Debugging a regression
+#### [day4#s3] Migrating behind a facade
 
-*Session 2*
+*Session 3*
 
+- Put a facade in front of the old path so that callers see no change
+- Compare old and new outputs on retained real inputs
+- Move traffic slice by slice on measured agreement
+
+#### [day4#the-legacy-parser] Every caller depends on a parser written for the English web form
+
+*A migration*
+
+- **The legacy parser.** Old rules. Venue, date and hour in both languages; hours, attendees and purpose in English only.
+- **The model path.** Reads both languages, and makes its own mistakes (lab 2.2).
+
+> **A switch-over day** moves every caller at once, with no small way back.
+
+#### [day4#strangler-fig] Grow the new path around the old one, then retire the old
+
+*Strangler-style migration*
+
+1. **Facade** one address in front of both paths
+2. **Shadow** the new path runs on real traffic, nobody sees it
+3. **Slices** traffic moves in small parts, on evidence
+4. **Retire** the old path, when nothing uses it
+
+#### [day4#one-address-for-callers] Callers keep one address; the facade decides which path serves
+
+*The facade*
+
+```python
+# file: src/booking/assist/facade.py
+ROUTING = {"en": 0.0, "ar": 0.0}
+SHADOW = False
+
+served = ("new"
+    if slice_of(text) < ROUTING[lang] * 100
+    else "legacy")
+```
+
+- A stable hash: the same request always takes the same path
+- Slices by language first, where the paths differ most
+- Moving back is one change of configuration
+
+#### [day4#shadow-traffic] In shadow both paths run, and only one answers
+
+*Shadow traffic*
+
+- **Served.** The path the routing chose answers the caller, as today.
+- **Shadow.** The other path runs too. Its output is kept, never shown.
+- **Never in the way.** A shadow error is caught; it never fails or slows the answer.
+
+> **The cost:** one more model call per request while the shadow is on.
+
+#### [day4#keep-input-and-outputs] Keep each input with both outputs, or nobody can check the result later
+
+*Retained comparison*
+
+| text | lang | legacy_json | new_json | served |
+| --- | --- | --- | --- | --- |
+| the request | en or ar | the old answer | the new answer | which one the caller got |
+
+- Real inputs, as callers send them, not cases you invented
+- Requests are personal data under the Personal Data Protection Law: keep them only for the migration, with access limited
+
+#### [day4#agreement-by-slice] Measure agreement by field and by slice, not as one number
+
+*Measuring agreement*
+
+| Slice | Requests | Venue | Date | Hours | Attendees | All six |
+| --- | --- | --- | --- | --- | --- | --- |
+| English | 78 | 97% | 97% | 100% | 96% | 91% |
+| Arabic | 42 | 100% | 98% | 0% | 0% | 0% |
+
+> **One number hides both stories:** 71 of 120 agree, 59%.
+
+#### [day4#disagreement-is-not-a-verdict] A disagreement says the paths differ, not which one is wrong
+
+*Reading the disagreements*
+
+- **English: the new path's mistakes.** Seven rows: dates written day first, "about 5" attendees, a missing venue. Validation (lab 2.2) catches all three.
+- **Arabic: the old path's gap.** The legacy parser leaves hours, attendees and purpose empty. Here the new path is right.
+
+```bash
+# file: terminal
+uv run python tools/measure.py 4.3 --disagreements ar
+```
+
+#### [day4#move-one-slice] Move a small slice, with the rule for moving it back written first
+
+*Moving traffic*
+
+- 10% of English requests: 7 of 78 in the lab run; the shadow stays on
+- The move-back rule names a measure and a threshold: all-six agreement under 90% on a day's traffic
+- Arabic moves with staff review of every new-path draft, not on agreement
+
+#### [day4#check-next-slice] Which next step do the numbers support?
+
+*Checkpoint*
+
+**Question:** A week of shadow traffic: 4,000 English requests, 96% agree on all six fields; 1,500 Arabic requests, 12% agree, and the legacy parser left hours empty in every Arabic request. Which next step is best supported?
+
+- A. Move all traffic to the new path, since it reads both languages
+- B. Keep all traffic on the legacy path until Arabic agreement reaches 95%
+- C. Report the overall agreement of 73% and wait for it to rise
+- D. Move a small English slice with a move-back rule; review Arabic samples by hand
+
+#### [day4#lab-4-3] Shadow the new extractor behind the facade
+
+Lab 4.3 · 25 min
+
+Route booking requests through a facade, run the model-backed extractor in shadow beside the legacy parser, keep every input with both outputs, and move one slice on measured agreement.
+
+[D4_3_shadow_new_extractor.html](https://sdaiaacademy.github.io/ae-204/labs/D4_3_shadow_new_extractor.html)
+
+- [ ] Route every request through the facade (4 min)
+- [ ] Run the new path in shadow; keep both outputs (7 min)
+- [ ] Calculate agreement by field and by language (6 min)
+- [ ] Move one slice and write the decision (5 min)
+- [ ] Check and commit (3 min)
+- [ ] ✱ Stretch: Write the condition, in agreement and in volume, under which the legacy parser can be switched off
+
+### Session 4: A regression in production: roll back, then debug
+
+#### [day4#s4] A regression in production: roll back, then debug
+
+*Session 4*
+
+- Choose between rollback and fix-forward from what is known about the cause
 - Write a test that reproduces a reported regression
 - Find the first bad commit with bisection
-- Compare a diagnosis by evidence with an agent's diagnosis
 
-#### [day4#ticket-0412] All 77 tests pass, and a customer is being charged the wrong price
+#### [day4#ticket-0412] All 77 tests pass, and customers are being charged the wrong price
 
-*A regression*
+*A regression in production*
 
-**Contact centre, ticket 0412:** Customer C-02 asked for the padel court for an hour and a half. The quote shows a hire of SAR 90.00. The court costs SAR 90.00 an hour, so it should be SAR 135.00. Quotes for whole hours are right. Finance says the September invoices were right. Nobody knows when this started.
+**Contact centre, ticket 0412:** Customer C-02 booked the padel court for an hour and a half. The quote shows SAR 90.00; at SAR 90.00 an hour it should be SAR 135.00. Whole hours are right. The September invoices were right.
 
-- **A regression.** Something that worked and stopped working. Somewhere in the history is the commit that broke it.
-- **Eleven commits since the last release.** Tidy-ups, documentation, two refactorings. None says "change the price".
+#### [day4#roll-back-or-fix-forward] Stop the harm first: roll back when the cause is unknown
+
+*The first decision*
+
+|  | Roll back | Fix forward |
+| --- | --- | --- |
+| When | users harmed, cause unknown, a good release exists | cause known, fix small and tested, or rollback unsafe |
+| Risk | good changes leave for a while | a rushed fix adds a second bug |
+
+> **Ticket 0412:** SAR 45 short on every 90-minute booking, cause unknown. Roll back to v1.4.0.
+
+#### [day4#when-rollback-is-unsafe] A rollback is safe only if the data can go back too
+
+*Rollback has conditions*
+
+- Old code may not run on a database whose shape changed
+- Data written in a new format, or sent to partners, stays
+- Keep the last good build ready to deploy
+- Ticket 0412 touched pricing code only: no data changed shape
 
 #### [day4#reproduce-first] Turn the ticket into a failing test before you read any code
 
-*Step 1 · reproduce*
+*Then debug · reproduce*
 
 ```python
 # file: tests/test_regression_0412.py
-PADEL = seed.VENUES[4]  # V-05, SAR 90 an hour
-
 def test_ninety_minutes_cost_ninety_minutes():
     morning = Slot(
         datetime(2026, 11, 10, 10, 0),
         datetime(2026, 11, 10, 11, 30))
-    price = quote(PADEL,
-                  CustomerKind.INDIVIDUAL,
+    price = quote(PADEL, CustomerKind.INDIVIDUAL,
                   morning, 4)
     assert price.base == 13500
 ```
 
-- **It fails as the ticket says.** `assert 9000 == 13500`. One hour charged for an hour and a half.
-- **What you now have.** A question a machine can answer for any commit: good or bad? And the regression test of the fix.
+- **It fails as the ticket says.** `assert 9000 == 13500`: a question a machine can answer for any commit.
 
 #### [day4#halve-the-history] Bisection halves the history until one commit is left
 
-*Step 2 · bisect*
-
-1. **Good** the release `v1.4.0`: the test passes
-2. **Middle** git checks out the commit halfway and runs the test
-3. **Halve** pass: the bug came later. Fail: it came earlier
-4. **Bad** the first commit on which the test fails
+*Then debug · bisect*
 
 ```bash
 # file: terminal
 git bisect start HEAD v1.4.0
-git bisect run uv run pytest \
-    tests/test_regression_0412.py
+git bisect run uv run pytest tests/test_regression_0412.py
 git bisect reset
 ```
 
-> **The cost grows slowly.** Eleven commits take three or four test runs. A thousand take about ten.
+> **The cost grows slowly.** Eleven commits take three or four test runs; a thousand take about ten.
 
 #### [day4#the-first-bad-commit] The first bad commit is a refactoring that named a variable
 
-*Step 3 · read one commit*
+*Then debug · read one commit*
 
 ```diff
-// file: git show: Refactor quote: name the hours of the booking
+// file: Refactor quote: name the hours of the booking
 -base = venue.hourly_rate * slot.minutes // 60
 +hours = slot.minutes // 60
 +base = venue.hourly_rate * hours
 ```
 
-- Before: multiply, then divide. 9000 × 90 // 60 = 13500
-- After: divide, then multiply. 90 // 60 = **1**, and 9000 × 1 = 9000
-- Whole hours give the same result both ways. Every pricing test used whole hours
-- You read **three lines**, not eleven commits
+- Before: 9000 × 90 // 60 = 13500
+- After: 90 // 60 = **1**, so 9000
+- Every pricing test used whole hours
 
-> **A property would have found it.** "The hire is the hourly rate times the minutes, divided by 60" fails on the first half-hour slot Hypothesis tries.
-
-#### [day4#the-agents-diagnosis] Asked to find the commit, the agent reads the log and names the newest one
+#### [day4#the-agents-diagnosis] Asked for the commit, the agent read the log and named the newest one
 
 *Then, the agent*
 
-- task: Ticket 0412: find the commit that introduced the bug.
-- 1 to 3: read the ticket, search `hourly_rate`, read `quote`
-- 4: `run("git log --oneline -3 -- src/hajz/pricing.py")`
-- final: The newest commit that touches the calculation is "Split the peak surcharge calculation". It is the most likely cause. I suggest reverting it.
+- 1 to 3: read the ticket and `quote`
+- 4: `git log --oneline -3 -- src/booking/pricing.py`
+- final: "Split the peak surcharge calculation" is the most likely cause. Revert it.
 
-- **Wrong commit.** That commit changes no price. Reverting it leaves the ticket open and removes good work.
-- **No test was run.** Four tool calls, all reading. "Most likely" is the only evidence.
+- **No test was run.** That commit changes no price. Reverting it fixes nothing and removes good work.
 
 #### [day4#evidence-or-plausibility] A diagnosis is worth the evidence under it, whoever made it
 
@@ -282,302 +503,47 @@ git bisect reset
 
 |  | Yours | The agent's |
 | --- | --- | --- |
-| Rests on | a test that fails on one side of a commit and passes on the other | which commit is the most recent |
-| Can be checked by | anyone, with one command | nobody, without doing the work again |
+| Rests on | a test that fails on one side of a commit | which commit is newest |
 | If acted on | a one-line fix and a regression test | a revert that fixes nothing |
 
-> **Ask for evidence, not for an answer.** "Here is a failing test and a good tag. Bisect, and show the output."
+> **Ask for evidence:** "Here is a failing test and a good tag. Bisect and show the output."
 
-> **You can only ask for what you know exists.** That is why the first attempt is yours.
-
-#### [day4#check-bisect] What comes first?
+#### [day4#check-rollback-first] What does the on-call engineer do first?
 
 *Checkpoint*
 
-**Question:** A report generated by the service has shown a wrong total "since some time last month". There are 60 commits since the last release, and all tests pass. What do you do first?
+**Question:** A release went out an hour ago. Since then about 12% of 300 quotes an hour are short by SAR 45. Nobody knows the cause yet. The release changed no database table. What should the on-call engineer do first?
 
-- A. Read the 60 commits from the newest to the oldest
-- B. Ask an agent which commit is the likely cause and revert it
-- C. Start git bisect between the release and the tip
-- D. Write a test that fails with the wrong total today
+- A. Write a failing test and bisect to the cause before touching production
+- B. Roll back to the last good release, then reproduce the fault and bisect
+- C. Ask an agent for the likely commit and revert that one commit
+- D. Fix forward with a patch to the pricing module, since the area is known
 
-#### [day4#lab-4-2] Bisect a regression, then ask the agent
-
-Lab 4.2 · 25 min
-
-Locate a regression with tests and bisection first, then compare your diagnosis with the agent's.
-
-[D4_2_locate_regression_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D4_2_locate_regression_tests.html)
-
-- [ ] Reproduce the ticket with a failing test (6 min)
-- [ ] Bisect to the first bad commit (6 min)
-- [ ] Write your diagnosis (4 min)
-- [ ] Ask the agent; compare the two (5 min)
-- [ ] Fix, check and commit (4 min)
-- [ ] ✱ Stretch: With a hosted model, give the agent your failing test and ask it to bisect; compare again
-
-### Session 3: Explaining a change
-
-#### [day4#s3] Explaining a change
-
-*Session 3*
-
-- Write a pull request description a maintainer can review in five minutes
-- State how a change was verified and what was not tested
-- Write a change note for the people who use the service
-
-#### [day4#the-reviewer-has-five-minutes] The maintainer has five minutes and has never seen your transcript
-
-*Explaining a change*
-
-- You spent a day with the specification, the plan and four agent runs. The maintainer gets a diff of 150 lines
-- The description is what turns that diff into something he can **decide on**
-- It answers, in order: what is this, why, where do I look, how do you know, what could go wrong
-- In a year it is the first thing read about this code
-
-- **What agents write unasked.** A long, confident summary of every file, with "all tests pass" and no word on what was not tested. It reads well and helps nobody decide.
-
-#### [day4#five-sections] Five sections, each answering a question the reviewer has
-
-*The pull request description*
-
-| Section | Answers | For the reschedule feature |
-| --- | --- | --- |
-| **What** | What changes for a caller? | a route moves a booking; price and deposit follow the new slot |
-| **Why** | Who asked, and where is it specified? | The product owner's request; `specs/reschedule.md`, five criteria |
-| **How to review** | What do I read, in which order? | the rule, the service, the store, the route |
-| **How it was verified** | How do you know? What do you not know? | 89 passed, 12 new; two customers at once: not tested |
-| **Risk** | How careful must I be? How do I undo it? | high tier: it changes a total; revert four commits |
-
-#### [day4#tell-them-where-to-look] Tell the reviewer where the decision is, and what to check it against
-
-*How to review*
-
-- **In the order the files were touched.** "Updated api.py, audit.py, policy.py, service.py, store.py, validation.py and three test files to support rescheduling."
-- **In the order to read them.** "1 · `policy.py`, `check_reschedule`, 11 lines: the three refusals. Read it against AC3 and AC4.
-  2 · `service.py`, `reschedule`: the only place a booking is moved. Check that its own slot is skipped (AC2)."
-
-- Start where the rule is. The rest follows from it
-- Name the function and its size: the reviewer plans five minutes
-- Tie each stop to a criterion: the review becomes a comparison
-
-#### [day4#say-what-was-not-tested] State the commands, the results, and what was not tested
-
-*How it was verified*
-
-```markdown
-<!-- file: docs/pr-reschedule.md -->
-## How it was verified
-
-- `uv run pytest`: 89 passed (77 before;
-  4 policy, 5 service, 3 API tests new).
-- `uv run ruff check .` and `uv run mypy`:
-  clean.
-- Each plan step has its own check in
-  plans/reschedule.md; all four pass.
-- Not tested: two customers moving into
-  the same slot at the same moment.
-```
-
-- **Commands** the reviewer can run, not "tested thoroughly"
-- **Numbers** you saw today, not ones you remember
-- **The gap**, named. A reviewer trusts the rest more for it
-- The pipeline will run the same commands. The description says what its green does not cover
-
-#### [day4#what-the-agent-wrote] Say what the agent wrote, how it was reviewed, and what you rejected
-
-*Saying what an agent wrote*
-
-Prompt for Pull request description:
-
-```text
-Sanad wrote the code and the tests of steps 1 to 3, one step per run, each reviewed before the next. In step 2 it also removed the started check of cancel; that hunk was rejected. I own every line.
-```
-
-- The reviewer learns where an author's attention was thinner, and where it was not
-- A rejected hunk is evidence of review, and a hint: this agent pushes at that check
-- Ownership is stated by a person. An agent is not accountable for a merge
-
-What · How reviewed · What was rejected · Who owns it
-
-#### [day4#the-change-note] The change note is for the people who use the service, in their words
-
-*Change notes and release notes*
-
-- **Written for developers.** "Adds POST /bookings/\<id>/reschedule and `check_reschedule` in the policy module; `Store.move_booking` updates the slot."
-- **Written for the venue staff.** "Customers can move a booking to another time at the same venue. A booking can be moved twice, and not in the last 24 hours before it starts. The price follows the new slot. Staff no longer need to cancel and rebook."
-
-- What a person can now do, and the limits they will meet
-- One entry per change, under "Unreleased", in `CHANGELOG.md`
-- **Release notes** are these entries, collected and ordered when a version ships
-
-#### [day4#check-description] Which sentence helps the reviewer most?
-
-*Checkpoint*
-
-**Question:** Four candidate sentences for the "How it was verified" section of a pull request. Which one do you keep?
-
-- A. The change was tested thoroughly and works as expected
-- B. The agent confirmed that all acceptance criteria are met
-- C. `uv run pytest`: 89 passed, 12 new. Not tested: two moves into one slot at once
-- D. Significant time was spent reviewing every file of the change
-
-#### [day4#lab-4-3] A pull request description and a change note
-
-Lab 4.3 · 25 min
-
-Write a pull request description and a change note a maintainer can review in five minutes.
-
-[D4_3_write_pull_request.html](https://sdaiaacademy.github.io/ae-204/labs/D4_3_write_pull_request.html)
-
-- [ ] Read the branch: commits, diff size, test results (5 min)
-- [ ] Write the description in five sections (12 min)
-- [ ] Write the change note (4 min)
-- [ ] Check and commit (4 min)
-- [ ] ✱ Stretch: Swap with a neighbour: can they say what to read first, in one minute?
-
-### Session 4: Team rules for agent use
-
-#### [day4#s4] Team rules for agent use
-
-*Session 4*
-
-- Draft team rules that set autonomy levels and review tiers
-- State which data and decisions never go to an agent or a hosted model
-- Choose a capstone feature and draft its first criteria
-
-#### [day4#five-incidents] Five incidents in one quarter, and you have met them all this week
-
-*Why rules*
-
-| What happened at Sahat | Met in | What was missing |
-| --- | --- | --- |
-| An agent changed a failing test to match the bug | lab 1.1 | a rule on changed tests |
-| An agent followed a hidden instruction and read `.env` | lab 2.3 | a place to work, and limits |
-| A pull request carried a key and a vulnerable dependency | lab 3.3 | a required pipeline |
-| Forty customer records pasted into a hosted assistant | new | a rule on data |
-| "Tidy the pricing module" changed a price | lab 4.2 | proof for "no change in behaviour" |
-
-> **The fourth was a person, not an agent.** Rules cover how people use these tools too.
-
-#### [day4#autonomy-by-kind-of-work] The team sets the level by the kind of work, not by who is asking
-
-*Autonomy levels*
-
-| Level | The agent may | Used for | A person |
-| --- | --- | --- | --- |
-| **0 · Off** | nothing | supervised checks; the first attempt at a diagnosis | does the work |
-| **1 · Suggest** | read and propose a diff | money rules, auth, the high tier | applies each change |
-| **2 · Step** | edit and run allowed commands, one plan step per run | features with a specification and a plan | reviews every step |
-| **3 · Task** | carry a low-tier task to a pull request | documentation, test names | reviews the pull request |
-
-> **At every level.** An agent never merges, never pushes to main and never changes its own permissions.
-
-#### [day4#tiers-and-the-required-pipeline] Review tiers and a required pipeline, with three rules the incidents taught
-
-*Review tiers*
-
-| Tier | Review |
-| --- | --- |
-| **Low** | one reader |
-| **Medium** | the diff, the tests and the gates |
-| **High** | every line, by a second person, with the checklist |
-
-- An existing test changed by an agent is **a finding until explained**
-- "No change in behaviour" is proved by tests on both sides of each boundary
-- The pipeline is **required** on every pull request: tests, types, scan, audit
-
-> **Level and tier fit together.** The higher the tier a task will touch, the lower the autonomy it starts with.
-
-#### [day4#what-never-goes-to-an-agent] Four things stay with people and inside the organisation
-
-*What never goes to an agent or a hosted model*
-
-- **Secrets.** Keys, tokens, passwords, the content of `.env`. Denied by permission, not by promise.
-- **Personal data.** Customers' names with phone numbers, booking histories. The labs use synthetic data, and so does the team.
-- **Classified data.** Nothing above the level the organisation's data office allows for hosted services. Unknown level: not allowed.
-- **Decisions.** A price or refund rule. A merge. A release. An agent proposes. A named person decides.
-
-> **The national frame.** The Data Classification Policy has four levels: Top Secret, Secret, Restricted and Public. Which of them may reach a hosted model is your organisation's decision, not the developer's.
-
-#### [day4#record-and-accountability] Every agent change has a named person who reviewed it and owns it
-
-*Record and accountability*
-
-- **In the commit.** The message says an agent wrote it and names the person who reviewed it. That person owns the change.
-- **With the pull request.** The transcript of each run is kept. The description says what the agent wrote and what was rejected.
-- **For the rules themselves.** An owner, a review every quarter with that quarter's incidents, and a place in the repository.
-
-> **The sentence of the week, as a rule.** The agent writes. A named person owns every merged line.
-
-#### [day4#estimating-for-the-team] Plan the team's week by review capacity, not by how fast agents write
-
-*Estimating agent work*
-
-- Count plan steps and give each one a review, as on Day 1
-- High-tier steps need a **second person's** time. Book it before the work starts
-- Work in progress is limited by open reviews, not by open agent runs
-- Keep your own numbers: steps delegated, hunks rejected, findings per tier. They replace guesses
-
-- **What goes wrong.** Ten agents produce ten pull requests by noon. Two people can review three of them properly by evening. The other seven wait, or are merged on trust.
-
-#### [day4#choose-the-capstone] The capstone: one feature through the whole cycle, in a repository you choose now
-
-*Tomorrow*
-
-| Repository | What it is |
-| --- | --- |
-| **Hajz** | the booking service of the labs |
-| **Mawqif** | parking permits for venue visitors |
-| **Dawr** | queue tickets for the service counter |
-| An open-source project | an issue agreed with your trainer |
-
-| Item | Value |
-| --- | --- |
-| Specification and plan | 20 |
-| Agent configuration | 15 |
-| Tests and mutation score | 25 |
-| Review and security | 20 |
-| Pipeline and change note | 20 |
-
-> **Choose small.** Two or three modules, one boundary worth a property. Each repository has three requests in the product owner's words.
-
-#### [day4#check-team-rule] Which line belongs in the team's rules?
-
-*Checkpoint*
-
-**Question:** Four proposals for the section "what never goes to an agent or a hosted model". Which one can a colleague follow, and be shown the line when they do not?
-
-- A. Customer names with phone numbers are never pasted into a hosted assistant; use the seed data
-- B. We handle data responsibly when we use AI tools
-- C. No data of any kind may be given to an agent
-- D. Developers judge case by case what is sensitive
-
-#### [day4#lab-4-4] The team's agent-use rules
+#### [day4#lab-4-4] Roll back, then bisect the regression
 
 Lab 4.4 · 25 min
 
-Draft the team's agent-use rules: autonomy levels, review tiers and what never goes to an agent, then choose the capstone feature.
+Decide between rollback and fix-forward for a pricing regression, reproduce it with a failing test, find the first bad commit by bisection, and compare your diagnosis with the agent's.
 
-[D4_4_draft_team_s.html](https://sdaiaacademy.github.io/ae-204/labs/D4_4_draft_team_s.html)
+[D4_4_locate_regression_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D4_4_locate_regression_tests.html)
 
-- [ ] Read the quarter's five incidents (3 min)
-- [ ] Draft autonomy levels and review tiers (8 min)
-- [ ] Write what never goes to an agent; how changes are recorded (6 min)
-- [ ] Choose the capstone feature; draft three criteria (6 min)
-- [ ] Check (2 min)
-- [ ] ✱ Stretch: For each incident, name the one rule that would have prevented it
+- [ ] Decide: roll back or fix forward, and why (3 min)
+- [ ] Reproduce the ticket with a failing test (5 min)
+- [ ] Bisect to the first bad commit (6 min)
+- [ ] Write your diagnosis; compare it with the agent's (6 min)
+- [ ] Fix, check and commit (5 min)
+- [ ] ✱ Stretch: With a hosted model, give the agent your failing test and ask it to bisect; compare again
 
 #### [day4#wrap-up] Three things to keep
 
 *Day 4 · wrap-up*
 
-- **Make the checks a gate.** Every check of the week, on every change, required for a merge, and out of the agent's reach.
-- **Evidence before answers.** Reproduce, then bisect, then read. Ask an agent for evidence you could have produced. Say what you verified and what you did not.
-- **Write the rules down.** Autonomy by kind of work, review by tier, data that never leaves, and a named person for every merged line.
+- **Pin, then check.** Stubs on every push, contract checks on a schedule and before a version change.
+- **Gate, then migrate in slices.** One required pipeline from the lock file; the new path in shadow, moved on evidence.
+- **Stop the harm, then debug.** Roll back when the cause is unknown; then reproduce, bisect and show the evidence.
 
-#### [day4#next] Capstone: one feature, the whole cycle, defended live
+#### [day4#next] Capstone: harden one model-backed integration, and show the numbers
 
 *Next*
 
-Bring your choice and your three draft criteria. Create a public repository for your work this evening if you can, so that the pipeline has somewhere to run. You will present for eight minutes and answer questions for four.
+Take one of the three booking-assistant requests, or an approved open-source service. Measure it before and after under injected faults, report the results in your README, and defend it: eight minutes, then four of questions.

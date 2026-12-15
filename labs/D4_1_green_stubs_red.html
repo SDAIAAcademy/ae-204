@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4.1 · Green on stubs, red on the hosted model · Software Engineering and Integration for AI Services</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.4">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D4_1_green_stubs_red.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day4.html#lab-4-1">Back to the slides</a></nav></div>
+<span class="tag">Lab 4.1</span>
+<h1>Green on stubs, red on the hosted model</h1>
+<p>Run the stub tests, write a contract check that calls the hosted model, watch it fail on the provider's new version, then pin the version and refresh the recorded answers.</p>
+<div class="meta"><span>25 minutes</span><span>Day 4</span><span>Session 1: Stubs and contract checks against the hosted model</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="4.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The booking assistant's tests run on stubs: replies of the hosted model recorded once. They are green. Overnight the provider moved its "latest" alias to a new model version. Write a contract check that calls the hosted model, watch it fail where the stubs cannot, then pin the version and refresh the recordings from it.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/4.1</code>: the booking assistant, the stub tests in <code>tests/assist/</code> with their recordings, and a fixture in <code>tests/contract/conftest.py</code> that starts the hosted model as its provider runs it today</li>
+    <li>In this course the hosted model is the stand-in: it runs on your machine and needs no key. In production a contract check calls the provider, with a key from the pipeline's secrets</li>
+    <li>AI policy: full. An agent may draft the check; the list of what it asserts is yours</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run the stub tests <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 4.1
+uv run pytest
+cat assist.json
+head -12 tests/assist/recordings.json</code></pre>
+    <p>All tests pass. Read <code>tests/assist/conftest.py</code>: the stub answers from <code>recordings.json</code>. Which model version were the recordings made from, and which version does <code>assist.json</code> ask for in production?</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the contract check <span class="min">8 min</span></h3>
+    <p>Create <code>tests/contract/test_hosted_model.py</code>. It asks the hosted model the four requests of <code>tests/assist/recordings.json</code>, with the version from <code>assist.json</code> unless the variable <code>BOOKING_CONTRACT_MODEL</code> names another, and asserts what <code>extract.py</code> relies on in each answer. The frame:</p>
+    <pre class="code" data-file="tests/contract/test_hosted_model.py"><code class="language-python">import json
+import os
+from pathlib import Path
+
+import pytest
+
+from booking.assist import settings
+from booking.assist.client import ModelClient
+from booking.assist.extract import content_of, messages_for
+from booking.assist.schema import KEYS
+
+pytestmark = pytest.mark.contract
+ROOT = Path(__file__).resolve().parents[2]
+MODEL = os.environ.get("BOOKING_CONTRACT_MODEL") or settings.load(ROOT / "assist.json").model
+CASES = ...  # the four request texts in tests/assist/recordings.json
+
+
+@pytest.mark.parametrize("text", CASES)
+def test_the_hosted_model_keeps_the_contract(hosted, text):
+    reply = ModelClient(hosted.url, model=MODEL).chat(messages_for(text))
+    ...  # your assertions</code></pre>
+    <p>Assert the shape, not the wording: the version that answered is the version asked for; the answer finished; the content parses as JSON as it stands, with no code fence to strip; it has exactly the six keys of <code>KEYS</code>; the venue and the date have their formats; the hour, the hours and the attendees are whole numbers. Then run both kinds of test:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest
+uv run pytest -m contract</code></pre>
+    <p>The plain run skips the contract check. The second run calls the hosted model. Read why each case fails.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run it against the new model version <span class="min">4 min</span></h3>
+    <p>Name a version explicitly, first the one the recordings came from, then the provider's newest:</p>
+    <pre class="code" data-file="terminal (bash)"><code class="language-bash">BOOKING_CONTRACT_MODEL=m-2026-09 uv run pytest -m contract
+BOOKING_CONTRACT_MODEL=m-2026-11 uv run pytest -m contract</code></pre>
+    <pre class="code" data-file="terminal (PowerShell)"><code class="language-powershell">$env:BOOKING_CONTRACT_MODEL="m-2026-11"; uv run pytest -m contract
+Remove-Item Env:BOOKING_CONTRACT_MODEL</code></pre>
+    <p>Which assertions fail for m-2026-11? Write down the two changes in its answers. In PowerShell, remove the variable before you go on: while it is set, every <code>uv run pytest</code> runs the contract check against that version.</p>
+  </div>
+
+  <div class="step">
+    <h3>Pin the version; refresh the recordings <span class="min">6 min</span></h3>
+    <p>In <code>assist.json</code>, replace <code>"latest"</code> with the version the code was built for. Then record the stubs again from the pinned version and run everything:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest -m contract
+uv run python tools/record.py
+git diff --stat
+uv run pytest</code></pre>
+    <p>Create <code>notes/4.1-contract.md</code>: what m-2026-11 changed and what it would have done to the review queue, the version you pinned, what must be true before the pin moves to m-2026-11, and when the contract check runs.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">git add -A
+git commit -m "Pin the model version; add a contract check against the hosted model"
+uv run ../lab.py check 4.1</code></pre>
+    <p>The check runs your contract check for the pinned version, where it must pass, and for m-2026-11, where it must fail.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write the change that lets the service accept the new version: <code>extract.py</code> strips a code fence, and you decide whether hours written as text may become a number or must go to repair. Then write the contract result that must come first: the check passing for both m-2026-09 and m-2026-11, before anyone moves the pin. Leave the pin where it is.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>The stub tests stayed green the whole time. What in production would have told you that the model had changed?</li>
+    <li>Why does the contract check not run on every push, and what should it report when the provider cannot be reached?</li>
+    <li>Had you refreshed the recordings while <code>assist.json</code> still said "latest", what would the stub tests have said?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>At the start <code>uv run pytest</code> gives 80 passed (77 of the base service and 3 stub tests). With the contract check in place the plain run gives 80 passed and 4 skipped. <code>uv run pytest -m contract</code> fails 4 of 4 while <code>assist.json</code> says "latest": the answers come from m-2026-11 (the reference check also refuses the alias itself). With <code>BOOKING_CONTRACT_MODEL=m-2026-09</code> it passes 4 of 4; with m-2026-11 it fails 4 of 4: the JSON is wrapped in a code fence and hours is text ("4"). After the pin, the contract check passes and <code>tools/record.py</code> writes the same four replies again, so <code>git diff</code> shows no change. Recorded from "latest" instead, the replies come fenced and two of the three stub tests fail.</p>
+    <p>Common errors: asserting exact values (they pass on the stand-in and break on a real model that reads a request a little differently); writing the pin into the code instead of <code>assist.json</code>; choosing request texts other than the four recorded ones (some requests get a planted mistake in m-2026-09 too, which belongs to validation, lab 2.2, not to the contract); leaving <code>BOOKING_CONTRACT_MODEL</code> set in PowerShell, which makes the check's own run fail. Reference: <code>labs/solutions/files/4.1-test_hosted_model.py</code> and <code>4.1-contract.md</code>; solution: <code>labs/solutions/S4_1.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D3_4_rotate_key_without.html" rel="prev">← Previous lab</a><a href="D4_2_build_pipeline_tests.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering and Integration for AI Services<br><span class="muted">Course version 2027.2.0 · engine 1.0.4 · built 2026-12-15 · commit c00b520</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-15T10:49:56Z","version":"2027.2.0","commit":"c00b520"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering and Integration for AI Services","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"4.1","title":"Green on stubs, red on the hosted model","summary":"Run the stub tests, write a contract check that calls the hosted model, watch it fail on the provider's new version, then pin the version and refresh the recorded answers.","minutes":25,"day":4,"unit":"Day 4","session":1,"deck":"../slides/day4.html#lab-4-1","prev":"D3_4_rotate_key_without.html","next":"D4_2_build_pipeline_tests.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

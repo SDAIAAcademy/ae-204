@@ -1,29 +1,34 @@
-"""Solution of lab 1.4: the specification as a plan of small steps, each with a check.
-
-It then proves the plan: on the branch where the feature is built (the start of lab 4.3),
-every step's check command runs and passes.
-"""
+"""Solution of lab 1.4: scan the change and the dependencies, fix the vulnerability, the secret and the pin."""
 
 import re
 
-from common import KIT, commit, finish, put, sh, workspace
-
-plan = (KIT / "overlay/plan-reschedule/plans/reschedule.md").read_text(encoding="utf-8")
+from common import commit, edit, features, finish, put, reference, sh, workspace
 
 repo = workspace("1.4")
-put(repo, "plans/reschedule.md", plan)
-commit(repo, "Plan moving a booking in four steps")
+assert "79 passed" in sh("uv run pytest", repo), "the vulnerable change arrives with green tests"
+
+scan = sh("uv run bandit -r src -q", repo, fails=True)
+found = re.findall(r"Issue: \[(B\d+):", scan)
+assert sorted(found) == ["B105", "B404", "B602"], found
+print("bandit:", ", ".join(sorted(found)), "| B602 is the shell with a label a caller sends; B105 the token")
+
+audit = sh("uv run pip-audit -r requirements.txt", repo, fails=True)
+advisories = sorted(set(re.findall(r"jinja2\s+3\.1\.2\s+(\S+)\s+(\S+)", audit)))
+assert advisories and max(fix for _, fix in advisories) == "3.1.6", audit
+print(f"pip-audit: jinja2 3.1.2 has {len(advisories)} known vulnerabilities; the last is fixed in 3.1.6")
+
+licences = sh("uv run --with pip-licenses pip-licenses --packages Jinja2 MarkupSafe", repo)
+rows = [line.split() for line in licences.splitlines() if line.split()[:1] in (["Jinja2"], ["MarkupSafe"])]
+assert len(rows) == 2 and all("BSD" in " ".join(row[2:]) for row in rows), licences
+print("pip-licenses: Jinja2 and MarkupSafe are under BSD licences")
+
+edit(repo, features.ARCHIVE_FIX)
+edit(repo, features.JINJA_FIX)
+edit(repo, features.JINJA_LOCK)  # what `uv lock` writes; kept as edits so the solution needs no network
+sh("uv lock --check", repo)  # the edited lock file is what uv would write
+sh("uv run bandit -r src -q", repo)  # exit code 0: nothing to report
+assert "No known vulnerabilities found" in sh("uv run pip-audit -r requirements.txt", repo)
+assert "79 passed" in sh("uv run pytest", repo)
+put(repo, "notes/1.4-findings.md", reference("1.4-findings.md"))
+commit(repo, "Archive without a shell or a token in the code; update Jinja2")
 finish(repo, "1.4")
-
-built = workspace("4.3")
-checks = re.findall(r"Check: `([^`]+)`", plan)
-assert len(checks) == 4
-for command in checks:
-    output = sh(command, built)
-    print(f"{command}\n    {output.splitlines()[-1] if 'pytest' in command.split('&&')[-1] else 'passes'}")
-assert "4 passed" in sh(checks[0], built) and "5 passed" in sh(checks[1], built) and "3 passed" in sh(checks[2], built)
-print("PASS  every check of the reference plan runs on the finished feature")
-
-import shutil  # noqa: E402
-
-shutil.rmtree(built.parent, ignore_errors=True)

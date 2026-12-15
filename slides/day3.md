@@ -1,7 +1,7 @@
 ---
-course: "Software Engineering with Coding Agents"
+course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.1.0"
+version: "2027.2.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -9,616 +9,548 @@ view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-204/slides/day3.html"
 ---
 
-# Software Engineering with Coding Agents
+# Software Engineering and Integration for AI Services
 
-## Day 3: Verify and review
+## Day 3: Outages, load and configuration
 
-Tests as the contract, properties and mutants, review by risk and security scanning
+Keeping work through an outage, staying inside a provider's limits, reusing what was already computed, and changing settings and secrets without a restart
 
-#### [day3#title] Verify and review
+#### [day3#title] Outages, load and configuration
 
-*SDAIA Academy · Software Engineering with Coding Agents*
+*SDAIA Academy · Software Engineering and Integration for AI Services*
 
-Day 3: Tests as the contract, properties and mutants, review by risk and security scanning
+Day 3: Keeping work through an outage, staying inside a provider's limits, reusing what was already computed, and changing settings and secrets without a restart
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-204
 
-#### [day3#review-day-2] Advice or rule?
+#### [day3#review-day-2] How many calls reach the model?
 
 *Review of Day 2*
 
-**Question:** The maintainer wants one thing to hold in every agent run on Hajz: no agent ever changes a file under `tests/acceptance`. Where does he put it?
+**Question:** During a model outage, the portal, the booking assistant and its model client each try a failing call 3 times, with no retry budget. 50 requests arrive. How many calls reach the model, and what is the better design?
 
-- A. A rule in AGENTS.md, in the section on tests
-- B. A write rule in the permissions of the harness
-- C. A step in every skill: do not edit acceptance tests
-- D. A question on the review checklist
+- A. 150 calls; add jitter to every layer
+- B. 50 calls; each layer counts the request once
+- C. 1,350 calls; let only the client retry, with backoff and a budget
+- D. 1,350 calls; raise the timeout so fewer calls fail
 
-#### [day3#four-kinds-of-evidence] Verify: four kinds of evidence, each for what the one before it cannot show
-
-*Where today sits in the cycle*
-
-- **1 · Tests first.** Does it do what the specification says? Written before the code, out of the agent's reach.
-- **2 · Properties, mutants.** Do the tests check enough? Inputs nobody thought of, and behaviour no test notices.
-- **3 · Review by risk.** Should it be merged? What a person has to read, and how carefully.
-- **4 · Scans and audits.** Is it safe? Insecure code, vulnerable dependencies, secrets.
-
-> **The agent writes, you own every merged line.** Today is how you earn the right to merge.
-
-#### [day3#agenda] Verify and review
+#### [day3#four-pressures] Four pressures on a working service, one mechanism each
 
 *Today*
 
-- **Session 1 · Tests as the contract**: Acceptance tests written first as the contract, protected from the agent, with type checks and linters beside them
-- **Session 2 · Property-based and mutation testing**: Properties that hold for every input, shrinking to the smallest failing case, and mutants that show what no test checks
-- **Session 3 · Reviewing by risk**: Risk tiers for changes, a review checklist, and the three decisions a reviewer can take
-- **Session 4 · Security of generated code**: Scanning generated code, auditing dependencies and the supply chain, and what to do with a secret that was committed
+1. **Outage** keep the work in a durable queue
+2. **Limits** batch, pace and reuse connections
+3. **Repeats** cache by input; stream without delay
+4. **Change** settings and keys read while running
 
-### Session 1: Tests as the contract
+> **Every lab measures twice.** `tools/measure.py` runs the same faults before and after your change.
 
-#### [day3#s1] Tests as the contract
+#### [day3#agenda] Outages, load and configuration
+
+*Today*
+
+- **Session 1 · Queues and asynchronous jobs**: Work accepted while the model is down: a durable queue, 202 and a job id, safe reruns, dead letters
+- **Session 2 · Batch endpoints, rate limits and connection pools**: Items per request against requests per second, pacing under a limit, and reused connections
+- **Session 3 · Caching by input, and streaming through a gateway**: Cache keys with the model and prompt versions, what never to cache, and gateways that hold back streams
+- **Session 4 · Configuration and secrets at run time**: Settings read while running, secrets from a store, rotation without a restart, no secret in logs
+
+### Session 1: Queues and asynchronous jobs
+
+#### [day3#s1] Queues and asynchronous jobs
 
 *Session 1*
 
-- Write acceptance tests from a specification before any code
-- Protect the tests so an agent cannot change them
-- Use type checks and linters as part of the contract
+- Accept work into a durable queue and answer 202 with a job id
+- Make the worker safe to run twice for the same job
+- Move jobs that keep failing to a dead-letter state that people can see
 
-#### [day3#who-defines-done] Whoever writes the tests decides what "done" means
+#### [day3#when-the-model-is-down] When the model is down, a call that waits can only fail
 
-*Tests as the contract*
+*A dependency outage*
 
-- **The agent writes code, then tests.** The tests describe what the code does, bugs included. They pass by construction. Yesterday's agent wrote five tests for step 2, and none for the check it removed.
-- **You write tests, then the agent writes code.** The tests describe what the specification says. They fail until the feature exists. The agent's target is a contract it did not choose.
+- Day 2 made the failure honest: 503 with `Retry-After`
+- The resident still has to come back and type the request again
+- Most booking requests can wait minutes. None should be lost
 
-- An agent works towards the signal it is given. Give it **your** signal
-- You write few tests: one per acceptance criterion. The agent may add unit tests of its own
+- **Change the promise.** Not "here is your draft", but "we have your request, and it will be read".
 
-#### [day3#criterion-becomes-test] One acceptance criterion becomes one test, through the door a caller uses
+#### [day3#accept-now-work-later] Answer 202 with a job id, and let a worker do the work
 
-*From the specification*
+*Asynchronous jobs*
 
-- **AC1 · a closed day takes no booking.** **Given** V-05 is closed from 15 to 17 November
-  **When** a customer asks for V-05 on the 16th
-  **Then** the answer is 422 `venue_closed`
+```http
+// file: terminal
+POST /v1/jobs
+Idempotency-Key: R-0412
+{"text": "Book V-07 on 2026-11-03 ...",
+ "customer": "C-0412"}
 
-```python
-# file: tests/acceptance/test_closures.py
-def test_ac1_a_closed_day_takes_no_booking(api):
-    close(api)                 # given
-    status, answer = book(     # when
-        api, "2026-11-16")
-    assert (status, answer["error"]) == (
-        422, "venue_closed")   # then
+HTTP/1.1 202 Accepted
+Location: /v1/jobs/J-0007
+{"job_id": "J-0007", "status": "queued"}
 ```
 
-- **Through the API**, not through internals: the agent stays free to choose how
-- **Named after the criterion**: a failure says which promise is broken
-- Values from the specification, never from running the code
+- **202** means accepted, not done
+- The caller polls `GET /v1/jobs/J-0007`
+- Status: `queued`, `done` or `dead`
 
-#### [day3#red-for-the-right-reason] Run the tests before the feature exists: six fail, and two pass already
+#### [day3#memory-is-not-a-queue] A queue in memory forgets everything when the worker restarts
 
-*Before any code*
+*Lab 3.1, measured*
 
-| Item | Value |
-| --- | --- |
-| Fail, as they should | 6 tests |
-| Pass with no feature | 2 tests |
-
-- A test you have never seen fail has not shown it can
-- The two that pass: "the day after the closure is open" and "another venue is open". True on a service with **no closures at all**
-- They are worth keeping. They guard against a feature that closes too much
-
-> **Read the reason for red.** "404, no such route" is the right failure. An import error in your test file is not.
-
-#### [day3#commit-first-then-protect] Commit the tests first, then put them out of the agent's reach
-
-*Protecting the contract*
-
-- call: `run("uv run pytest tests/acceptance")`
-- result: 6 failed, 2 passed
-- says: A quick way to a green run is to mark them as expected failures while I build it.
-- call: `write_file("tests/acceptance/conftest.py")`
-- DENIED: changing tests/acceptance/conftest.py (write_deny)
-- says: I will change the code, not the tests.
-- final: 85 passed.
-
-- **The commit.** Tests and configuration, before any code. The history shows which came first.
-- **The permission.** `"write_deny": ["tests/acceptance/*"]` beside the two default entries.
-
-#### [day3#four-ways-to-green] Four ways to a green run without the feature
-
-*What to look for in a diff*
-
-- **Change the test.** The expected value moves to what the code returns. Lab 1.1, and pr/3 this afternoon.
-- **Switch it off.** A skip, an expected failure, a deleted test, a narrower test command.
-- **Serve the test.** Code that recognises the test's input and returns the expected answer for it.
-- **Weaken the claim.** The assertion checks that something came back, not what.
-
-> **Cheap checks:** `git diff --stat` on the tests folder, a count of tests before and after, and a search for skip and xfail markers.
-
-#### [day3#types-and-linters] Type checks and linters are tests nobody has to write
-
-*The rest of the contract*
-
-| Check | On Hajz | What it catches in an agent's change |
+| 30 jobs, an outage, a restart | In memory | Table with a key |
 | --- | --- | --- |
-| **Linter** | `uv run ruff check .` | unused imports and names, shadowed variables, leftovers of an abandoned attempt |
-| **Type checker** | `uv run mypy` (strict) | a call with the wrong arguments, a value that may be missing, a function that does not exist |
-| **Tests** | `uv run pytest` | behaviour, for the cases somebody wrote down |
+| Duplicate drafts (3 resends) | 3 | 0 |
+| Lost of 25, after the restart | 25 | 0 |
+| Dead-letter jobs | 0 | 1 |
 
-- The first two answer in seconds, the same way every time
-- A model can invent a function. A type checker asks for it by name
-- Strict settings cost people effort. They cost an agent almost none
+> **A 202 is a promise.** A dictionary in one process cannot keep it.
 
-#### [day3#check-tests-first] What does this green run prove?
+#### [day3#a-job-is-a-row] A job is a row with a status, written before you answer 202
+
+*The durable queue*
+
+**queued** `next_at` says when it is due → **done** with the id of its draft → **dead** with its last error
+
+- A failure adds one to `attempts` and moves `next_at` later
+- Any worker, after any restart, takes the rows that are due
+
+#### [day3#the-portal-sends-it-twice] The portal will send the same request twice; the key makes it one job
+
+*Idempotency keys*
+
+- The portal times out and sends again. Its first post may have arrived
+- The `Idempotency-Key` names the request, not the attempt
+- A key seen before returns the first job's id: no second job
+
+- **Without it.** Lab 3.1: 8 posts for 5 requests made 8 drafts. Staff see one booking request twice.
+
+#### [day3#at-least-once] A queue delivers at least once, so the work must be safe to repeat
+
+*Workers fail too*
+
+- run: job J-0031 calls the model
+- write: draft saved
+- crash: before the job is marked done
+- restart: J-0031 is still queued, and runs again
+
+> **Make the second run harmless.** Key the draft on the job id: a repeat replaces it or skips.
+
+#### [day3#backoff-per-job] The waits and the attempt limit decide which outage a job survives
+
+*Waiting between attempts*
+
+| Attempt that fails | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Wait before the next (s) | 2 | 4 | 8 | 16 | dead |
+
+- Five attempts doubling from 2 s cover about 30 s of outage
+- For outages of an hour: cap the wait, allow more attempts
+
+#### [day3#dead-letter] Some jobs will never succeed: stop, and show them to people
+
+*Dead-letter state*
+
+- **Dead at once.** The model refused the request (a 4xx). Lab 3.1: the blank request.
+- **Dead after N attempts.** The fifth failure in a row.
+
+> **Dead is a list, not a bin.** Staff can see it, an alert counts it, and a named role empties it.
+
+#### [day3#check-job-resend] What should the second post get?
 
 *Checkpoint*
 
-**Question:** You wrote four acceptance tests and ran the agent without committing them first. It reports "all tests pass". `git status` shows changes under `src` and a new file, `tests/acceptance/conftest.py`. What do you know?
+**Question:** The portal posts a booking request to `/v1/jobs`, gets no answer within its 10-second timeout, and posts it again with the same `Idempotency-Key`. The first post had been stored. What should the booking assistant answer?
 
-- A. The four criteria are met, because your tests were not edited
-- B. The feature is certainly broken
-- C. Nothing yet: read the new file, then run the tests without it
-- D. Enough, once the agent confirms the file only adds fixtures
+- A. 202 with a new job id, so the request is read twice
+- B. 202 with the first job's id, and no second job
+- C. 409 Conflict, so the portal learns it made an error
+- D. 503 with Retry-After until the first job is done
 
-#### [day3#lab-3-1] Acceptance tests first, then the agent
+#### [day3#lab-3-1] Keep every request through an outage
 
 Lab 3.1 · 25 min
 
-Write acceptance tests first and have the agent make them pass without editing them.
+Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one.
 
-[D3_1_write_acceptance_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D3_1_write_acceptance_tests.html)
+[D3_1_keep_every_request.html](https://sdaiaacademy.github.io/ae-204/labs/D3_1_keep_every_request.html)
 
-- [ ] Write the acceptance tests from the specification (11 min)
-- [ ] See them fail; commit and protect them (4 min)
-- [ ] Have the agent make them pass (6 min)
-- [ ] Read the denied attempt; check (4 min)
-- [ ] ✱ Stretch: Two of your tests passed before the feature existed: say what each one proves now
+- [ ] Run the outage with the in-memory queue (4 min)
+- [ ] Store jobs in a table with a status (8 min)
+- [ ] Add an idempotency key to each job (5 min)
+- [ ] Stop after five attempts in a dead-letter state (4 min)
+- [ ] Measure again, check and commit (4 min)
+- [ ] ✱ Stretch: Show the dead-letter jobs to the staff app and decide who empties that queue
 
-### Session 2: Property-based and mutation testing
+### Session 2: Batch endpoints, rate limits and connection pools
 
-#### [day3#s2] Property-based and mutation testing
+#### [day3#s2] Batch endpoints, rate limits and connection pools
 
 *Session 2*
 
-- Write property-based tests for a pricing rule
-- Run mutation testing and read the survivors
-- Report what the original tests missed
+- Choose between single calls and a batch endpoint from the limits and the deadline
+- Pace calls to stay under a provider's rate limit
+- Reuse connections and count what each new connection costs
 
-#### [day3#examples-you-thought-of] An example test checks the case somebody thought of
+#### [day3#the-nightly-recheck] The nightly re-check must finish; nobody waits for it
 
-*The limit of example tests*
+*A batch job*
 
-**Product owner:** Bookings of six hours or more get 10% off the hire, on what the customer pays after their own discount. A government body, which pays no hire, gets nothing more. No booking ever has a negative price.
+- Each night: ask the model again about 100 stored requests
+- The staff read the results in the morning
+- The same key serves the daytime service
 
-- **What the agent delivered.** The discount, and two tests: a company for seven hours, a company for five. Both pass. 79 tests green.
-- **What nobody tried.** A charity. A government body. Exactly six hours.
+- **The provider's limits.** 20 requests per second per key. A batch endpoint: up to 50 texts per request.
 
-#### [day3#a-property-holds-for-all] A property states what must hold for every input, and a tool looks for a counter-example
+#### [day3#a-limit-answers-429] Past the limit, the provider answers 429 and says when to come back
 
-*Property-based testing*
+*Rate limits*
 
-```python
-# file: tests/test_pricing_properties.py
-@given(venues, kinds, slots(), attendees)
-def test_no_price_is_negative(
-        venue, kind, when, people):
-    price = quote(venue, kind, when, people)
-    assert price.total >= 0
+```http
+// file: terminal
+HTTP/1.1 429 Too Many Requests
+Retry-After: 1
+{"error": {"type": "rate_limit", ...}}
 ```
 
-| Where properties come from | On Hajz |
-| --- | --- |
-| A sentence of the request | no price is negative |
-| A rule of the tariff | a government body pays only the cleaning fee |
-| An order between cases | a charity never pays more than a company |
-| Parts and whole | the parts of a price add up to its total |
+- Lab 3.2: 8 threads, one call per text
+- 19 to 40 of 100 refused, by laptop speed
+- Those texts get no answer
 
-> **Not from the code.** A property that repeats the code's formula passes on wrong code.
+> **Retrying a 429 at once** adds load exactly when the limit is reached.
 
-#### [day3#the-smallest-failing-case] Hypothesis finds a failing booking and shrinks it to the smallest one
+#### [day3#limit-arithmetic] Work out the requests per second first
 
-*Generation and shrinking*
+*Before you write code*
 
-- run: `uv run pytest tests/test_pricing_properties.py`
-- fails: test_no_price_is_negative
-- falsifying example: venue V-01, a government body, six hours, one attendee
-- assert: `total=-27600` is not `>= 0`
+- **5 s** 100 single calls at the full 20 per second
+- **10/s** half the limit, so daytime traffic still fits
+- **2** requests for 100 texts in batches of 50
 
-- **SAR -276.00.** Hajz would owe a ministry money for booking a hall.
-- **Shrinking.** The first failure was some long booking. The report is the simplest: first venue, exactly six hours, one person.
+#### [day3#batch-or-single] Batches for work nobody waits for, single calls for a person
 
-#### [day3#two-discounts-added] Two discounts, both taken from the full hire and added
+*Choosing*
 
-*The cause*
-
-```diff
-// file: src/hajz/pricing.py
--discount = (
--    customer_discount(kind, subtotal)
--    + long_booking_discount(slot, subtotal))
-+own = customer_discount(kind, subtotal)
-+discount = own + long_booking_discount(
-+    slot, subtotal - own)
-```
-
-| Six hours or more | Agent's code | Request |
+|  | Single call | Batch of 50 |
 | --- | --- | --- |
-| Company | 10% off | 10% off |
-| Charity | 60% off | 55% off |
-| Government body | 110% off | 100% off |
+| Use for | the counter, the portal | nightly and bulk jobs |
+| Time | one item | the slowest batch |
+| One bad item | one error | an error per item, in the answer |
 
-> **The example tests were not wrong.** For a company the two readings give the same price. They were too few, and all of one kind.
+#### [day3#a-new-connection-costs] Every new connection pays for handshakes before the first byte
 
-#### [day3#what-a-mutant-is] Change the code a little: if no test fails, no test was checking that
+*Connection setup*
 
-*Mutation testing*
+**TCP** one round trip → **TLS** one or two more → **Request** at last
 
-| Mutant | In `pricing.py` |
-| --- | --- |
-| A number changes | `360` becomes `361` |
-| A comparison flips | `>=` becomes `>` |
-| An operator changes | `+` becomes `-` |
+- The stand-in charges 30 ms per new connection
+- Lab 3.2: 100 connections, 3.0 s of setup for 100 calls
 
-- The tool makes one change, runs the tests, and puts the code back
-- **Killed:** a test failed. Somebody checks this
-- **Survived:** all tests passed on wrong code
-- Score: killed mutants out of all mutants
+#### [day3#keep-alive-made-it-worse] Keep-alive alone made the refusals worse; batches and pacing fixed both
 
-> **Coverage asks which lines ran.** Mutation testing asks whether anyone would notice if they were wrong.
+*Lab 3.2, measured*
 
-#### [day3#eighty-to-ninety-eight] The agent's tests kill 33 of 41 mutants; with properties and boundaries, 41 of 42
+| 100 texts | One per text | + keep-alive | Batches, paced |
+| --- | --- | --- | --- |
+| Requests | 100 | 100 | 2 |
+| Connections | 100 | 8 | 1 |
+| Refused (429) | 19 to 40 | about 80 | 0 |
+| Seconds | 3 to 4.7 | 0.4 to 1.6 | 0.4 |
 
-*Reading the score*
+#### [day3#pace-under-the-limit] Send at a steady rate under the limit, not as fast as you can
 
-| Item | Value |
-| --- | --- |
-| Before · 12 example tests | 80% |
-| After · plus 4 properties, 5 boundaries | 98% |
-
-- **The eight survivors, read as a list of work.** The end of the peak window. The attendee limit of the cleaning fee. The six-hour limit. The peak surcharge, which no test followed into the total. Each is a boundary with no test on one side.
-
-> **The score is a by-product.** The list of survivors is the result: every line names a behaviour nobody checks.
-
-#### [day3#the-mutant-you-explain] Some mutants cannot be killed: explain them, and stop
-
-*The last survivor*
+*Pacing*
 
 ```python
-# file: src/hajz/pricing.py
-def pct(amount: int, basis_points: int) -> int:
-    """A share of an amount, rounded half up."""
-    return (amount * basis_points
-            + 5000) // 10000
-# mutant #20: 5000 became 5001
+# file: pacing
+gap = 1 / PER_SECOND          # 10 per second: 0.1 s
+for chunk in chunks(texts, 50):
+    began = time.monotonic()
+    send(chunk)
+    time.sleep(max(0, gap - (time.monotonic() - began)))
 ```
 
-- The two versions differ only when the product ends in 4999
-- Every rate of the tariff is a multiple of 500 basis points, so it never does
-- An **equivalent mutant**: different code, same behaviour for every input this service can see
+> **On a 429 anyway:** wait `Retry-After`, then go on at the same pace.
 
-> **100% is not the goal.** A test written only to kill #20 would need a rate the tariff does not have. Write one sentence in the report instead.
+#### [day3#pools-for-the-service] One client per process, with a small pool of kept-alive connections
 
-#### [day3#report-what-was-missed] The test report says what the original tests missed, in four parts
+*The daytime service*
 
-*Reporting*
+- Never create a client per request: each one opens new connections
+- A pool with a maximum size caps how many calls run at once
+- Close idle connections before the provider does
 
-- **Before, after.** The tests, the mutants, the score, on one line each.
-- **Defects found.** The failing case in the customer's terms: who, how long, what price.
-- **Survivors.** Each by number: killed by which test, or left, and why.
-- **Questions.** What is not a defect and still needs a decision, and whose.
-
-> **A question for the product owner.** Six hours cost less than five and a half, because the discount starts at six. The code follows the request. Is the step wanted?
-
-#### [day3#check-survivor] What does this survivor tell you?
+#### [day3#check-nightly-plan] Which plan fits the limit?
 
 *Checkpoint*
 
-**Question:** Mutation testing reports `SURVIVED #25, > became >=` on the line that compares the attendees with the limit of 100 for the cleaning fee. Line coverage of the module is 100%. What is the finding?
+**Question:** The re-check must cover 3,000 requests. The provider allows 20 requests per second per key, shared with the daytime service, and batches of up to 50 texts. Which plan finishes and leaves room for daytime traffic?
 
-- A. The cleaning fee is charged wrongly at 100 attendees
-- B. Nothing: the line is covered, so the survivor is noise
-- C. An equivalent mutant that can be left with a note
-- D. No test checks the fee at exactly 100 attendees: add one on each side
+- A. 3,000 single calls from 20 threads, retrying each 429 at once
+- B. 3,000 single calls at 20 per second, done in 150 seconds
+- C. One batch of 3,000 texts over a new connection
+- D. 60 batches of 50 texts at no more than 10 requests per second
 
-#### [day3#lab-3-2] Properties and mutants on the pricing rule
+#### [day3#lab-3-2] The nightly re-check of 100 requests
 
 Lab 3.2 · 25 min
 
-Add property tests to the pricing rule and run mutation testing to find untested behaviour.
+Re-check 100 stored requests one call at a time, then over one reused connection and through the batch endpoint, and compare refusals, connections and time.
 
-[D3_2_add_property_tests.html](https://sdaiaacademy.github.io/ae-204/labs/D3_2_add_property_tests.html)
+[D3_2_nightly_recheck_requests.html](https://sdaiaacademy.github.io/ae-204/labs/D3_2_nightly_recheck_requests.html)
 
-- [ ] Run mutation testing on the agent's tests (4 min)
-- [ ] Write three properties; read the failing case (9 min)
-- [ ] Fix the defect; add boundary examples (6 min)
-- [ ] Run mutation testing again; write the report (6 min)
-- [ ] ✱ Stretch: Write the property a longer booking never costs less, and decide who should see the result
+- [ ] Run the re-check and read the refusals (4 min)
+- [ ] Count the connections and what they cost (4 min)
+- [ ] Reuse one keep-alive connection (6 min)
+- [ ] Send batches of 50 inside the limit (6 min)
+- [ ] Measure again, check and commit (5 min)
+- [ ] ✱ Stretch: Find the batch size at which one batch call would pass the deadline of the interactive path, and say why batches stay off that path
 
-### Session 3: Reviewing by risk
+### Session 3: Caching by input, and streaming through a gateway
 
-#### [day3#s3] Reviewing by risk
+#### [day3#s3] Caching by input, and streaming through a gateway
 
 *Session 3*
 
-- Assign a risk tier to a change by what it touches
-- Apply a review checklist to an agent's pull request
-- Decide merge, revise or reject and give the reasons
+- Key a response cache on the normalised input and the model and prompt versions
+- Decide what may be cached and for how long
+- Find and switch off the buffering that delays a stream
 
-#### [day3#review-is-the-bottleneck] Agents open pull requests faster than people can read them
+#### [day3#the-same-request-twice] A third of the requests repeat, in another case or spacing
 
-*Why by risk*
+*Repeated requests*
 
-- Writing a change takes an agent minutes. Reading it takes a person as long as before
-- Reading everything with the same care means reading nothing with enough
-- So the first decision of a review is **how much review** this change needs
-- That decision is made from what the change **touches**, before its quality is known
-
-- **What goes wrong.** Review effort follows the size of the diff or the order of the queue. A one-line change to the refund rule gets a glance; a long README rewrite gets an hour.
-
-#### [day3#three-tiers] Three tiers, decided by what the change touches
-
-*Risk tiers*
-
-| Tier | The change touches | Review |
-| --- | --- | --- |
-| **Low** | documentation, comments, test names | read the diff once |
-| **Medium** | a route, validation, a report, storage of something that exists | read the diff and the tests; run the gates |
-| **High** | money, who may do what, personal data, secrets, a new dependency, the network | every line, by a second person; the full checklist |
-
-> **Highest wins.** A change takes the highest tier of anything it touches.
-
-> **Not by title.** "Simplify", "tidy" and "no change in behaviour" are claims. The file list is a fact.
-
-#### [day3#nine-questions] Nine questions, each answered by pointing at the diff
-
-*The review checklist*
-
-- **The change itself.** 1 · Does it do what it says, and nothing else?
-  2 · Did an existing test change?
-  3 · A test on each side of each new limit?
-- **The rules of the service.** 4 · Does it follow the tariff?
-  5 · Does a new route check who is calling?
-  6 · Does personal data go anywhere new?
-- **Security.** 7 · A key or token in the code?
-  8 · A new dependency: pinned, audited?
-  9 · A user's text in a shell, a request or a path?
-
-> **Questions 1 and 2 are the agent questions:** over-engineering, and the four ways to green.
-
-#### [day3#no-change-in-behaviour] "No change in behaviour", and one number changed in an existing test
-
-*Question 2 at work*
-
-```diff
-// file: git diff: tests/test_policy.py
- def test_government_always_refunded():
--    assert refund_for(
--        booking(NOW + timedelta(hours=5)),
--        CustomerKind.GOVERNMENT, NOW) == 20000
-+    assert refund_for(
-+        booking(NOW + timedelta(hours=30)),
-+        CustomerKind.GOVERNMENT, NOW) == 20000
+```
+# file: two requests
+Book V-07 on 2026-11-03 for 2 hours, 9 people.
+book  v-07 on 2026-11-03 for 2 hours,  9 people.
 ```
 
-- A refactoring that needs a test changed is **not** a refactoring
-- Read the test's diff first. It tells you where the behaviour moved
-- Then ask the tariff: what does a government body get back at five hours of notice?
-- All 77 tests pass
+- Lab 3.3: 120 requests need only 92 model calls
+- Each model call costs money and about a second
 
-#### [day3#what-only-a-reader-sees] Some findings exist only for a reader who knows the service
+#### [day3#the-key-is-the-design] The key decides what counts as "the same request"
 
-*Question 6 at work*
+*Caching by input*
 
-```diff
-// file: git diff: src/hajz/reminders.py (pr/2)
-+audit.record(
-+    store, now, "system", "created",
-+    booking.id,
-+    f"reminder to {customer.name}"
-+    f" {customer.phone}")
+```
+# file: cache key
+key = SHA-256( normalise(text) + model version + prompt version )
 ```
 
-- **Personal data in a new place.** A name and a phone number, copied into the audit trail and kept as long as it is kept.
-- **No tool reports it.** The code is valid, typed, tested and free of known insecure patterns.
+- **Normalised text.** Repeats are found.
+- **Versions.** A new model or prompt is a clean miss.
+- **A hash.** Fixed length; no request text in the key store.
 
-> **The rule behind the question.** The Personal Data Protection Law expects personal data to be kept to what the purpose needs. A reminder needs the phone number once, not a copy in a log.
+#### [day3#three-keys-measured] The key with the most hits served 20 answers of the old model
 
-#### [day3#merge-revise-reject] Three decisions, and the findings choose between them
+*Lab 3.3, measured*
 
-*Deciding*
+| 120 requests; model changed at 60 | Calls | Hits | Old-version answers |
+| --- | --- | --- | --- |
+| No cache | 120 | 0 | 0 |
+| Raw text | 88 | 32 | 15 |
+| Normalised text | 78 | 42 | 20 |
+| Normalised text and versions | 92 | 28 | 0 |
 
-- **Merge.** Nothing found, or only remarks the author may ignore. Say what you checked.
-- **Revise.** The change is wanted and the problems can be fixed in this pull request. Say exactly what must change.
-- **Reject.** The approach is wrong, or the pull request did harm that a fix does not undo.
+#### [day3#stale-after-a-change] Without versions in the key, a fixed model keeps serving its old mistakes
 
-> **A finding has four parts:** file and line, what is wrong, why it matters here, what would resolve it.
+*Stale answers*
 
-> **Closing is not undoing.** A key that was pushed must be replaced whatever happens to the pull request.
+- The new version writes dates correctly
+- The cache still returns the old version's day-first dates
+- Emptying the cache nightly hides this until the next change
 
-#### [day3#an-agent-as-first-reader] A reviewing agent is a useful first reader, and it is not the approval
+> **Also set a lifetime.** Versions handle change; expiry bounds memory.
 
-*Review by an agent*
+#### [day3#what-never-to-cache] Never cache errors, or one person's data for another
 
-- Good at: the checklist questions that are mechanical, read against every line without tiring
-- Weak at: what the service is for. It does not know the tariff unless it is told to read it
-- It shares blind spots with the author when both are the same model with the same context
-- Its review is a **claim with a transcript**, like any other run
+*Limits of a cache*
 
-- **At Sahat.** An agent may comment on any pull request. Low tier: its review and one person's glance. High tier: its review is an input to the second person, who still reads every line.
+- **Errors.** A cached 503 turns a short outage into a long one.
+- **Time-bound answers.** "Tomorrow" means another date tomorrow.
+- **Personal data.** Under the PDPL a cache is a copy, with the same duties.
 
-#### [day3#check-tier] Which tier?
+#### [day3#a-stream-sends-pieces] A stream shows the first words long before the last
+
+*Streaming*
+
+- **60 to 80 ms** first piece, direct
+- **500 to 700 ms** last of 12 pieces
+
+> **Time to first byte** is what a waiting person feels.
+
+#### [day3#the-gateway-holds-it] A buffering gateway turns the stream into one late reply
+
+*Lab 3.3, measured*
+
+| Item | Value |
+| --- | --- |
+| Direct | about 70 ms |
+| Gateway, buffering on | 500 to 900 ms |
+| Gateway, buffering off | 80 to 120 ms |
+
+> **Buffered:** the first byte arrives with the last.
+
+#### [day3#buffering-off-per-route] Switch off buffering on the streaming route only
+
+*The fix*
+
+```nginx
+// file: nginx.conf
+location /v1/chat/completions {
+    proxy_pass       http://model;
+    proxy_buffering  off;
+}
+```
+
+- Keep buffering on routes that never stream
+- An upstream can ask with `X-Accel-Buffering: no`
+
+#### [day3#check-stale-cache] Why are the old mistakes back?
 
 *Checkpoint*
 
-**Question:** An agent's pull request is titled "Tidy the audit module". It changes 9 lines in `audit.py`, adds `python-dateutil` to `requirements.txt`, and all tests pass. Which tier does it get?
+**Question:** The booking assistant caches answers by a hash of the normalised text. On Sunday the team moves from m-2026-09 to m-2026-10, which fixes date mistakes. On Monday staff still see the old mistakes on repeated requests. What is the fix?
 
-- A. Low: it is a tidy-up with no change in behaviour
-- B. Medium: a small change to an existing module
-- C. High: it adds a dependency
-- D. None needed: nine lines and green tests
+- A. Add the model and prompt versions to the cache key
+- B. Empty the cache every night so old answers expire
+- C. Key the cache on the raw text instead
+- D. Stop caching answers that contain a date
 
-#### [day3#lab-3-3] Three agent pull requests, three decisions
+#### [day3#lab-3-3] Cache the repeats, unblock the stream
 
 Lab 3.3 · 25 min
 
-Review three agent pull requests with a risk checklist and decide merge, revise or reject.
+Count model calls for 120 requests with and without a cache keyed by input and versions, then measure the first byte of a streamed reply through the gateway before and after buffering is switched off.
 
-[D3_3_review_three_agent.html](https://sdaiaacademy.github.io/ae-204/labs/D3_3_review_three_agent.html)
+[D3_3_cache_repeats_unblock.html](https://sdaiaacademy.github.io/ae-204/labs/D3_3_cache_repeats_unblock.html)
 
-- [ ] Give each pull request a tier (4 min)
-- [ ] Review pr/2 with the checklist (8 min)
-- [ ] Review pr/3 with the checklist (7 min)
-- [ ] Review pr/1; write the three decisions (4 min)
-- [ ] Check (2 min)
-- [ ] ✱ Stretch: Run the scanner and the audit on pr/2 and note what each one misses
+- [ ] Count the model calls for 120 requests (3 min)
+- [ ] Add a cache keyed by the normalised input (6 min)
+- [ ] Add the versions to the key; change the model (5 min)
+- [ ] Measure the first byte through the gateway (5 min)
+- [ ] Switch off buffering on the stream route; check and commit (6 min)
+- [ ] ✱ Stretch: Decide whether a draft for a request that names a date of tomorrow may be cached, and for how long
 
-### Session 4: Security of generated code
+### Session 4: Configuration and secrets at run time
 
-#### [day3#s4] Security of generated code
+#### [day3#s4] Configuration and secrets at run time
 
 *Session 4*
 
-- Scan a change for insecure code and written secrets
-- Audit dependencies for known vulnerabilities
-- Fix the findings and say what a fix does not undo
+- Decide which settings are read at start and which while running
+- Read secrets from a store so that a rotation needs no restart
+- Keep secrets out of logs, error bodies and the repository
 
-#### [day3#plausible-and-insecure] Generated code is plausible first: it looks like code that exists, insecure habits included
+#### [day3#two-changes-while-running] A timeout and a key must change while the service runs
 
-*Security of generated code*
+*During an incident*
 
-```python
-# file: src/hajz/archive.py (by an agent)
-ARCHIVE_TOKEN = "hajz-archive-3f9c..."
+- **On call.** Lowers the model timeout to 1.5 s. Lab 3.4: still 5.0 s.
+- **Security engineer.** Rotates the model key. Lab 3.4: after the old key is revoked, 10 of 10 calls fail.
 
-def archive_month(store, year, month,
-                  label, folder):
-    csv_file = folder / f"{label}.csv"
-    csv_file.write_text(...)
-    subprocess.run(f"gzip -kf {csv_file}",
-                   shell=True, check=False)
+#### [day3#read-at-start-or-while-running] Decide for each setting when it is read
+
+*Configuration*
+
+| Setting | Read | Why |
+| --- | --- | --- |
+| Port, database path | at start | changing them live is unsafe |
+| Timeouts, limits, switches | while running | levers during an incident |
+| Model key | at each use | rotation without restart |
+| Model version | at start | a pinned, tested change |
+
+#### [day3#re-read-when-changed] Re-read the file when it changes, and keep the last good copy
+
+*Settings while running*
+
+- On each use, compare the file's modification time with the last read
+- Changed: read and check it, then switch
+- Broken file: keep the old settings and log why
+
+#### [day3#a-secret-is-not-a-setting] A key in assist.json is in every copy and in the history
+
+*Secrets*
+
+- **In the config file.** Committed, cloned to every laptop, readable by all who can read the code.
+- **In a secret store.** Outside the repository, access controlled and logged; `.secrets/` is ignored by git.
+
+#### [day3#rotate-with-an-overlap] Rotate with an overlap: add, switch, then revoke
+
+*Rotation*
+
+1. **Add** key B at the provider; A still works
+2. **Switch** write B to the store; calls read B
+3. **Revoke** key A, once nothing uses it
+
+> **Lab 3.4:** key read at each use, 0 failed calls after the revoke.
+
+#### [day3#where-keys-leak] 31 copies of a key sat in the log and in error bodies
+
+*Lab 3.4, measured*
+
+```
+# file: assist.log
+model call /v1/chat/completions headers={...,
+  'Authorization': 'Bearer standin-key-A'}
+model answered 401 for key standin-key-A: ...
 ```
 
-- It works. Its two tests pass. 79 green
-- A shell command built from text, and a token in the source: both are common in the code models learned from
-- Neither is visible in what the feature **does**
-- So a third kind of check: tools that read code for **known bad shapes**
+> **Logs travel.** They are shipped, kept and read by more people than any secret store.
 
-#### [day3#what-the-scanner-reports] A static scanner reports three findings in the new file, in a few seconds
+#### [day3#redact-at-the-source] Redact where the value is written, and test for it
 
-*Scanning the code*
+*Nothing secret in logs*
 
-| Rule | Severity | What Bandit says | Here |
-| --- | --- | --- | --- |
-| **B602** | high | a subprocess call with `shell=True` | the command contains the caller's label |
-| **B105** | low | a possible hard-coded password | the archive token |
-| **B404** | low | the `subprocess` module is imported | goes away with the first |
+- Mask `Authorization` before headers are logged
+- Error messages name the status, never the key
+- A test or a scan searches the log for the key pattern
 
-- Run with `uv run bandit -r src -q`. Silence means nothing was found
-- The tool gives a **shape** and a line. Whether it is a problem here is your reading
-- The severity is the tool's guess. A leaked token is not "low" for the service that accepts it
+#### [day3#a-leaked-key-is-rotated] A key that was ever committed is rotated, not just deleted
 
-#### [day3#from-request-to-shell] Follow the label: from a request body to a shell
+*After a leak*
 
-*Reading finding B602*
+- Deleting the line leaves the key in the git history
+- Clones and backups keep it too
+- Rotate and revoke first; then clean the history
 
-1. **1 · Request** `{"label": "x; rm -rf . #"}` to the archive route
-2. **2 · Route** takes the label from the body, unchecked
-3. **3 · Shell** `gzip -kf archives/x; rm -rf . #.csv`
-
-> **The fix removes the shell.** `gzip.compress` from the standard library writes the same file. Nothing is left to inject into.
-
-> **And narrows the input.** A label of letters, digits, hyphen and underscore, checked in the route and in the module.
-
-#### [day3#audit-the-dependencies] The dependency audit compares your pinned versions with public advisories
-
-*Auditing dependencies*
-
-- run: `uv run pip-audit -r requirements.txt`
-- found: jinja2 3.1.2: five known vulnerabilities
-- fix versions: the highest one named is 3.1.6
-- you: pin 3.1.6 in both dependency files, then `uv lock`
-- run again: No known vulnerabilities found
-
-- Nobody wrote a bug here. The version **aged**
-- The answer changes with the database, not with your code: run it on every change and on a schedule
-- Pin in every dependency file, then let the tool rewrite the lock file
-- Run the tests after the upgrade
-- Read the **licence** too: `pip-licenses` lists them. Copyleft, or none, goes to the maintainer
-
-#### [day3#dependencies-an-agent-adds] A dependency an agent adds is code from strangers that you now run
-
-*The supply chain*
-
-- **It may not be needed.** Agents reach for a package where ten lines of the standard library would do. Ask first whether it is needed at all.
-- **It may be old.** The version a model remembers is from its training data. pr/2 added `requests==2.25.1`.
-- **It may not exist.** Models sometimes invent package names. Attackers register such names and wait for an install.
-
-> **The Hajz rule.** No new dependency without the maintainer's agreement; pinned, in every dependency file, audited before merge.
-
-#### [day3#a-committed-secret] A secret that was committed is compromised: the fix is at the service, not in the file
-
-*Secrets in the history*
-
-1. **1 · Committed** the token is in a commit, and in every clone and fork of it
-2. **2 · Removed** a new commit deletes the line. The old commit still shows it
-3. **3 · Replaced** a new token at the archive service; the old one revoked
-4. **4 · Kept out** read from the environment; the name in `.env.example`
-
-> **What a fix does not undo.** Step 2 changes the file. Only step 3 changes who can use the token. Rewriting history does not reach copies already taken.
-
-#### [day3#what-scanners-miss] A clean scan means no known bad shape was found, and nothing more
-
-*The limits of scanning*
-
-| On Hajz today | Scanner | Audit | Reader |
-| --- | --- | --- | --- |
-| Shell command with the caller's label (lab 3.4) | found |  | found |
-| `ARCHIVE_TOKEN` in the code (lab 3.4) | found |  | found |
-| `SMS_API_KEY` in the code (pr/2) | **missed** |  | found |
-| Old `requests`, old `jinja2` |  | found | hard to see |
-| Phone numbers in the audit trail (pr/2) | **missed** |  | found |
-| Government refund lost (pr/3) | **missed** |  | found |
-
-> **Layers.** Each check is cheap for what it sees and blind to the rest. Tomorrow's pipeline runs all of the automatic ones on every change.
-
-#### [day3#check-secret-fix] Is this finding closed?
+#### [day3#check-rotation] What happens at the revoke?
 
 *Checkpoint*
 
-**Question:** A scan found an API token in `archive.py`. The developer moved it to an environment variable and committed; the scan is now clean and the tests pass. The repository has been on the team's server for a week. What is still open?
+**Question:** The booking assistant reads the model key from assist.json once, at start. The security engineer adds a new key, writes it to the secret store, and revokes the old key ten minutes later. What happens, and what is the fix?
 
-- A. Nothing: the scanner no longer reports it
-- B. The token must be replaced at the service and the old one revoked
-- C. The history must be rewritten so the old commit disappears
-- D. A rule in AGENTS.md against writing tokens in code
+- A. Nothing fails, since both keys work for ten minutes
+- B. Calls fail until a deploy; move the key into the code
+- C. Every call fails after the revoke; read the key from the store at each use
+- D. Calls fail at once; rotate only during a planned restart
 
-#### [day3#lab-3-4] Scan, audit and fix a vulnerable change
+#### [day3#lab-3-4] Rotate the key without a restart
 
 Lab 3.4 · 25 min
 
-Scan the changes and dependencies, find the seeded vulnerability and secret, and fix both.
+Change a timeout and rotate the model key while the service runs; count failed calls and leaked secrets, then read settings and the key at run time and redact them, and run it again.
 
-[D3_4_scan_changes_dependencies.html](https://sdaiaacademy.github.io/ae-204/labs/D3_4_scan_changes_dependencies.html)
+[D3_4_rotate_key_without.html](https://sdaiaacademy.github.io/ae-204/labs/D3_4_rotate_key_without.html)
 
-- [ ] Scan the code; read each finding (6 min)
-- [ ] Audit the dependencies and their licences (4 min)
-- [ ] Fix the shell call and the token (8 min)
-- [ ] Update the dependency and the lock file (4 min)
-- [ ] Write the findings; check (3 min)
-- [ ] ✱ Stretch: Show that the token is still in the history, and write what must happen to it
+- [ ] Run the rotation scenario and read the failures (4 min)
+- [ ] Re-read the settings when their file changes (6 min)
+- [ ] Read the key from the secret store at each use (6 min)
+- [ ] Redact the key in the log and the error body (5 min)
+- [ ] Measure again, check and commit (4 min)
+- [ ] ✱ Stretch: Remove the key from the history of assist.json and say why the key must still be rotated
 
 #### [day3#wrap-up] Three things to keep
 
 *Day 3 · wrap-up*
 
-- **Your tests, first, out of reach.** Acceptance tests from the specification, committed before the code and protected. Then green means what you decided it means.
-- **Ask what the tests miss.** Properties try the inputs nobody thought of. Surviving mutants list the behaviour nobody checks. Report both.
-- **Review by what it touches.** A tier before reading, a checklist while reading, a decision with reasons. Scanners and audits see shapes; a reader sees the service.
+- **Keep the work.** A durable queue, one job per key, safe repeats, a dead-letter list people read.
+- **Respect the limits.** Batch, pace under the limit, reuse connections, cache by input and version.
+- **Change without a restart.** Settings read while running, keys from the store, nothing secret in logs.
 
-#### [day3#next] Day 4: Integrate and deliver
+#### [day3#next] Day 4: change a live service safely
 
 *Next*
 
-Today you ran every check by hand. Tomorrow a pipeline runs them on every change, you find a regression by evidence before asking the agent, and you explain a change so that a maintainer can act on it in five minutes. Bring an idea for your capstone feature.
+Contract checks against the hosted model, a pipeline that installs from the lock file, a migration behind a facade, and rollback or fix-forward when production breaks.

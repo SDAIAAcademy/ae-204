@@ -1,47 +1,47 @@
-# Software Engineering with Coding Agents
+# Software Engineering and Integration for AI Services
 
-> Direct a coding agent through specify, plan, execute and verify, and stay accountable for every merged line. SDAIA Academy course AE-204, version 2027.1.0, in English.
+> Read, test, review and secure code that agents write, then integrate a model-backed service that keeps its contract through slow, failing and rate-limited dependencies. SDAIA Academy course AE-204, version 2027.2.0, in English.
 
 Each slide is a heading such as "#### [day1#slide-id] Title": cite slides by that id, and each citation is a link (slides/day1.html#slide-id). These files are what a trainee sees: no speaker notes and no answer keys.
 
 ## Course
 
 - [Course page](https://sdaiaacademy.github.io/ae-204/index.md): overview, outcomes, schedule and labs; the page itself is https://sdaiaacademy.github.io/ae-204/index.html
-- [The whole course](https://sdaiaacademy.github.io/ae-204/llms-full.txt): every unit, session and slide in one file, about 27,549 tokens
+- [The whole course](https://sdaiaacademy.github.io/ae-204/llms-full.txt): every unit, session and slide in one file, about 23,358 tokens
 - [Practice questions](https://sdaiaacademy.github.io/ae-204/practice.html): questions to check yourself, with feedback after each answer
 
 ## Slides
 
-- [Day 1: Read, specify, plan](https://sdaiaacademy.github.io/ae-204/slides/day1.md): How an agent works, reading code without one, and what to write before you delegate; sessions: How a coding agent works, Reading code by hand (assessed AI-off checkpoint), From request to specification, Plans an agent can follow; page: https://sdaiaacademy.github.io/ae-204/slides/day1.html; about 6,445 tokens
-- [Day 2: Make the repository agent-ready](https://sdaiaacademy.github.io/ae-204/slides/day2.md): A context file, a skill, a hook and scoped permissions, then the first delegated steps; sessions: Context files that stay short, Skills and hooks, Permissions, sandboxes and secrets, Executing in small steps; page: https://sdaiaacademy.github.io/ae-204/slides/day2.html; about 6,560 tokens
-- [Day 3: Verify and review](https://sdaiaacademy.github.io/ae-204/slides/day3.md): Tests as the contract, properties and mutants, review by risk and security scanning; sessions: Tests as the contract, Property-based and mutation testing, Reviewing by risk, Security of generated code; page: https://sdaiaacademy.github.io/ae-204/slides/day3.html; about 6,817 tokens
-- [Day 4: Integrate and deliver](https://sdaiaacademy.github.io/ae-204/slides/day4.md): The pipeline as the gate, a regression found by evidence, and the change explained; sessions: Continuous integration as the gate, Debugging a regression, Explaining a change, Team rules for agent use; page: https://sdaiaacademy.github.io/ae-204/slides/day4.html; about 6,384 tokens
-- [Capstone: Capstone project presentations](https://sdaiaacademy.github.io/ae-204/slides/capstone.md): page: https://sdaiaacademy.github.io/ae-204/slides/capstone.html; about 825 tokens
+- [Day 1: Read, test, review and secure](https://sdaiaacademy.github.io/ae-204/slides/day1.md): Reading code without an assistant, tests as the contract, review by risk and the security of generated code; sessions: Reading code by hand (assessed AI-off checkpoint), Tests as the contract, Reviewing generated code by risk, Securing generated code; page: https://sdaiaacademy.github.io/ae-204/slides/day1.html; about 5,542 tokens
+- [Day 2: Contracts, deadlines and retries](https://sdaiaacademy.github.io/ae-204/slides/day2.md): What a caller may rely on, what is written to the database, and how one slow or failing model call is contained; sessions: HTTP contracts and status semantics, Validating model output before it is written, Deadlines, timeouts and cancellation, Retries, backoff and retry budgets; page: https://sdaiaacademy.github.io/ae-204/slides/day2.html; about 5,623 tokens
+- [Day 3: Outages, load and configuration](https://sdaiaacademy.github.io/ae-204/slides/day3.md): Keeping work through an outage, staying inside a provider's limits, reusing what was already computed, and changing settings and secrets without a restart; sessions: Queues and asynchronous jobs, Batch endpoints, rate limits and connection pools, Caching by input, and streaming through a gateway, Configuration and secrets at run time; page: https://sdaiaacademy.github.io/ae-204/slides/day3.html; about 5,108 tokens
+- [Day 4: Change a live service safely](https://sdaiaacademy.github.io/ae-204/slides/day4.md): Contract checks against the hosted model, the pipeline as the gate, migration behind a facade, and rollback or fix-forward when a regression appears; sessions: Stubs and contract checks against the hosted model, Continuous integration as the gate, Migrating behind a facade, A regression in production: roll back, then debug; page: https://sdaiaacademy.github.io/ae-204/slides/day4.html; about 5,420 tokens
+- [Capstone: Capstone project presentations](https://sdaiaacademy.github.io/ae-204/slides/capstone.md): page: https://sdaiaacademy.github.io/ae-204/slides/capstone.html; about 833 tokens
 
 ## Labs
 
-- [Lab 1.1: Annotate a recorded agent run](https://sdaiaacademy.github.io/ae-204/labs/D1_1_annotate_recorded_agent.md): Day 1, Session 1, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D1_1_annotate_recorded_agent.html
-- [Lab 1.2: Trace a booking request to a failing test](https://sdaiaacademy.github.io/ae-204/labs/D1_2_trace_booking_request.md): Day 1, Session 2, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D1_2_trace_booking_request.html
-- [Lab 1.3: A specification with five acceptance criteria](https://sdaiaacademy.github.io/ae-204/labs/D1_3_turn_product_owner.md): Day 1, Session 3, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D1_3_turn_product_owner.html
-- [Lab 1.4: A plan with a check for every step](https://sdaiaacademy.github.io/ae-204/labs/D1_4_break_supplied_specification.md): Day 1, Session 4, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D1_4_break_supplied_specification.html
-- [Lab 2.1: A context file under 100 lines](https://sdaiaacademy.github.io/ae-204/labs/D2_1_write_context_file.md): Day 2, Session 1, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D2_1_write_context_file.html
-- [Lab 2.2: A skill and a linter hook](https://sdaiaacademy.github.io/ae-204/labs/D2_2_package_recurring_task.md): Day 2, Session 2, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D2_2_package_recurring_task.html
-- [Lab 2.3: A worktree, an allow-list and a secret out of reach](https://sdaiaacademy.github.io/ae-204/labs/D2_3_run_agent_separate.md): Day 2, Session 3, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D2_3_run_agent_separate.html
-- [Lab 2.4: Two plan steps, reviewed one at a time](https://sdaiaacademy.github.io/ae-204/labs/D2_4_have_agent_implement.md): Day 2, Session 4, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D2_4_have_agent_implement.html
-- [Lab 3.1: Acceptance tests first, then the agent](https://sdaiaacademy.github.io/ae-204/labs/D3_1_write_acceptance_tests.md): Day 3, Session 1, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D3_1_write_acceptance_tests.html
-- [Lab 3.2: Properties and mutants on the pricing rule](https://sdaiaacademy.github.io/ae-204/labs/D3_2_add_property_tests.md): Day 3, Session 2, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D3_2_add_property_tests.html
-- [Lab 3.3: Three agent pull requests, three decisions](https://sdaiaacademy.github.io/ae-204/labs/D3_3_review_three_agent.md): Day 3, Session 3, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D3_3_review_three_agent.html
-- [Lab 3.4: Scan, audit and fix a vulnerable change](https://sdaiaacademy.github.io/ae-204/labs/D3_4_scan_changes_dependencies.md): Day 3, Session 4, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D3_4_scan_changes_dependencies.html
-- [Lab 4.1: A pipeline that stops a vulnerable change](https://sdaiaacademy.github.io/ae-204/labs/D4_1_build_pipeline_tests.md): Day 4, Session 1, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D4_1_build_pipeline_tests.html
-- [Lab 4.2: Bisect a regression, then ask the agent](https://sdaiaacademy.github.io/ae-204/labs/D4_2_locate_regression_tests.md): Day 4, Session 2, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D4_2_locate_regression_tests.html
-- [Lab 4.3: A pull request description and a change note](https://sdaiaacademy.github.io/ae-204/labs/D4_3_write_pull_request.md): Day 4, Session 3, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D4_3_write_pull_request.html
-- [Lab 4.4: The team's agent-use rules](https://sdaiaacademy.github.io/ae-204/labs/D4_4_draft_team_s.md): Day 4, Session 4, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D4_4_draft_team_s.html
+- [Lab 1.1: Trace a booking request to a failing test](https://sdaiaacademy.github.io/ae-204/labs/D1_1_trace_booking_request.md): Day 1, Session 1, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D1_1_trace_booking_request.html
+- [Lab 1.2: Acceptance tests first, then the agent](https://sdaiaacademy.github.io/ae-204/labs/D1_2_write_acceptance_tests.md): Day 1, Session 2, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D1_2_write_acceptance_tests.html
+- [Lab 1.3: Three agent pull requests, three decisions](https://sdaiaacademy.github.io/ae-204/labs/D1_3_review_three_agent.md): Day 1, Session 3, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D1_3_review_three_agent.html
+- [Lab 1.4: Scan, audit and fix a vulnerable change](https://sdaiaacademy.github.io/ae-204/labs/D1_4_scan_changes_dependencies.md): Day 1, Session 4, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D1_4_scan_changes_dependencies.html
+- [Lab 2.1: A contract the callers can rely on](https://sdaiaacademy.github.io/ae-204/labs/D2_1_contract_callers_rely.md): Day 2, Session 1, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D2_1_contract_callers_rely.html
+- [Lab 2.2: Nothing invalid reaches the table](https://sdaiaacademy.github.io/ae-204/labs/D2_2_nothing_invalid_reaches.md): Day 2, Session 2, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D2_2_nothing_invalid_reaches.html
+- [Lab 2.3: One deadline down the chain](https://sdaiaacademy.github.io/ae-204/labs/D2_3_one_deadline_down.md): Day 2, Session 3, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D2_3_one_deadline_down.html
+- [Lab 2.4: Stop the retry storm](https://sdaiaacademy.github.io/ae-204/labs/D2_4_stop_retry_storm.md): Day 2, Session 4, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D2_4_stop_retry_storm.html
+- [Lab 3.1: Keep every request through an outage](https://sdaiaacademy.github.io/ae-204/labs/D3_1_keep_every_request.md): Day 3, Session 1, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D3_1_keep_every_request.html
+- [Lab 3.2: The nightly re-check of 100 requests](https://sdaiaacademy.github.io/ae-204/labs/D3_2_nightly_recheck_requests.md): Day 3, Session 2, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D3_2_nightly_recheck_requests.html
+- [Lab 3.3: Cache the repeats, unblock the stream](https://sdaiaacademy.github.io/ae-204/labs/D3_3_cache_repeats_unblock.md): Day 3, Session 3, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D3_3_cache_repeats_unblock.html
+- [Lab 3.4: Rotate the key without a restart](https://sdaiaacademy.github.io/ae-204/labs/D3_4_rotate_key_without.md): Day 3, Session 4, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D3_4_rotate_key_without.html
+- [Lab 4.1: Green on stubs, red on the hosted model](https://sdaiaacademy.github.io/ae-204/labs/D4_1_green_stubs_red.md): Day 4, Session 1, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D4_1_green_stubs_red.html
+- [Lab 4.2: A pipeline that stops a vulnerable change](https://sdaiaacademy.github.io/ae-204/labs/D4_2_build_pipeline_tests.md): Day 4, Session 2, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D4_2_build_pipeline_tests.html
+- [Lab 4.3: Shadow the new extractor behind the facade](https://sdaiaacademy.github.io/ae-204/labs/D4_3_shadow_new_extractor.md): Day 4, Session 3, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D4_3_shadow_new_extractor.html
+- [Lab 4.4: Roll back, then bisect the regression](https://sdaiaacademy.github.io/ae-204/labs/D4_4_locate_regression_tests.md): Day 4, Session 4, 25 min; page: https://sdaiaacademy.github.io/ae-204/labs/D4_4_locate_regression_tests.html
 
 ## Context files
 
-- [context/course.md](https://sdaiaacademy.github.io/ae-204/context/course.md): the whole course, for an assistant that takes a file, about 27,549 tokens
-- [context/day1.md](https://sdaiaacademy.github.io/ae-204/context/day1.md): Day 1, about 6,445 tokens
-- [context/day2.md](https://sdaiaacademy.github.io/ae-204/context/day2.md): Day 2, about 6,560 tokens
-- [context/day3.md](https://sdaiaacademy.github.io/ae-204/context/day3.md): Day 3, about 6,817 tokens
-- [context/day4.md](https://sdaiaacademy.github.io/ae-204/context/day4.md): Day 4, about 6,384 tokens
-- [context/capstone.md](https://sdaiaacademy.github.io/ae-204/context/capstone.md): Capstone, about 825 tokens
+- [context/course.md](https://sdaiaacademy.github.io/ae-204/context/course.md): the whole course, for an assistant that takes a file, about 23,358 tokens
+- [context/day1.md](https://sdaiaacademy.github.io/ae-204/context/day1.md): Day 1, about 5,542 tokens
+- [context/day2.md](https://sdaiaacademy.github.io/ae-204/context/day2.md): Day 2, about 5,623 tokens
+- [context/day3.md](https://sdaiaacademy.github.io/ae-204/context/day3.md): Day 3, about 5,108 tokens
+- [context/day4.md](https://sdaiaacademy.github.io/ae-204/context/day4.md): Day 4, about 5,420 tokens
+- [context/capstone.md](https://sdaiaacademy.github.io/ae-204/context/capstone.md): Capstone, about 833 tokens

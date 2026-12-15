@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.4 · Stop the retry storm · Software Engineering and Integration for AI Services</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.4">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_4_stop_retry_storm.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.4</span>
+<h1>Stop the retry storm</h1>
+<p>Measure how three layers of retries multiply the calls to a failing model, then retry at one layer with backoff, jitter and a budget, and measure again.</p>
+<div class="meta"><span>25 minutes</span><span>Day 2</span><span>Session 4: Retries, backoff and retry budgets</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The portal, the booking assistant and the model client each try a failed call four times. Measure how these layers multiply the calls to a model that is down, rejects a request, or fails now and then. Then retry only what may pass, at one layer, with exponential backoff, jitter and a retry budget, and calculate and measure the load again.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/2.4</code>: the booking service with the booking assistant (<code>src/booking/assist/</code>, described in <code>docs/assist.md</code>), its stand-in model and <code>tools/measure.py</code></li>
+    <li><code>retry.py</code>: <code>call</code> and <code>RetryBudget</code> are complete; <code>Policy.delay</code>, <code>retryable</code>, <code>POLICIES</code> and <code>BUDGET_RATIO</code> are yours to change</li>
+    <li>AI policy: full. Use Sanad or your own coding agent if you like; check every number it chooses against your own calculation</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run the outage and count the model calls <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 2.4
+uv run python tools/measure.py 2.4</code></pre>
+    <p>The measurement uses a virtual clock, so waits cost no real time. It runs four scenarios through the three layers: an outage of the model for 20 requests, 10 requests the model rejects with 400, 200 requests while 1 model call in 10 fails, and 100 callers that fail at the same moment. Read the table.</p>
+  </div>
+
+  <div class="step">
+    <h3>Calculate the multiplier by hand <span class="min">3 min</span></h3>
+    <p>Before you change anything, calculate on paper: how many model calls does one request make in the outage, with 4 attempts at each of three layers? How many for 20 requests, and for the 10 rejected ones? Compare with the table. Then calculate what the outage would send to the model at 50 requests a second.</p>
+  </div>
+
+  <div class="step">
+    <h3>Retry only retryable statuses, at one layer <span class="min">6 min</span></h3>
+    <p>In <code>retry.py</code>:</p>
+    <ul>
+      <li>Make <code>retryable</code> say yes only to the errors that may pass next time: the client's <code>ModelUnavailable</code> (429, 500, 502, 503, a refused connection) and <code>ModelTimeout</code>. A <code>ModelRejected</code> gets the same answer every time</li>
+      <li>Choose the one layer that retries, and give the other two a single attempt in <code>POLICIES</code>. Which layer sees the model's status and its Retry-After?</li>
+    </ul>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 2.4</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Add backoff with jitter and a retry budget <span class="min">7 min</span></h3>
+    <ul>
+      <li>Write <code>Policy.delay</code>: the wait doubles with each retry from <code>base_s</code> (100, 200, 400 ms) up to <code>cap_s</code>; with <code>jitter</code>, the wait is a random number from 0 to that value, drawn with the <code>rng</code> it is given, so the measurement can repeat it</li>
+      <li>Turn on jitter in the retrying layer's policy</li>
+      <li>Set <code>BUDGET_RATIO</code> so that retries stay under 10% of the requests (with at least 2 allowed). <code>call</code> already asks the budget before each retry</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h3>Measure again, check and commit <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 2.4
+uv run pytest
+git add -A
+git commit -m "Booking assistant: retry in one layer, with backoff, jitter and a budget"
+uv run ../lab.py check 2.4</code></pre>
+    <p>The check wants exactly one layer with more than one attempt, at most 40 model calls in the outage, exactly 10 calls for the 10 rejected requests, at least 190 of 200 requests succeeding under partial failure, at most 40 retries in the busiest 10 ms, and every test green.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Run the partial-failure scenario with a budget of 5% and of 20%, and explain the difference in successful requests. Note the outage calls for each too. Put your committed value back afterwards: one of the two fails the check.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>The portal tries 4 times, the booking assistant 3 and the client 3, and the model is down. How many calls a second reach it at 10 requests a second?</li>
+    <li>Why does jitter lower the busiest moment but not the number of calls?</li>
+    <li>The booking assistant's POST timed out at the portal. Why may the portal not simply send it again today, and what does Day 3 add to make that safe?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Before, with 4, 4 and 4 attempts: the outage sends 1,280 model calls for 20 requests (64 each); the 10 rejected requests cost 640 calls; under partial failure 200 of 200 succeed with 222 calls; the busiest 10 ms holds 100 retries, because every caller waits the same 100 ms. After the reference (portal 1, the booking assistant 1, client 3 with base 0.1 s, cap 2 s and full jitter, budget 10% with a minimum of 2): 22 calls in the outage, 10 for the rejected requests, 198 of 200 succeed with 220 calls, 18 in the busiest 10 ms.</p>
+    <p>Stretch, measured: with a 5% budget, the outage costs 22 calls and 189 of 200 requests succeed with 210 calls, which fails the check's 190; with 20%, the outage costs 24 calls and all 200 succeed with 222 calls. In the partial failure, about 20 first calls fail: a 5% budget allows about 10 retries, so about 10 requests that one retry would have saved are lost. A higher budget buys success when failures are rare and costs little in an outage, because the extra load can never exceed the ratio: 20% of 20 requests is 4 extra calls.</p>
+    <p>Common errors: jitter added without exponential growth; a delay that calls <code>random</code> instead of the <code>rng</code> passed in, so runs do not repeat; retries moved to the portal: the measurement applies the budget at the client layer only, so a portal that retries needs at most 2 attempts to stay under 40 outage calls, which is a good moment to ask why the client is the better place; <code>retryable</code> written against status numbers instead of the client's error classes. Solution: <code>labs/solutions/S2_4.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_3_one_deadline_down.html" rel="prev">← Previous lab</a><a href="D3_1_keep_every_request.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering and Integration for AI Services<br><span class="muted">Course version 2027.2.0 · engine 1.0.4 · built 2026-12-15 · commit c00b520</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-15T10:49:56Z","version":"2027.2.0","commit":"c00b520"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering and Integration for AI Services","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"2.4","title":"Stop the retry storm","summary":"Measure how three layers of retries multiply the calls to a failing model, then retry at one layer with backoff, jitter and a budget, and measure again.","minutes":25,"day":2,"unit":"Day 2","session":4,"deck":"../slides/day2.html#lab-2-4","prev":"D2_3_one_deadline_down.html","next":"D3_1_keep_every_request.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

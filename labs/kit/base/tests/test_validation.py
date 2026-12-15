@@ -1,8 +1,8 @@
 import pytest
 
+from booking.errors import ValidationError
+from booking.validation import parse_booking_request, valid_phone
 from conftest import booking_payload
-from hajz.errors import ValidationError
-from hajz.validation import parse_booking_request, valid_phone
 
 
 def test_valid_request():

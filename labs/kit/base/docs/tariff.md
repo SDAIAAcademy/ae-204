@@ -1,6 +1,6 @@
 # Tariff decision 2026-03
 
-The unit approved these rules in March 2026. `src/hajz/pricing.py` implements them.
+The unit approved these rules in March 2026. `src/booking/pricing.py` implements them.
 
 | Rule | Value |
 |---|---|

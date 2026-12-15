@@ -1,55 +1,50 @@
-# Capstone: one feature through the whole cycle
+# Capstone: harden one model-backed integration
 
-You deliver one feature to one repository through specify, plan, execute and verify, with a
-coding agent, and you defend it live: eight minutes, then four minutes of questions. You own
-every merged line.
+You take one request for the booking assistant from idea to a change that holds up under faults, you
+measure it before and after, and you defend it live: eight minutes, then four minutes of
+questions. A coding agent may write code and tests with you; you own every merged line and
+every number in your README.
 
-## Choose a repository and a feature
+## Choose a request
 
-Three repositories of Sahat Digital Services Unit are supplied. Each has three feature
-requests in the product owner's words, in its `REQUESTS.md`. Choose one request. An approved
-open-source project is the fourth option: agree the issue with your trainer before you start.
+Three requests are in [`booking-assistant-REQUESTS.md`](booking-assistant-REQUESTS.md): a notification to the portal, a
+second model during an outage, and a streamed summary for staff. Choose one. An approved
+open-source service that calls a model is the fourth option: agree the issue with your trainer
+by the end of Day 4.
 
-| Repository | What it is | Where |
-|---|---|---|
-| Hajz | The venue-booking service of the labs, about 2,000 lines with its tests | the `main` branch of your lab workspace; requests in [`hajz-REQUESTS.md`](hajz-REQUESTS.md) |
-| Mawqif | Parking permits for venue visitors: fees and validity, one module | [`mawqif/`](mawqif/) |
-| Dawr | Queue tickets for the unit's service counter: issue, call, priority, one module | [`dawr/`](dawr/) |
-
-Copy the repository you chose into a new folder of your own, run `git init`, and make your
-first commit before you change anything. Your submission is a public repository, or a pull
+Start from your lab workspace: make a branch from the tag `start/2.1` (the booking assistant as it was
+before the labs) and bring in what your request needs from your own lab branches of Days 2 to
+4 (`work/2.1` to `work/4.3`); combining them is part of the work. Then copy the repository into a public repository of your own, or open a pull
 request to the approved project.
 
-    cd mawqif        # or dawr
-    uv run pytest    # the tests pass before you start
-
-None of the three has a context file, a skill, a pipeline or a specification. That is your work.
+    uv run pytest                          # green before you change anything
+    uv run python tools/measure.py 2.4     # the measuring tool you extend
 
 ## What the repository must hold
 
-| Part | File or evidence | Rubric |
+| Criterion | Evidence | Weight |
 |---|---|---|
-| Specification and plan | `specs/<feature>.md` with acceptance criteria; `plans/<feature>.md`, each step with a check | 20 |
-| Agent configuration and permissions | a context file under 100 lines, one skill, the agent's permission settings, and a transcript in which the agent runs the tests before it proposes a change | 15 |
-| Tests and mutation score | unit tests, at least two property tests, the mutation score before and after, each surviving mutant explained | 25 |
-| Review and security findings | your review of the agent's changes by risk tier, the scanner and audit results, what you rejected | 20 |
-| Pipeline and change note | a pipeline with tests, type checks, a security scan and a dependency audit, its results, a pull request description and a change note | 20 |
+| Contract, status codes and validation before writes | the API of your change with its status codes and error bodies; model output checked before anything is written; request and version ids recorded | 20 |
+| Deadlines, retries, queues and limits | a deadline passed down; one retrying layer with backoff, jitter and a budget; a queue or a rate limit where the request needs one; the load your retries add, calculated | 25 |
+| Caching, configuration and secrets | what is cached and under which key, or why nothing is; settings read at run time; the key in a secret store and in no log | 15 |
+| Tests, contract checks and pipeline | tests on stubs, a contract check against the hosted (or stand-in) model, a pipeline that installs from the lock file and ran on your repository | 25 |
+| Measured evidence and the defence | a scenario of your own in `tools/measure.py`, its numbers before and after in the README, and each design decision with its reason | 15 |
 
-Use [`TEMPLATE_README.md`](TEMPLATE_README.md) for the README of your repository. Keep every
-agent transcript: with the commit history and the pipeline logs they show whose work is whose.
+Use [`TEMPLATE_README.md`](TEMPLATE_README.md) for the README of your repository.
 
 ## The defence
 
-- Eight minutes: the feature, one design decision you took against the agent's first proposal,
-  the mutation score before and after, one finding of your review.
-- Four minutes of questions. The assessor selects a diff from your history and asks you to
-  explain it, and shows you a test and asks what its failure will report. No assistant.
+- Eight minutes: the request and your criteria, the fault you injected and the numbers before
+  and after, one design decision you took against the agent's first proposal.
+- Four minutes of questions, without an assistant. The assessor selects a diff from your
+  history and asks you to explain it, and names a fault (the model slow, down, or limiting
+  you) and asks what your measuring tool will report.
 
 ## Rules
 
-- No secret, no personal data and no data above the level your organisation allows for hosted
-  services goes to a model. The three repositories hold synthetic data only.
-- A hosted model is optional. A free hosted open-weight model is enough; say in the README
-  which model and which agent you used.
-- An agent may write code and tests. It does not merge, and it does not edit the tests that
-  are your acceptance contract.
+- No key from a real model provider is needed. If you use a hosted model for the agent, use
+  a free one, say which in the README, and keep its key out of the repository and the logs.
+- Synthetic data only: the traffic generator's requests and customer codes such as C-0412.
+  No personal data goes to any model.
+- An agent may write code and tests. It does not merge, it does not change your measuring
+  scenario, and it does not edit the tests that are your acceptance contract.

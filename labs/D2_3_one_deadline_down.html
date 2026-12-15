@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.3 · One deadline down the chain · Software Engineering and Integration for AI Services</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.4">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_3_one_deadline_down.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-3">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.3</span>
+<h1>One deadline down the chain</h1>
+<p>Measure abandoned requests and orphan drafts when every hop keeps its own fixed timeout, then pass the caller's deadline down the chain and measure again.</p>
+<div class="meta"><span>25 minutes</span><span>Day 2</span><span>Session 3: Deadlines, timeouts and cancellation</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>The portal waits 800 milliseconds for the booking assistant, which waits up to 5 seconds for the model. Measure the requests the portal abandons and the drafts written after it has gone. Then read the caller's deadline from its header, derive each timeout from the time left, pass the deadline to the model, and write nothing once the caller has gone. Measure again.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The workspace; the lab starts from <code>start/2.3</code>: the booking service with the booking assistant (<code>src/booking/assist/</code>, described in <code>docs/assist.md</code>), its stand-in model and <code>tools/measure.py</code></li>
+    <li><code>deadline.py</code>, complete: <code>Deadline.from_header</code>, <code>left()</code> in seconds (infinite without a header), <code>header()</code> and <code>DeadlineExceeded</code>. The stand-in honours <code>X-Deadline-Ms</code>: it stops at that budget and answers 504</li>
+    <li>AI policy: full. Use Sanad or your own coding agent if you like; read every line it writes before you measure, and be ready to explain where each millisecond goes</li>
+  </ul>
+
+  <div class="step">
+    <h3>Run the chain with slow model calls <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run ../lab.py start 2.3
+uv run python tools/measure.py 2.3</code></pre>
+    <p>The measurement takes a few seconds. The portal sends 24 requests, four at a time, each with <code>X-Deadline-Ms: 800</code>, and gives up after 800 ms. The stand-in answers in 150 ms, and every fourth call takes 1,500 ms more. Read the table: what the callers got, the drafts written that no caller received, and the model time spent after the callers had gone.</p>
+  </div>
+
+  <div class="step">
+    <h3>Find the hop that outlives its caller <span class="min">4 min</span></h3>
+    <p>Open <code>BookingAssistant.route</code> in <code>service.py</code> and follow the POST to the model call in <code>Extractor.run</code>. Which timeout does the model call get, where does it come from, and what happens to the portal's header? Then follow the answer of a slow call: what does <code>Extractor.run</code> do with it after the portal has given up?</p>
+  </div>
+
+  <div class="step">
+    <h3>Read the deadline header and derive the timeout <span class="min">8 min</span></h3>
+    <p>In the POST route of <code>service.py</code>:</p>
+    <ul>
+      <li>Build a <code>Deadline</code> from the <code>x-deadline-ms</code> header (the handler has lower-cased the names)</li>
+      <li>Keep a margin of 100 ms to write and answer: the model call's budget is the smaller of the configured timeout and the time left minus the margin</li>
+      <li>When the budget is under 200 ms, the shortest call worth starting, answer 504 at once without calling the model</li>
+      <li>Pass the budget to <code>Extractor.run</code> as its timeout, and to the model as <code>X-Deadline-Ms</code> in milliseconds</li>
+      <li>Catch <code>ModelTimeout</code> and answer 504 with an error code and a sentence, not a 500</li>
+    </ul>
+    <p>Name the two numbers as constants at the top of the module.</p>
+  </div>
+
+  <div class="step">
+    <h3>Skip the call and the write when time has run out <span class="min">5 min</span></h3>
+    <p>Give <code>Extractor.run</code> a <code>deadline</code> parameter, and pass it from the route. After the model answers and before <code>save_draft</code>, check the time left once more: under 50 ms, raise <code>DeadlineExceeded</code> and write nothing. Answer 504 for it in the route, like a timeout. Without a header, <code>left()</code> is infinite and nothing changes for callers that send none.</p>
+  </div>
+
+  <div class="step">
+    <h3>Measure again, check and commit <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 2.3
+uv run pytest
+git add -A
+git commit -m "Booking assistant: one deadline down the chain, no write after the caller has gone"
+uv run ../lab.py check 2.3</code></pre>
+    <p>The check wants at least one 504 among the answers, at most one orphan draft, at most 300 ms of model time after the callers gave up, at least one model call stopped at its deadline, and every test green.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Give the model call a share of the time left instead of all of it, for example 60%, and measure what changes. Which numbers in the table move, and which do not? What could the booking assistant do with the time it kept back?</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>The portal sends 900 ms, and your checks take 120 ms before the model call. Which timeout does the model call get, and what does the header to the model say?</li>
+    <li>Why does the header carry a duration and not a clock time?</li>
+    <li>Six requests still fail. What is better for the resident now than before?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Before: 18 answered 201, 6 got no answer in time, 6 drafts written that no caller received, about 5,500 ms of model time after the callers gave up, 0 calls stopped at a deadline. After the reference: 18 answered 201, 6 answered 504, 0 orphan drafts, 0 ms after give-up, 5 calls stopped at their deadline. Times vary by a few milliseconds between laptops; the check allows one orphan draft and 300 ms after give-up for a busy machine.</p>
+    <p>The reference sets <code>MARGIN_S = 0.1</code> and <code>MIN_USEFUL_S = 0.2</code>, computes <code>budget = min(timeout_s, deadline.left() - MARGIN_S)</code>, sends <code>X-Deadline-Ms</code> with the budget, maps <code>ModelTimeout</code> and <code>DeadlineExceeded</code> to 504, and refuses to write in <code>Extractor.run</code> when under 50 ms are left. This branch does not have lab 2.1's error mapping, so the 504 is the participant's own work here.</p>
+    <p>Stretch, measured with 60% of the time left: the table does not change (18, 6, 0, 0 ms, 5). What changes is when the slow calls stop, at about 410 ms instead of 690 ms, which leaves room for a repair call of 150 ms or a fallback inside the deadline. The table counts outcomes, not latency; that is the answer to "which numbers move".</p>
+    <p>Common errors: the time left computed once at the start of <code>Extractor.run</code> and reused after the call; the header sent in seconds; a deadline invented when the caller sends none; the 504 still answered as a 500 because <code>ModelTimeout</code> is not caught. Solution: <code>labs/solutions/S2_3.py</code>.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_2_nothing_invalid_reaches.html" rel="prev">← Previous lab</a><a href="D2_4_stop_retry_storm.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering and Integration for AI Services<br><span class="muted">Course version 2027.2.0 · engine 1.0.4 · built 2026-12-15 · commit c00b520</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-15T10:49:56Z","version":"2027.2.0","commit":"c00b520"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering and Integration for AI Services","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"2.3","title":"One deadline down the chain","summary":"Measure abandoned requests and orphan drafts when every hop keeps its own fixed timeout, then pass the caller's deadline down the chain and measure again.","minutes":25,"day":2,"unit":"Day 2","session":3,"deck":"../slides/day2.html#lab-2-3","prev":"D2_2_nothing_invalid_reaches.html","next":"D2_4_stop_retry_storm.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>
