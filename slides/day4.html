@@ -191,7 +191,7 @@ jobs:
       <li>Without it, the pipeline tests whatever resolved today, not what you ship</li>
     </ul>
   </div>
-  <aside class="notes"><p>The lock file is why the audit of lab 1.4 could name jinja2 3.1.2 exactly. With a loose install, the pipeline might test a newer version than production runs, and a green run would prove nothing about the release. --frozen installs from the lock without checking it against pyproject.toml; --locked also checks, which is the safer choice for a gate. Read-only permissions and a time limit cost nothing. Sources: uv, locking and syncing.</p></aside>
+  <aside class="notes"><p>The audit step reads <code>requirements.txt</code>, not the lock, so that file must say what the lock installs: generate it with <code>uv export</code> instead of keeping it by hand, or audit the synced environment with <code>uv run pip-audit</code> and no file. In this repository the two have drifted for MarkupSafe (2.1.5 in the file, 3.0.4 in the lock): a question worth putting to the room. With a loose install, the pipeline might test a newer version than production runs, and a green run would prove nothing about the release. --frozen installs from the lock without checking it against pyproject.toml; --locked also checks, which is the safer choice for a gate. Read-only permissions and a time limit cost nothing. Sources: uv, locking and syncing.</p></aside>
 </section>
 
 <section class="slide" data-label="Stages" id="five-checks-five-problems" data-lo="LO6">

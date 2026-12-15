@@ -281,10 +281,10 @@ for chunk in chunks(texts, 50):
   <h2>One client per process, with a small pool of kept-alive connections</h2>
   <ul class="bullets">
     <li>Never create a client per request: each one opens new connections</li>
-    <li>The pool's size caps how many calls run at once</li>
+    <li>A pool with a maximum size caps how many calls run at once</li>
     <li>Close idle connections before the provider does</li>
   </ul>
-  <aside class="notes"><p>Most HTTP client libraries pool connections when one client object is reused (a session in requests, a client in httpx). The classic bug is a client built inside the request handler. A pool also bounds concurrency at the provider, which makes it a second rate control next to pacing.</p></aside>
+  <aside class="notes"><p>Most HTTP client libraries pool connections when one client object is reused (a session in requests, a client in httpx). The classic bug is a client built inside the request handler. A pool also bounds concurrency at the provider when a full pool makes the next call wait, as httpx does with its connection limit; requests opens extra connections past its pool size unless pool_block is set. Either way it is a second rate control next to pacing.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-nightly-plan" data-lo="LO5">
