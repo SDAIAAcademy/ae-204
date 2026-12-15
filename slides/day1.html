@@ -4,7 +4,7 @@
 </section>
 
 <section class="slide" data-label="The week" id="four-days-one-cycle">
-  <div class="kicker">The course at a glance</div>
+  <div class="kicker">Four days</div>
   <h2>From a verified change to a service that holds up under faults</h2>
   <div class="cols cols-4 gap-s">
     <div class="card c-teal frag"><h4>Day 1 · Read, test, review and secure</h4></div>
@@ -25,8 +25,8 @@
   <ul class="bullets">
     <li class="frag">A <dfn data-term="coding agent|coding agents|agent|agents">coding agent</dfn> is a language model that edits files and runs commands until a task is done.</li>
     <li class="frag">A <dfn data-term="pull request|pull requests">pull request</dfn> asks to merge a branch; reviewers read its diff, the lines it adds and removes.</li>
-    <li class="frag">A service answers each HTTP request with a <dfn data-term="status code|status codes">status code</dfn>, such as 200 for success.</li>
-    <li class="frag">A <dfn data-term="secret|secrets">secret</dfn>, such as an API key or token, grants access to whoever holds a copy.</li>
+    <li class="frag">A service answers each HTTP request with a <dfn data-term="status code|status codes">status code</dfn> that says how it went.</li>
+    <li class="frag">A <dfn data-term="secret|secrets">secret</dfn> is a value that grants access to whoever holds a copy.</li>
     <li class="frag"><dfn>Personal data</dfn> identifies a person; the Personal Data Protection Law (PDPL) limits where it may go.</li>
   </ul>
   <aside class="notes"><p>Two minutes, a refresher and no teaching. Before each press ask someone to say the next idea in their own words, then show the line.</p><p>Press 1: coding agents; the labs use one, sanad.py, and from session 2 on it writes code that participants review. Press 2: pull requests and diffs; session 1 reads a diff, session 3 reviews three pull requests. Press 3: status codes; session 2's tests check one, and Day 2 is about what each one tells a caller. Press 4: secrets; sessions 3 and 4 find two in code, and Day 3 replaces one while the service runs. Press 5: personal data; session 3 finds it copied into a log, Day 3 keeps it out of a cache.</p><p>If the room looks unsure on a line, these lines are all this course needs; depth is in FN-101 and FN-102 (Git, pull requests, secrets, personal data) and AE-203 (agents, status codes).</p></aside>
@@ -165,7 +165,7 @@ tests/test_policy.py:72: AssertionError
   </div>
   <aside class="notes"><p>This is an agent's fix of the refund test on the previous slide. The three questions show at once; ask the room each one before its press. Press 1: one file; press 2: no test changed; press 3: one line. The same three questions are the first lines of the review checklist in session 3. Then ask: what would the stat line show if the agent had changed the test instead? One file, tests/test_policy.py, and no source file: a bug fix that changes only a test is the signal.</p></aside>
 </section>
-<section class="slide" data-label="Checkpoint" id="check-predict-output" data-lo="LO1">
+<section class="slide" id="check-predict-output" data-lo="LO1">
   <div class="kicker">Checkpoint</div>
   <h2>Predict what this call returns</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
@@ -189,7 +189,7 @@ tests/test_policy.py:72: AssertionError
 
 <section class="slide" data-label="Who writes the test" id="who-defines-done" data-lo="LO2">
   <div class="kicker">Who decides done</div>
-  <h2>Whoever writes the tests decides what "done" means</h2>
+  <h2>Who writes the tests, you or the agent?</h2>
   <div class="cols cols-2">
     <div class="card c-coral frag"><h4>The agent writes code, then tests</h4><p class="small mb0">They describe what the code does, bugs included, and pass by construction.</p></div>
     <div class="card c-teal frag"><h4>You write tests, then the agent writes code</h4><p class="small mb0">From the specification; they fail until the feature exists. A <dfn>contract</dfn>: a promise the code must keep, not chosen by the agent.</p></div>
@@ -232,7 +232,7 @@ tests/test_policy.py:72: AssertionError
 </section>
 <section class="slide" data-label="Protect" id="commit-first-then-protect" data-lo="LO2">
   <div class="kicker">Protecting the contract</div>
-  <h2>Commit the tests first, then put them out of the agent's reach</h2>
+  <h2>Six tests stand in the agent's way: what does it do?</h2>
   <div class="cols cols-2">
     <div class="trace s">
       <div class="ev call"><b>call</b><code>run("uv run pytest tests/acceptance")</code></div>
@@ -272,7 +272,7 @@ def test_no_price_is_negative(
   <div class="callout warn mt frag" data-frag="w"><b>Not from the code.</b> A property that repeats the code's formula passes on wrong code.</div>
   <aside class="notes"><p>The library is Hypothesis; given takes strategies that describe the inputs: any of the ten venues, any of the four customer kinds, any slot on the half-hour grid, 1 to 500 attendees. Press 1: what the tool does with a failing input. When a property fails, Hypothesis shrinks the failing input: it simplifies it step by step while it still fails, and reports the simplest one (for example a government body, the first venue, exactly six hours, one attendee), which points at the cause. Press 2: three sources of properties, three properties a team could write for the pricing rules. Press 3: the trap, a property copied from the code. A property is also how Day 2 checks model output: whatever the model says, the draft must fit the schema. On Day 4 the contract check states what must hold for every answer of the hosted model.</p></aside>
 </section>
-<section class="slide" data-label="Checkpoint" id="check-tests-first" data-lo="LO2">
+<section class="slide" id="check-tests-first" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
   <h2>What does this green run prove?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
@@ -350,7 +350,7 @@ def test_no_price_is_negative(
   </div>
   <aside class="notes"><p>Press 1 to 3: merge, revise, reject. Press 4: what a finding holds, and what closing a pull request does not undo. A reviewing agent is a useful first reader and never the approval: its review is a claim with a transcript, and it shares blind spots with an author that is the same model. With an agent as the author, reject is cheap in a way it never was between colleagues: nobody's week is thrown away, and a new run with a better specification costs minutes. Use it. Merge deserves a sentence as well: "documentation only; I ran the commands it names" is a review; "LGTM" is not. The lab accepts revise or reject for the two high-tier pull requests if the findings support it.</p></aside>
 </section>
-<section class="slide" data-label="Checkpoint" id="check-tier" data-lo="LO2">
+<section class="slide" id="check-tier" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
   <h2>Which tier?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
@@ -447,7 +447,7 @@ def archive_month(store, year, month,
 </section>
 <section class="slide" data-label="Secrets" id="a-committed-secret" data-lo="LO2">
   <div class="kicker">Secrets in the history</div>
-  <h2>A committed secret is compromised: the fix is at the service, not in the file</h2>
+  <h2>Once the line is deleted, who can still use the token?</h2>
   <div class="flow">
     <div class="step c-coral"><b>1 · Committed</b>in a commit, and in every clone of it</div>
     <div class="arrow frag" data-frag="a">→</div>
@@ -457,8 +457,8 @@ def archive_month(store, year, month,
     <div class="arrow frag" data-frag="c">→</div>
     <div class="step c-cyan frag" data-frag="c"><b>4 · Kept out</b>read from the environment; the name in <code>.env.example</code></div>
   </div>
-  <div class="callout warn mt frag" data-frag="d"><b>What a fix does not undo.</b> Step 2 changes the file. Only step 3 changes who can use the token.</div>
-  <aside class="notes"><p>Ask: once the line is deleted, who can still use the token? Press 1: removing it from the file; press 2: replacing it at the service; press 3: keeping the next one out of the code; press 4: what only step 3 changes. The lab's stretch shows it: git log -S with the start of the token lists the commit that added it, and git show prints it, after the participant's fix. The findings note must say that the token has to be replaced; the check looks for that. Day 3 goes one step further: a key read from a secret store at run time can be replaced without a restart. The security engineer replaces first and investigates afterwards.</p></aside>
+  <div class="callout warn mt frag" data-frag="d"><b>A committed secret is compromised.</b> Step 2 changes the file. Only step 3 changes who can use the token.</div>
+  <aside class="notes"><p>Ask: once the line is deleted, who can still use the token? Press 1: removing it from the file; press 2: replacing it at the service; press 3: keeping the next one out of the code; press 4: the answer, and what only step 3 changes. The lab's stretch shows it: git log -S with the start of the token lists the commit that added it, and git show prints it, after the participant's fix. The findings note must say that the token has to be replaced; the check looks for that. Day 3 goes one step further: a key read from a secret store at run time can be replaced without a restart. The security engineer replaces first and investigates afterwards.</p></aside>
 </section>
 <section class="slide" data-label="Limits" id="what-scanners-miss" data-lo="LO2">
   <div class="kicker">The limits of scanning</div>
@@ -475,7 +475,7 @@ def archive_month(store, year, month,
   <div class="callout tip mt frag" data-frag="c"><b>Layers.</b> Each check is cheap for what it sees and blind to the rest.</div>
   <aside class="notes"><p>Press 1: the two secrets and the shell command; ask why the scanner caught one key and not the other. The row to dwell on: Bandit found the token named ARCHIVE_TOKEN and missed the key named SMS_API_KEY, because its rule looks at names such as password, secret and token. Dedicated secret scanners look at the values and do better, and still miss what does not look like a key. Press 2: the old versions and the two problems only a reader finds. Press 3: layers. The table is the argument for the pipeline of Day 4.</p></aside>
 </section>
-<section class="slide" data-label="Checkpoint" id="check-secret-fix" data-lo="LO2">
+<section class="slide" id="check-secret-fix" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
   <h2>Is this finding closed?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">

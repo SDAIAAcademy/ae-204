@@ -3,7 +3,7 @@
   <aside class="notes"><p>Yesterday the booking assistant got an honest contract with its callers: status codes they can act on, nothing invalid written, deadlines passed down, retries in one layer with a budget. Today the model is down, limited, repeated and reconfigured. Each session measures one mechanism before and after, on the same stand-in model and the same traffic, so every number in the room is the same.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint" id="review-day-2" data-lo="LO4">
+<section class="slide" id="review-day-2" data-lo="LO4">
   <div class="kicker">Review of Day 2</div>
   <h2>How many calls reach the model?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
@@ -119,17 +119,17 @@ Location: /v1/jobs/J-0007
   <aside class="notes"><p>Press 1: why resends happen. Press 2: the idempotency key. Press 3: what a repeated key returns. Press 4: the measured cost without it. The key is a UNIQUE column, so the database refuses a second row even if two posts race. The IETF draft on the Idempotency-Key header describes the same contract, and suggests 409 only while the first request is still being processed. Day 2's retries are what makes resends normal: a client that retries must be able to send the same request safely.</p><p>Sources: IETF draft, The Idempotency-Key HTTP Header Field.</p></aside>
 </section>
 
-<section class="slide" data-label="Twice" id="at-least-once" data-lo="LO5">
+<section class="slide" data-label="Delivery" id="at-least-once" data-lo="LO5">
   <div class="kicker">Workers fail too</div>
-  <h2>A queue delivers <dfn data-term="at least once|at-least-once">at least once</dfn>: a job may run twice, so the work must be safe to repeat</h2>
+  <h2>Follow job J-0031 through the worker</h2>
   <div class="trace s">
     <div class="ev call"><b>run</b>job J-0031 calls the model</div>
     <div class="ev result frag"><b>write</b>draft saved</div>
     <div class="ev error frag"><b>crash</b>before the job is marked done</div>
     <div class="ev call frag"><b>restart</b>J-0031 is still queued, and runs again</div>
   </div>
-  <div class="callout tip mt frag"><b>Make the second run harmless.</b> Key the draft on the job id: a repeat replaces it or skips.</div>
-  <aside class="notes"><p>Before each press ask what happens next. Press 1: the write. Press 2: the crash. Press 3: the second run. Press 4: how to make it harmless. "Exactly once" is not on offer from a queue; at-least-once delivery plus idempotent work behaves the same. The lab's worker marks the job done right after the write, which narrows the window; it does not close it. Ask the room where else in the booking service a repeat would hurt: sending an SMS, charging a deposit.</p></aside>
+  <div class="callout tip mt frag"><b>Make the second run harmless.</b> A queue delivers <dfn data-term="at least once|at-least-once">at least once</dfn>: a job may run twice. Key the draft on the job id: a repeat replaces it or skips.</div>
+  <aside class="notes"><p>Before each press ask what happens next. Press 1: the write. Press 2: the crash. Press 3: the second run. Press 4: the name, at least once, and how to make the second run harmless. "Exactly once" is not on offer from a queue; at-least-once delivery plus idempotent work behaves the same. The lab's worker marks the job done right after the write, which narrows the window; it does not close it. Ask the room where else in the booking service a repeat would hurt: sending an SMS, charging a deposit.</p></aside>
 </section>
 
 <section class="slide" data-label="Backoff" id="backoff-per-job" data-lo="LO5">
@@ -157,7 +157,7 @@ Location: /v1/jobs/J-0007
   <aside class="notes"><p>Press 1: dead at once. Press 2: dead after the last attempt. Press 3: who sees the list. Retrying a 4xx forever is the queue version of yesterday's retry of a 400: it costs calls and never succeeds. The stretch of lab 3.1 asks who owns the dead-letter list. A good answer names a role and a time: the duty clerk reads it each morning.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint" id="check-job-resend" data-lo="LO5">
+<section class="slide" id="check-job-resend" data-lo="LO5">
   <div class="kicker">Checkpoint</div>
   <h2>What should the second post get?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
@@ -288,7 +288,7 @@ for chunk in chunks(texts, 50):
   <aside class="notes"><p>Press 1: the classic bug. Press 2: the pool as a limit. Press 3: idle connections. Most HTTP client libraries pool connections when one client object is reused (a session in requests, a client in httpx). The classic bug is a client built inside the request handler. A pool also bounds concurrency at the provider when a full pool makes the next call wait, as httpx does with its connection limit; requests opens extra connections past its pool size unless pool_block is set. Either way it is a second rate control next to pacing.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint" id="check-nightly-plan" data-lo="LO5">
+<section class="slide" id="check-nightly-plan" data-lo="LO5">
   <div class="kicker">Checkpoint</div>
   <h2>Which plan fits the limit?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
@@ -394,7 +394,7 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
     <div class="row frag"><span>Gateway, buffering off</span><div class="bar c-teal" style="--w:12%"></div><span class="val">80 to 120 ms</span></div>
   </div>
   <div class="callout warn mt frag"><b>Buffered:</b> the first byte arrives with the last.</div>
-  <aside class="notes"><p>Ask how long the first byte takes through a buffering gateway. Press 1: direct. Press 2: buffering on. Press 3: buffering off. Press 4: why. Time to first byte, from the lab's measurement; the buffered figure moves with the laptop and its load (490 to 910 ms in the reference runs), the gap does not. The gateway reads the whole answer from upstream before it sends any of it, which many proxies do by default to free the upstream connection quickly. Nothing is lost; everything is late.</p></aside>
+  <aside class="notes"><p>Ask for a number: how long the first byte takes direct, and through a buffering gateway. Press 1: direct. Press 2: buffering on. Press 3: buffering off. Press 4: why. Time to first byte, from the lab's measurement; the buffered figure moves with the laptop and its load (490 to 910 ms in the reference runs), the gap does not. The gateway reads the whole answer from upstream before it sends any of it, which many proxies do by default to free the upstream connection quickly. Nothing is lost; everything is late.</p></aside>
 </section>
 
 <section class="slide" data-label="Per route" id="buffering-off-per-route" data-lo="LO5">
@@ -411,7 +411,7 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
   <aside class="notes"><p>Press 1: other routes keep buffering. Press 2: the header an upstream can send. The lab's gateway has the same switch in its ROUTES table. nginx documents proxy_buffering and the X-Accel-Buffering response header; other gateways and load balancers have their own name for it, and some buffer only when a response has no length. Measure the first byte after any gateway change.</p><p>Sources: nginx, ngx_http_proxy_module, proxy_buffering.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint" id="check-stale-cache" data-lo="LO5">
+<section class="slide" id="check-stale-cache" data-lo="LO5">
   <div class="kicker">Checkpoint</div>
   <h2>Why are the old mistakes back?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
@@ -494,7 +494,7 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
 </section>
 
 <section class="slide" data-label="Leaks" id="where-keys-leak" data-lo="LO5">
-  <div class="kicker">In the log</div>
+  <div class="kicker">Copies of a key</div>
   <h2>Where else does the key turn up?</h2>
   <pre class="code s frag" data-file="assist.log"><code>model call /v1/chat/completions headers={...,
   'Authorization': 'Bearer standin-key-A'}
@@ -525,7 +525,7 @@ model answered 401 for key standin-key-A: ...</code></pre>
   <aside class="notes"><p>Press 1: the history. Press 2: clones and backups. Press 3: the order. This is the stretch of lab 3.4. Tools such as git filter-repo rewrite history, but every clone made before keeps the key, so rewriting is hygiene, not remedy. In lab 1.4 the token the scan found stayed in the history for the same reason.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint" id="check-rotation" data-lo="LO5">
+<section class="slide" id="check-rotation" data-lo="LO5">
   <div class="kicker">Checkpoint</div>
   <h2>What happens at the revoke?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">

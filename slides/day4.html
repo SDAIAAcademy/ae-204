@@ -3,7 +3,7 @@
   <aside class="notes"><p>The last teaching day. Days 2 and 3 made the booking assistant hold up under faults: a contract callers can rely on, deadlines, retries with a budget, a durable queue, limits, caching, settings and secrets. Today is about changing a service that callers already depend on: the provider changes the model under you, every change passes one gate, the old parser is replaced in slices, and when a regression reaches production you stop the harm before you look for the cause. Tomorrow is the capstone.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint" id="review-day-3" data-lo="LO5">
+<section class="slide" id="review-day-3" data-lo="LO5">
   <div class="kicker">Review of Day 3</div>
   <h2>What should the cache key hold?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
@@ -49,7 +49,7 @@
   <aside class="notes"><p>Press 1: the stub. Press 2: the contract check. Both are needed, for different questions. The stub test asks: did our code change? The contract check asks: did the provider change? A stub can never answer the second question, because it only knows what it was told on the day of the recording. In the booking service the stubs are tests/assist with recordings.json; the contract checks will live in tests/contract.</p></aside>
 </section>
 
-<section class="slide" data-label="Green on stubs" id="green-on-stubs" data-lo="LO6">
+<section class="slide" data-label="Model change" id="green-on-stubs" data-lo="LO6">
   <div class="kicker">One night</div>
   <h2>The provider changed the model overnight: what did the tests see?</h2>
   <div class="cols cols-2">
@@ -139,7 +139,7 @@ assert type(draft["hours"]) is int</code></pre>
   <aside class="notes"><p>Ask what changes when the stubs are recorded from the pin, and from "latest". Press 1: from the pin. Press 2: from "latest". Press 3: the version in the file. tools/record.py asks the hosted model the requests already in recordings.json and writes the new replies with the version that answered. We ran it both ways while preparing the lab: from the pin the content is identical; from latest the replies come fenced and two of the three tests in tests/assist fail. Recordings are refreshed when the pin moves, in the same commit, not whenever someone remembers.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint" id="check-stub-or-contract" data-lo="LO6">
+<section class="slide" id="check-stub-or-contract" data-lo="LO6">
   <div class="kicker">Checkpoint</div>
   <h2>What prevents a repeat?</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
@@ -220,7 +220,7 @@ jobs:
     </div>
     <ul class="bullets">
       <li class="frag">Cheap checks first: a typing slip should not wait for the audit</li>
-      <li class="frag">The job stops at the first red step</li>
+      <li class="frag">The run stops at the first red step</li>
       <li class="frag">A pipeline people wait ten minutes for gets bypassed</li>
     </ul>
   </div>
@@ -248,11 +248,11 @@ jobs:
     <div class="card c-cyan frag"><h4>No way round</h4><p class="small mb0">No direct pushes to main, no step allowed to continue on error.</p></div>
     <div class="card c-coral frag"><h4>Out of the agent's reach</h4><p class="small mb0">Agents may not write <code>.github/*</code>; a person reviews pipeline changes.</p></div>
   </div>
-  <div class="callout warn mt frag">A <dfn data-term="flaky|flaky test|flaky tests|flaky check">flaky</dfn> check, one that fails by chance, gets ignored, then switched off. Fix or remove it within the week.</div>
-  <aside class="notes"><p>Press 1: required checks. Press 2: no way round. Press 3: out of the agent's reach. Press 4: flaky checks, one line; depth in FN-102. The local runner of the lab shows the steps failing and passing; only a hosting service can block a merge, and that setting (branch protection with required status checks) is made once per repository, outside the file. The capstone asks for a pipeline that really ran. The third card matters more with agents: an agent that can edit the workflow can make any check pass.</p></aside>
+  <div class="callout recap mt frag"><b>Recap.</b> A <dfn data-term="flaky|flaky test|flaky tests|flaky check">flaky</dfn> check fails by chance on unchanged code; ignored, it gets switched off, so fix or remove it within the week.</div>
+  <aside class="notes"><p>Press 1: required checks. Press 2: no way round. Press 3: out of the agent's reach. Press 4: flaky checks, a recap line (depth in FN-102). The local runner of the lab shows the steps failing and passing; only a hosting service can block a merge, and that setting (branch protection with required status checks) is made once per repository, outside the file. The capstone asks for a pipeline that really ran. The third card matters more with agents: an agent that can edit the workflow can make any check pass.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint" id="check-pipeline-gate" data-lo="LO6">
+<section class="slide" id="check-pipeline-gate" data-lo="LO6">
   <div class="kicker">Checkpoint</div>
   <h2>What is wrong with this pipeline?</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
@@ -360,13 +360,14 @@ served = ("new"
 
 <section class="slide" data-label="Who is wrong" id="disagreement-is-not-a-verdict" data-lo="LO6">
   <div class="kicker">Reading the disagreements</div>
-  <h2>A disagreement says the paths differ, not which one is wrong</h2>
+  <h2>Where the paths disagree, which one is wrong?</h2>
   <div class="cols cols-2">
     <div class="card c-coral flat frag"><h4>English: the new path's mistakes</h4><p class="small mb0">Seven rows: dates written day first, "about 5" attendees, a missing venue. Validation (lab 2.2) catches all three.</p></div>
     <div class="card c-navy flat frag"><h4>Arabic: the old path's gap</h4><p class="small mb0">The legacy parser leaves hours, attendees and purpose empty. Here the new path is right.</p></div>
   </div>
+  <div class="callout tip mt frag">A disagreement says the paths differ, not which one is wrong.</div>
   <pre class="code s mt" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 4.3 --disagreements ar</code></pre>
-  <aside class="notes"><p>Ask which path is wrong in each language before the presses. Press 1: English. Press 2: Arabic. Read samples by hand before deciding anything: the tool prints the first eight disagreements of a language with the fields that differ. Agreement with the old path is a good test only where the old path is right. For Arabic there is no trustworthy old answer, so the evidence must come from staff reviewing new-path drafts.</p></aside>
+  <aside class="notes"><p>Ask which path is wrong in each language before the presses. Press 1: English. Press 2: Arabic. Press 3: the rule. Read samples by hand before deciding anything: the tool prints the first eight disagreements of a language with the fields that differ. Agreement with the old path is a good test only where the old path is right. For Arabic there is no trustworthy old answer, so the evidence must come from staff reviewing new-path drafts.</p></aside>
 </section>
 
 <section class="slide" data-label="One slice" id="move-one-slice" data-lo="LO6">
@@ -380,7 +381,7 @@ served = ("new"
   <aside class="notes"><p>Press 1: the first slice. Press 2: the move-back rule. Press 3: Arabic. Writing the rule before the move matters: after the move, everyone has a reason to read the numbers kindly. The stretch of the lab asks for the condition under which the legacy parser can be switched off, in agreement and in volume: for example a share of 100% for some weeks with the review queue no larger than before.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint" id="check-next-slice" data-lo="LO6">
+<section class="slide" id="check-next-slice" data-lo="LO6">
   <div class="kicker">Checkpoint</div>
   <h2>Which next step do the numbers support?</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
@@ -505,7 +506,7 @@ git bisect reset</code></pre>
   <aside class="notes"><p>Press 1: what each rests on. Press 2: what acting on each gives. Press 3: the better task to give an agent. The stretch of the lab gives a hosted agent the better task: with the test and the instruction to bisect, an agent does the same work in a minute and its transcript holds the proof. The skill is knowing that such evidence exists, so that an answer without it is recognised as a guess. In the capstone defence the assessor asks for exactly this kind of reasoning about a diff.</p></aside>
 </section>
 
-<section class="slide" data-label="Checkpoint" id="check-rollback-first" data-lo="LO6">
+<section class="slide" id="check-rollback-first" data-lo="LO6">
   <div class="kicker">Checkpoint</div>
   <h2>What does the on-call engineer do first?</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
