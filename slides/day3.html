@@ -377,7 +377,7 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
   <h2>A stream shows the first words long before the last</h2>
   <div class="cols cols-2">
     <div class="stat center"><div class="big">60 to 80 ms</div><div class="lbl">first piece, direct</div></div>
-    <div class="stat center"><div class="big">600 to 680 ms</div><div class="lbl">last of 12 pieces</div></div>
+    <div class="stat center"><div class="big">500 to 700 ms</div><div class="lbl">last of 12 pieces</div></div>
   </div>
   <div class="callout note mt"><b>Time to first byte</b> is what a waiting person feels.</div>
   <aside class="notes"><p>The stand-in streams its reply as server-sent events: 12 pieces, 40 ms apart, each a "data:" line, ending with "data: [DONE]". The format is the HTML standard's EventSource; providers use the same shape for chat completions.</p><p>Sources: WHATWG HTML, server-sent events.</p></aside>
@@ -388,11 +388,11 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
   <h2>A buffering gateway turns the stream into one late reply</h2>
   <div class="bars">
     <div class="row"><span>Direct</span><div class="bar c-teal" style="--w:9%"></div><span class="val">about 70 ms</span></div>
-    <div class="row"><span>Gateway, buffering on</span><div class="bar c-coral" style="--w:100%"></div><span class="val">about 757 ms</span></div>
-    <div class="row"><span>Gateway, buffering off</span><div class="bar c-teal" style="--w:12%"></div><span class="val">about 90 ms</span></div>
+    <div class="row"><span>Gateway, buffering on</span><div class="bar c-coral" style="--w:100%"></div><span class="val">500 to 900 ms</span></div>
+    <div class="row"><span>Gateway, buffering off</span><div class="bar c-teal" style="--w:12%"></div><span class="val">80 to 120 ms</span></div>
   </div>
   <div class="callout warn mt"><b>Buffered:</b> the first byte arrives with the last.</div>
-  <aside class="notes"><p>Time to first byte, from the lab's measurement. The gateway reads the whole answer from upstream before it sends any of it, which many proxies do by default to free the upstream connection quickly. Nothing is lost; everything is late.</p></aside>
+  <aside class="notes"><p>Time to first byte, from the lab's measurement; the buffered figure moves with the laptop and its load (490 to 910 ms in the reference runs), the gap does not. The gateway reads the whole answer from upstream before it sends any of it, which many proxies do by default to free the upstream connection quickly. Nothing is lost; everything is late.</p></aside>
 </section>
 
 <section class="slide" data-label="Per route" id="buffering-off-per-route" data-lo="LO5">
