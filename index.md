@@ -222,4 +222,4 @@ A feature delivered through the full cycle to one of three supplied repositories
 
 SDAIA Academy · AI Engineering Track · Software Engineering with Coding Agents
 
-Course version 2027.1.0 · engine 1.0.2 · built 2026-12-10 · commit 12d8ff2
+Course version 2027.1.0 · engine 1.0.4 · built 2026-12-10 · commit 12d8ff2
