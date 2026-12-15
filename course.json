@@ -457,7 +457,7 @@
           "lab": {
             "id": "3.1",
             "title": "Keep every request through an outage",
-            "summary": "Send 30 requests while the model is down and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one.",
+            "summary": "Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one.",
             "minutes": 25,
             "href": "D3_1_keep_every_request.html",
             "steps": [
