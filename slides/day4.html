@@ -139,7 +139,7 @@ assert type(draft["hours"]) is int</code></pre>
   <aside class="notes"><p>Ask what changes when the stubs are recorded from the pin, and from "latest". Press 1: from the pin. Press 2: from "latest". Press 3: the version in the file. tools/record.py asks the hosted model the requests already in recordings.json and writes the new replies with the version that answered. We ran it both ways while preparing the lab: from the pin the content is identical; from latest the replies come fenced and two of the three tests in tests/assist fail. Recordings are refreshed when the pin moves, in the same commit, not whenever someone remembers.</p></aside>
 </section>
 
-<section class="slide" id="check-stub-or-contract" data-lo="LO6">
+<section class="slide" data-label="Prevent a repeat" id="check-stub-or-contract" data-lo="LO6">
   <div class="kicker">Checkpoint</div>
   <h2>What prevents a repeat?</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
@@ -506,7 +506,7 @@ git bisect reset</code></pre>
   <aside class="notes"><p>Press 1: what each rests on. Press 2: what acting on each gives. Press 3: the better task to give an agent. The stretch of the lab gives a hosted agent the better task: with the test and the instruction to bisect, an agent does the same work in a minute and its transcript holds the proof. The skill is knowing that such evidence exists, so that an answer without it is recognised as a guess. In the capstone defence the assessor asks for exactly this kind of reasoning about a diff.</p></aside>
 </section>
 
-<section class="slide" id="check-rollback-first" data-lo="LO6">
+<section class="slide" data-label="First move" id="check-rollback-first" data-lo="LO6">
   <div class="kicker">Checkpoint</div>
   <h2>What does the on-call engineer do first?</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
