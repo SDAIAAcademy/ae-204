@@ -1,5 +1,16 @@
 # Changes
 
+## 2027.3.0 (2026-12-16)
+
+Pacing and terms: the slides now introduce each standard term where the course teaches or first needs it, recall what the prerequisites taught in one line, and reveal results after the room has predicted them. No lab step, data, solution, capstone brief, checkpoint key or practice-question key changed.
+
+- Added: `course-map` (day 1, after the agenda), the whole course map, and `course-assumes` (day 1, before session 1), a five-line recap of what the course assumes (coding agent, pull request, status code, secret, personal data), each line a fragment. The agenda now comes before the case study.
+- Recaps: one-line recap callouts where an assumed idea is first needed: pin and lock file (day 1), retry (day 2 opening), gateway, schema and exponential backoff (day 2), rotation (day 3), pipeline and continuous integration (day 4), regression (day 4). Retrying one call is recalled, not taught again; day 2 session 4 teaches what happens when every layer retries.
+- Terms: 62 terms in the `terms` list of `course.json`, each with one `<dfn>` on the slide that teaches or first needs it, among them contract, acceptance criterion, property, risk tier, static scanner, command injection, dependency audit, client error, server error, request id, deadline, deadline propagation, cancellation, retry storm, idempotent, jitter, retry budget, asynchronous job, durable queue, idempotency key, at least once, dead letter, rate limit, batch endpoint, keep-alive, connection pool, cache, cache key, stream, time to first byte, buffering, secret store, redact, stub, contract check, alias, required check, facade, strangler fig, shadow traffic, roll back, fix forward and bisection. Earlier uses were reworded in plain words, including the day overview, the "next" slides and the day openings.
+- Headings and labels: result-first headings on predict-then-reveal slides became questions or neutral statements, with the result in a later fragment; lab-step kickers name the idea instead; no kicker, slide label or section label names a term before its slide or repeats the slide label.
+- Fragments: every slide with three or more points, a flow, a comparison or a result to predict reveals in speaking order (at most five presses); the notes of every such slide say what each press shows. Speaker notes no longer ask the trainer to rely on another course.
+- Labs and questions (text only): lab 1.1 "pin it with a unit test" became "guard it"; the lab 1.3 stretch names its two tools as those of session 4; lab 2.1 says "fake model" instead of "stub"; lab 4.1 takes its key from a secret store; lab 4.2 no longer starts from the pipelines of FN-102. Four practice questions use plain words for flaky, pipeline, rotate and redaction before the course introduces them; their keys are unchanged.
+
 ## 2027.2.0 (2026-12-15)
 
 Track alignment: the course becomes "Software Engineering and Integration for AI Services" («هندسة البرمجيات والتكامل لخدمات الذكاء الاصطناعي»). Reading code, tests, review, security, the pipeline and debugging stay; agent internals and agent configuration leave; two days of service-side integration arrive. AE-203 (the client side of one model call) is now a prerequisite.
