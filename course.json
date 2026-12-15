@@ -1073,6 +1073,18 @@
           "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
         },
         {
+          "title": "OpenAI API: error codes (which errors to retry)",
+          "url": "https://developers.openai.com/api/docs/guides/error-codes"
+        },
+        {
+          "title": "Claude API: errors and retries",
+          "url": "https://platform.claude.com/docs/en/api/errors"
+        },
+        {
+          "title": "Vertex AI: retry strategy (Google Cloud)",
+          "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/retry-strategy"
+        },
+        {
           "title": "Addressing Cascading Failures (Site Reliability Engineering, Google)",
           "url": "https://sre.google/sre-book/addressing-cascading-failures/"
         },
