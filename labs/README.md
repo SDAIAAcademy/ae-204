@@ -33,7 +33,7 @@ uv run ../lab.py check 1.1        # is the evidence of the lab there?
 | `lab.py` | `start <lab>` and `check <lab>` |
 | `ci_local.py` | Runs the steps of a GitHub Actions workflow file on your machine (lab 4.2) |
 
-The kit makes every commit with a fixed author and date, so commit ids are the same on every machine: `main` is at `4be69d7`.
+The kit makes every commit with a fixed author and date, so commit ids are the same on every machine: `main` is at `0f732ad`.
 
 ## Sanad, the agent
 

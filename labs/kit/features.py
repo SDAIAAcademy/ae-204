@@ -808,5 +808,5 @@ def test_reminders_go_to_confirmed_bookings_of_tomorrow(store):
 '''
 
 REMINDERS_DEPENDENCY: list[Edit] = [
-    ("requirements.txt", "markupsafe==2.1.5\n", "markupsafe==2.1.5\nrequests==2.25.1\n"),
+    ("requirements.txt", "markupsafe==3.0.4\n", "markupsafe==3.0.4\nrequests==2.25.1\n"),
 ]
