@@ -27,7 +27,7 @@ uv run python tools/measure.py 2.4</code></pre>
     <h3>Retry only retryable statuses, at one layer <span class="min">6 min</span></h3>
     <p>In <code>retry.py</code>:</p>
     <ul>
-      <li>Make <code>retryable</code> say yes only to the errors that may pass next time: the client's <code>ModelUnavailable</code> (429, 502, 503, a refused connection) and <code>ModelTimeout</code>. A <code>ModelRejected</code> gets the same answer every time</li>
+      <li>Make <code>retryable</code> say yes only to the errors that may pass next time: the client's <code>ModelUnavailable</code> (429, 500, 502, 503, a refused connection) and <code>ModelTimeout</code>. A <code>ModelRejected</code> gets the same answer every time</li>
       <li>Choose the one layer that retries, and give the other two a single attempt in <code>POLICIES</code>. Which layer sees the model's status and its Retry-After?</li>
     </ul>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 2.4</code></pre>

@@ -102,7 +102,7 @@
     status, headers, body = self.route(method, path, raw, headers)
 except ApiError as error:         # our own checks: 400, 404, 422
     status = error.status
-except ModelUnavailable as error: # 429, 502, 503 from the model
+except ModelUnavailable as error: # 429, 500, 502, 503 from the model
     status, headers = 503, {"Retry-After": wait_of(error)}
 except ModelTimeout:
     status = 504
@@ -464,12 +464,12 @@ result = self.extractor.run(
   <h2>Retry what may pass next time; never what the model rejected</h2>
   <table class="t">
     <tr><th>Failure</th><th>Retry?</th></tr>
-    <tr><td>429, 502, 503 from the model</td><td>Yes, after Retry-After or a backoff</td></tr>
+    <tr><td>429, 500, 502, 503 from the model</td><td>Yes, after Retry-After or a backoff</td></tr>
     <tr><td>504, a timeout, a dropped connection</td><td>Yes, if the deadline leaves room</td></tr>
     <tr class="hl"><td>400, 401, 404, 422</td><td>No: the same request gets the same answer</td></tr>
   </table>
   <div class="callout note mt"><b>Measured.</b> 10 rejected requests cost 640 calls before the fix, 10 after.</div>
-  <aside class="notes"><p>The client already sorts errors into ModelUnavailable, ModelTimeout and ModelRejected; <code>retryable()</code> in the kit says yes to all of them. That one line is half of the storm. A 500 from the model is not in the table: AE-203 retried it for one call, and retrying it a few times with backoff is common; the kit sorts it with the rejections, and the stand-in never sends one.</p></aside>
+  <aside class="notes"><p>The client already sorts errors into ModelUnavailable, ModelTimeout and ModelRejected; <code>retryable()</code> in the kit says yes to all of them. That one line is half of the storm. The table is AE-203's rule and the providers' own: OpenAI's error guide says to retry a 500 after a brief wait and a 503 after its Retry-After; Google's retry guidance for Vertex AI retries 408, 429 and 5xx with backoff and jitter; the OpenAI and Anthropic Python libraries retry 408, 409, 429 and every 5xx twice by default, and Anthropic's API can forbid a retry with x-should-retry: false. Count those library retries as a layer, or turn them off (checked 15 December 2026).</p></aside>
 </section>
 
 <section class="slide" data-label="Idempotency" id="safe-to-repeat" data-lo="LO4">

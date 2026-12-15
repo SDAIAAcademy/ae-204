@@ -28,7 +28,7 @@ class ModelError(Exception):
 
 
 class ModelUnavailable(ModelError):
-    """The model is down, overloaded or limiting us (429, 502, 503), or the connection failed."""
+    """The model is down, overloaded, failing or limiting us (429, 500, 502, 503), or the connection failed."""
 
 
 class ModelTimeout(ModelError):
@@ -111,7 +111,7 @@ class ModelClient:
             answer: dict[str, Any] = json.loads(body)
             return answer
         wait = float(retry_after) if retry_after else None
-        if status in (429, 502, 503):
+        if status in (429, 500, 502, 503):
             raise ModelUnavailable(f"model answered {status}", status, wait)
         if status == 504:
             raise ModelTimeout("the model stopped at our deadline", status)
