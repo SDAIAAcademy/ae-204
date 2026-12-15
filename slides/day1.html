@@ -19,7 +19,7 @@
   <div class="kicker">How this course works</div>
   <h2>Three modes of working with AI, and each lab says which</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-navy"><h4>AI off</h4><p class="small mb0">The code-reading checkpoint today (lab 1.1), the exit check, and your first diagnosis of the regression on Day 4.</p></div>
+    <div class="card c-navy"><h4>AI off</h4><p class="small mb0">The code-reading checkpoint (lab 1.1), the exit check, and your first diagnosis of the Day 4 regression.</p></div>
     <div class="card c-teal"><h4>AI as a tutor</h4><p class="small mb0">Your first attempt at the test, review and security labs is yours. An assistant may criticise it afterwards.</p></div>
     <div class="card c-coral"><h4>AI in full</h4><p class="small mb0">A coding agent in the integration labs and the capstone. You own every merged line and defend it live.</p></div>
   </div>
@@ -237,7 +237,7 @@ tests/test_policy.py:72: AssertionError
 </section>
 <section class="slide" data-label="Property" id="a-property-holds-for-all" data-lo="LO2">
   <div class="kicker">Property-based testing</div>
-  <h2>A property states what must hold for every input, and a tool looks for a counter-example</h2>
+  <h2>A property states what must hold for every input; a tool hunts for a counter-example and shrinks it</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="tests/test_pricing_properties.py"><code class="language-python">@given(venues, kinds, slots(), attendees)
 def test_no_price_is_negative(
@@ -252,7 +252,7 @@ def test_no_price_is_negative(
     </table>
   </div>
   <div class="callout warn mt"><b>Not from the code.</b> A property that repeats the code's formula passes on wrong code.</div>
-  <aside class="notes"><p>The library is Hypothesis; given takes strategies that describe the inputs: any of the ten venues, any of the four customer kinds, any slot on the half-hour grid, 1 to 500 attendees. The four sources in the table are four properties a team could write for the pricing rules of the booking service. A property is also how Day 2 checks model output: whatever the model says, the draft must fit the schema. On Day 4 the contract check states what must hold for every answer of the hosted model.</p></aside>
+  <aside class="notes"><p>The library is Hypothesis; given takes strategies that describe the inputs: any of the ten venues, any of the four customer kinds, any slot on the half-hour grid, 1 to 500 attendees. The three sources in the table give three properties a team could write for the pricing rules of the booking service. When a property fails, Hypothesis shrinks the failing input: it simplifies it step by step while it still fails, and reports the simplest one (for example a government body, the first venue, exactly six hours, one attendee), which points at the cause. A property is also how Day 2 checks model output: whatever the model says, the draft must fit the schema. On Day 4 the contract check states what must hold for every answer of the hosted model.</p></aside>
 </section>
 <section class="slide" data-label="Checkpoint" id="check-tests-first" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
@@ -278,7 +278,7 @@ def test_no_price_is_negative(
 
 <section class="slide" data-label="Tiers" id="three-tiers" data-lo="LO2">
   <div class="kicker">Risk tiers</div>
-  <h2>Decide how much review a change needs by what it touches, before reading it</h2>
+  <h2>Decide the review a change needs by what it touches, before reading it</h2>
   <table class="t small">
     <tr><th>Tier</th><th>The change touches</th><th>Review</th></tr>
     <tr><td><b>Low</b></td><td>documentation, comments, test names</td><td>read the diff once</td></tr>
@@ -420,7 +420,7 @@ def archive_month(store, year, month,
     <ul class="bullets">
       <li>Nobody wrote a bug here. The version <b>aged</b>: audit on every change and on a schedule</li>
       <li>Pin in every dependency file, then let the tool rewrite the lock file</li>
-      <li>A package an agent adds may be unneeded, old or invented: a person checks it first</li>
+      <li>An agent's new package may be unneeded, old or invented: check it first</li>
       <li>Read the <b>licence</b> too, with <code>pip-licenses</code></li>
     </ul>
   </div>
@@ -428,7 +428,7 @@ def archive_month(store, year, month,
 </section>
 <section class="slide" data-label="Secrets" id="a-committed-secret" data-lo="LO2">
   <div class="kicker">Secrets in the history</div>
-  <h2>A secret that was committed is compromised: the fix is at the service, not in the file</h2>
+  <h2>A committed secret is compromised: the fix is at the service, not in the file</h2>
   <div class="flow">
     <div class="step c-coral"><b>1 · Committed</b>in a commit, and in every clone of it</div>
     <div class="arrow">→</div>
@@ -460,7 +460,7 @@ def archive_month(store, year, month,
   <div class="kicker">Checkpoint</div>
   <h2>Is this finding closed?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">A scan found an API token in <code>archive.py</code>. The developer moved it to an environment variable and committed; the scan is now clean and the tests pass. The repository has been on the team's server for a week. What is still open?</p>
+    <p class="lead">A scan found an API token in <code>archive.py</code>. The developer moved it to an environment variable; the scan is now clean and the tests pass. The repository has been on the team's server for a week. What is still open?</p>
     <div class="opts">
       <div class="opt" data-why="Takes the scanner's silence as the end: it reads the current files, not the history">Nothing: the scanner no longer reports it</div>
       <div class="opt" data-ok>The token must be replaced at the service and the old one revoked</div>
