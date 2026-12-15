@@ -7,10 +7,10 @@
   <div class="kicker">Review of Day 1</div>
   <h2>What should the reviewer decide?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">An agent's pull request changes the late-cancellation rule and edits an existing test from 24 to 48 hours of notice. Tests and scan are green. What should the reviewer decide?</p>
+    <p class="lead">An agent's pull request changes the refund rule for short notice and edits an existing test from 24 to 48 hours of notice. Tests and scan are green. What should the reviewer decide?</p>
     <div class="opts">
-      <div class="opt" data-why="Treats green tests as proof, when the change rewrote the test that defined the rule">Merge: the gate is green</div>
-      <div class="opt" data-why="Looks for a flaky result; the result is stable, the contract itself moved">Rerun the pipeline to rule out a flaky pass</div>
+      <div class="opt" data-why="Treats green tests as proof, when the change rewrote the test that defined the rule">Merge: every check is green</div>
+      <div class="opt" data-why="Looks for a result by chance; the result is stable, the contract itself moved">Rerun the checks to rule out a pass by chance</div>
       <div class="opt" data-ok>Revise, high tier: the contract moved and needs the product owner</div>
       <div class="opt" data-why="Sizes risk by the number of lines, not by what the change touches">Revise, low tier: one rule and one test changed</div>
     </div>
@@ -20,20 +20,21 @@
 </section>
 
 <section class="slide" data-label="Today" id="meet-booking-assistant" data-lo="LO3">
-  <div class="kicker">Today</div>
+  <div class="kicker">The service of Days 2 and 3</div>
   <h2>The booking assistant turns a request in people's words into a draft booking</h2>
   <div class="flow">
     <div class="step c-teal"><b>Callers</b>the citizen portal and the staff app</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>The booking assistant</b>an HTTP service with a SQLite store</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Hosted model</b>reads Arabic or English requests</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-cyan frag" data-frag="a"><b>The booking assistant</b>an HTTP service with a SQLite store</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-coral frag" data-frag="b"><b>Hosted model</b>reads Arabic or English requests</div>
   </div>
-  <div class="cols cols-2 mt">
-    <div class="card c-purple"><h4>A stand-in model</h4><p class="small mb0">On your laptop, no key, the same answer every time, a real model's mistakes on a fixed share.</p></div>
-    <div class="card c-amber"><h4>Faults on purpose</h4><p class="small mb0">Slow, down, rate-limited, changed. <code>tools/measure.py</code> measures before and after.</p></div>
+  <div class="cols cols-2 mt frag" data-frag="c">
+    <div class="card c-purple"><h4>The stand-in again</h4><p class="small mb0">Fixed answers, and a real model's mistakes on a fixed share.</p></div>
+    <div class="card c-amber"><h4>Faults on purpose</h4><p class="small mb0">Slow, down, limited, changed. <code>tools/measure.py</code> measures before and after.</p></div>
   </div>
-  <aside class="notes"><p>AE-203 built the caller's side of one model call: the client module with a timeout and errors sorted by what the caller can do. That client is inside the booking assistant. This course builds the service side: what the booking assistant promises its own callers, and how it behaves when the model misbehaves. Every number on today's slides comes from <code>tools/measure.py</code> in the lab branches; times move by a few milliseconds between laptops, counts do not.</p></aside>
+  <div class="callout recap mt-s frag" data-frag="d"><b>Recap.</b> Its model client already has a timeout and a <dfn data-term="retry|retries|retried|retrying">retry</dfn>: a failed call that may pass is sent again.</div>
+  <aside class="notes"><p>Press 1: the booking assistant between its callers and the model. Press 2: the hosted model. Press 3: the stand-in and its faults. Press 4: what the model client already does. The client module is given complete in the kit: a timeout and errors sorted by what the caller can do, plus one retry; the recap line is all the room needs of it today (depth in AE-203). This course builds the service side: what the booking assistant promises its own callers, and how it behaves when the model misbehaves. Every number on today's slides comes from <code>tools/measure.py</code> in the lab branches; times move by a few milliseconds between laptops, counts do not.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -47,52 +48,53 @@
   <table class="t">
     <tr><th>Class</th><th>Means</th><th>The caller's code does</th></tr>
     <tr><td>2xx</td><td>Done</td><td>Uses the body</td></tr>
-    <tr><td>4xx</td><td>Your request is wrong</td><td>Shows what to fix; only a 429 is resent unchanged, after a wait</td></tr>
-    <tr class="hl"><td>5xx</td><td>Our side failed</td><td>Tries later, or reports the request id</td></tr>
+    <tr class="frag"><td>4xx</td><td>A <dfn data-term="client error|client errors">client error</dfn>: your request is wrong</td><td>Shows what to fix; only a 429 is resent unchanged, after a wait</td></tr>
+    <tr class="hl frag"><td>5xx</td><td>A <dfn data-term="server error|server errors|server fault|server faults">server error</dfn>: our side failed</td><td>Tries later, or reports the fault</td></tr>
   </table>
-  <div class="callout warn mt"><b>What goes wrong.</b> A 500 for a bad request invites useless retries; a 400 for an outage makes callers give up.</div>
-  <aside class="notes"><p>The portal and the staff app are programs. They do not read the message; they branch on the status. That is why the status is the contract and the message is for people.</p><p>Sources: RFC 9110, sections 15.5 (4xx) and 15.6 (5xx).</p></aside>
+  <div class="callout warn mt frag"><b>What goes wrong.</b> A 500 for a bad request invites useless retries; a 400 for an outage makes callers give up.</div>
+  <aside class="notes"><p>The portal and the staff app are programs. They do not read the message; they branch on the status. That is why the status is the contract and the message is for people. Before each press ask what the caller's code should do. Press 1: client errors, the 4xx class. Press 2: server errors, the 5xx class. Press 3: what a wrong class costs.</p><p>Sources: RFC 9110, sections 15.5 (4xx) and 15.6 (5xx).</p></aside>
 </section>
 
 <section class="slide" data-label="Today's answers" id="everything-is-500" data-lo="LO3">
-  <div class="kicker">Lab 2.1, before</div>
-  <h2>Today the booking assistant answers 500 to almost everything, with its stack trace</h2>
+  <div class="kicker">The starting point</div>
+  <h2>What the booking assistant answers today, case by case</h2>
   <table class="t small">
     <tr><th>Case</th><th>Status today</th></tr>
-    <tr><td>Body is not JSON</td><td>500 and a Python traceback</td></tr>
-    <tr><td>No text</td><td>500 and a traceback</td></tr>
-    <tr><td>Text of 2,500 characters (limit 2,000)</td><td>201: accepted</td></tr>
-    <tr><td>Unknown draft id</td><td>500 and a traceback</td></tr>
-    <tr><td>Model down</td><td>500, no Retry-After</td></tr>
-    <tr><td>Model too slow</td><td>500</td></tr>
+    <tr class="frag" data-frag="a"><td>Body is not JSON</td><td>500 and a Python traceback</td></tr>
+    <tr class="frag" data-frag="a"><td>No text</td><td>500 and a traceback</td></tr>
+    <tr class="frag" data-frag="a"><td>Text of 2,500 characters (limit 2,000)</td><td>201: accepted</td></tr>
+    <tr class="frag" data-frag="a"><td>Unknown draft id</td><td>500 and a traceback</td></tr>
+    <tr class="frag" data-frag="b"><td>Model down</td><td>500, no Retry-After</td></tr>
+    <tr class="frag" data-frag="b"><td>Model too slow</td><td>500</td></tr>
   </table>
-  <div class="callout note mt"><b>Measured.</b> 0 of 8 contract cases pass; valid answers carry no request id and no versions.</div>
-  <aside class="notes"><p>Run <code>uv run python tools/measure.py 2.1</code> on the screen if you can. The handler catches every exception and returns its traceback as JSON: the most common shape of a service written in a hurry, and of one written by an agent asked to "handle errors".</p></aside>
+  <div class="callout note mt frag" data-frag="c"><b>Measured.</b> 0 of 8 contract cases pass; valid answers carry no ids and no versions.</div>
+  <aside class="notes"><p>Ask what each case should get before showing it. Press 1: four requests with something wrong in them. Press 2: two faults of the model. Press 3: the measured result. Run <code>uv run python tools/measure.py 2.1</code> on the screen if you can. The handler catches every exception and returns its traceback as JSON: the most common shape of a service written in a hurry, and of one written by an agent asked to "handle errors".</p></aside>
 </section>
 
 <section class="slide" data-label="4xx" id="client-errors" data-lo="LO3">
   <div class="kicker">Client errors</div>
   <h2>Most 4xx answers say: change the request before you send it again</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>400 Bad Request</h4><p class="small mb0">The body is not JSON, or not a JSON object.</p></div>
-    <div class="card c-cyan"><h4>422 Unprocessable Content</h4><p class="small mb0">Valid JSON that breaks a rule: the text is missing, empty or over 2,000 characters.</p></div>
-    <div class="card c-purple"><h4>404 Not Found</h4><p class="small mb0">No draft with that id.</p></div>
+    <div class="card c-teal frag"><h4>400 Bad Request</h4><p class="small mb0">The body is not JSON, or not a JSON object.</p></div>
+    <div class="card c-cyan frag"><h4>422 Unprocessable Content</h4><p class="small mb0">Valid JSON that breaks a rule: the text is missing, empty or over 2,000 characters.</p></div>
+    <div class="card c-purple frag"><h4>404 Not Found</h4><p class="small mb0">No draft with that id.</p></div>
   </div>
-  <div class="callout tip mt"><b>Check early.</b> Refuse a bad request before the model call: it costs nothing and tells the caller exactly what to fix.</div>
-  <aside class="notes"><p>400 versus 422 is the distinction participants mix up most. 400: the server cannot read the request. 422: it can read it, and the content is not acceptable. Both tell the caller not to resend the same bytes. The exception is 429 Too Many Requests: the request is fine, there were too many of them, so the caller waits (for Retry-After, when it is sent) and resends it unchanged; session 4 retries it. 408 Request Timeout is the other 4xx that may be repeated.</p><p>Sources: RFC 9110, sections 15.5.1, 15.5.5, 15.5.9 and 15.5.21; RFC 6585, section 4.</p></aside>
+  <div class="callout tip mt frag"><b>Check early.</b> Refuse a bad request before the model call: it costs nothing and tells the caller what to fix.</div>
+  <aside class="notes"><p>Press 1 to 3: the three client errors the booking assistant answers. Press 4: check before the model call. 400 versus 422 is the distinction participants mix up most. 400: the server cannot read the request. 422: it can read it, and the content is not acceptable. Both tell the caller not to resend the same bytes. The exception is 429 Too Many Requests: the request is fine, there were too many of them, so the caller waits (for Retry-After, when it is sent) and resends it unchanged; session 4 retries it. 408 Request Timeout is the other 4xx that may be repeated.</p><p>Sources: RFC 9110, sections 15.5.1, 15.5.5, 15.5.9 and 15.5.21; RFC 6585, section 4.</p></aside>
 </section>
 
 <section class="slide" data-label="5xx" id="server-faults" data-lo="LO3">
-  <div class="kicker">Server faults</div>
-  <h2>A 5xx says our side failed; only two of them say wait and try again</h2>
+  <div class="kicker">Server errors</div>
+  <h2>A 5xx says our side failed: which ones say try again?</h2>
+  <div class="callout recap mb-s"><b>Recap.</b> A <dfn data-term="gateway|gateways">gateway</dfn> stands between callers and another service and passes each request on, as the booking assistant does for the model.</div>
   <table class="t">
     <tr><th>Status</th><th>When the booking assistant answers it</th><th>Retry?</th></tr>
-    <tr><td>500 Internal Server Error</td><td>A bug of ours</td><td>No: we fix it</td></tr>
-    <tr><td>502 Bad Gateway</td><td>The model refused our call (expired key)</td><td>No: we fix it</td></tr>
-    <tr class="hl"><td>503 Service Unavailable</td><td>The model is down or limits us</td><td>Yes, after Retry-After</td></tr>
-    <tr class="hl"><td>504 Gateway Timeout</td><td>The model did not answer in time</td><td>Yes, later</td></tr>
+    <tr class="frag" data-frag="a"><td>500 Internal Server Error</td><td>A bug of ours</td><td>No: we fix it</td></tr>
+    <tr class="frag" data-frag="a"><td>502 Bad Gateway</td><td>The model refused our call (expired key)</td><td>No: we fix it</td></tr>
+    <tr class="hl frag" data-frag="b"><td>503 Service Unavailable</td><td>The model is down or limits us</td><td>Yes, after Retry-After</td></tr>
+    <tr class="hl frag" data-frag="b"><td>504 Gateway Timeout</td><td>The model did not answer in time</td><td>Yes, later</td></tr>
   </table>
-  <aside class="notes"><p>502 is a judgement call worth discussing: the caller's request was fine, so it is not a 4xx, and the model's 401 or 400 is about our configuration, so passing it through would mislead the caller. Some teams answer 500 here; what matters is that it is a 5xx and that the log under the request id says which.</p><p>Sources: RFC 9110, sections 15.6.1 to 15.6.5.</p></aside>
+  <aside class="notes"><p>The recap line first: a gateway, one line. Ask which of the four statuses a caller should retry. Press 1: 500 and 502, ours to fix. Press 2: 503 and 504, worth a later attempt. 502 is a judgement call worth discussing: the caller's request was fine, so it is not a 4xx, and the model's 401 or 400 is about our configuration, so passing it through would mislead the caller. Some teams answer 500 here; what matters is that it is a 5xx and that the log under the request id says which.</p><p>Sources: RFC 9110, sections 15.6.1 to 15.6.5.</p></aside>
 </section>
 
 <section class="slide" data-label="Mapping" id="map-errors-once" data-lo="LO3">
@@ -111,19 +113,19 @@ except ModelRejected:
 except Exception:
     log.exception("request %s failed", request_id)
     status = 500</code></pre>
-  <aside class="notes"><p>The model client from AE-203 already sorts the model's answers into three exceptions by what a caller can do. The service maps those, plus its own checks, to statuses in one place. A route that returns statuses here and there drifts; one handler can be tested case by case.</p></aside>
+  <aside class="notes"><p>The kit's model client already sorts the model's answers into three exceptions by what a caller can do. The service maps those, plus its own checks, to statuses in one place. A route that returns statuses here and there drifts; one handler can be tested case by case.</p></aside>
 </section>
 
 <section class="slide" data-label="Retry-After" id="retry-after" data-lo="LO3">
   <div class="kicker">503 with a schedule</div>
   <h2>Retry-After turns the caller's guess into a schedule</h2>
   <ul class="bullets">
-    <li>The header gives seconds, or a date: <code>Retry-After: 2</code></li>
-    <li>The model sends one with its 429 or 503; pass its value on, do not invent your own</li>
-    <li>A well-behaved caller waits at least that long before the next attempt</li>
-    <li>Without it, every caller picks a number, and most pick one second</li>
+    <li class="frag">The header gives seconds, or a date: <code>Retry-After: 2</code></li>
+    <li class="frag">The model sends one with its 429 or 503; pass its value on, do not invent your own</li>
+    <li class="frag">A well-behaved caller waits at least that long before the next attempt</li>
+    <li class="frag">Without it, every caller picks a number, and most pick one second</li>
   </ul>
-  <aside class="notes"><p>The lab's stretch asks what the booking assistant should answer its caller when the model answers 429. The reference answers 503 with Retry-After: the portal did nothing wrong; the limit is the booking assistant's own quota with the provider. A 429 would tell the portal that it sends too much, which is true only when its own rate is the cause.</p><p>Sources: RFC 9110, section 10.2.3; RFC 6585, section 4.</p></aside>
+  <aside class="notes"><p>Press 1: the header's two forms. Press 2: pass the model's value on. Press 3: what a caller does with it. Press 4: what happens without it. The lab's stretch asks what the booking assistant should answer its caller when the model answers 429. The reference answers 503 with Retry-After: the portal did nothing wrong; the limit is the booking assistant's own quota with the provider. A 429 would tell the portal that it sends too much, which is true only when its own rate is the cause.</p><p>Sources: RFC 9110, section 10.2.3; RFC 6585, section 4.</p></aside>
 </section>
 
 <section class="slide" data-label="Error bodies" id="error-bodies" data-lo="LO3">
@@ -136,24 +138,24 @@ except Exception:
   "request_id": "req-5f2c91a04be3"
 }</code></pre>
     <ul class="bullets">
-      <li>A code for programs, a sentence for people, the request id for support</li>
-      <li>The stack trace goes to the log, under that id</li>
-      <li>Never a trace, a path, SQL or a key in the body</li>
+      <li class="frag">A code for programs, a sentence for people, and a <dfn data-term="request id|request ids">request id</dfn>: one label per request, for support</li>
+      <li class="frag">The stack trace goes to the log, under that id</li>
+      <li class="frag">Never a trace, a path, SQL or a key in the body</li>
     </ul>
   </div>
-  <aside class="notes"><p>A traceback in a body tells an attacker the framework, the file layout and sometimes data; it tells a caller nothing it can act on. The OWASP Logging Cheat Sheet is the reference for what goes into the log instead, and Day 3 comes back to keys in logs.</p><p>Sources: OWASP Logging Cheat Sheet.</p></aside>
+  <aside class="notes"><p>Press 1: the three parts of the body, and the request id that support asks for. Press 2: where the trace goes. Press 3: what never goes in a body. A traceback in a body tells an attacker the framework, the file layout and sometimes data; it tells a caller nothing it can act on. The OWASP Logging Cheat Sheet is the reference for what goes into the log instead, and Day 3 comes back to keys in logs.</p><p>Sources: OWASP Logging Cheat Sheet.</p></aside>
 </section>
 
 <section class="slide" data-label="Ids" id="request-and-version-ids" data-lo="LO3">
   <div class="kicker">Traceability</div>
   <h2>Every answer carries a request id and the versions that produced it</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>request_id</h4><p class="small mb0">The caller's <code>X-Request-Id</code>, or a new one; in header and body, and sent to the model.</p></div>
-    <div class="card c-cyan"><h4>model_version</h4><p class="small mb0">The version that answered, from the model's reply: <code>m-2026-09</code>.</p></div>
-    <div class="card c-coral"><h4>prompt_version</h4><p class="small mb0">The instructions the booking assistant sent: <code>p-3</code>.</p></div>
+    <div class="card c-teal frag"><h4>request_id</h4><p class="small mb0">The caller's <code>X-Request-Id</code>, or a new one; in header and body, and sent to the model.</p></div>
+    <div class="card c-cyan frag"><h4>model_version</h4><p class="small mb0">The version that answered, from the model's reply: <code>m-2026-09</code>.</p></div>
+    <div class="card c-coral frag"><h4>prompt_version</h4><p class="small mb0">The instructions the booking assistant sent: <code>p-3</code>.</p></div>
   </div>
-  <div class="callout note mt"><b>Three weeks later</b> draft 4117 is reported wrong: three ids find the log, the model and the prompt.</div>
-  <aside class="notes"><p>Take the model version from the reply, not from the request: an alias such as "latest" can point at a new version without notice, which is the story of Day 4. POST is not yet safe to repeat: sending it twice makes two drafts. Day 3 adds the Idempotency-Key header for that.</p></aside>
+  <div class="callout note mt frag"><b>Three weeks later</b> draft 4117 is reported wrong: three ids find the log, the model and the prompt.</div>
+  <aside class="notes"><p>Press 1 to 3: the three ids. Press 4: what they are for. Take the model version from the reply, not from the request: an alias such as "latest" can point at a new version without notice, which is the story of Day 4. POST is not yet safe to repeat: sending it twice makes two drafts. Day 3 adds the Idempotency-Key header for that.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-expired-key" data-lo="LO3">
@@ -169,7 +171,7 @@ except Exception:
     </div>
     <div class="callout tip why"><b>Why.</b> The fault is ours and waiting will not fix it: a 5xx without Retry-After, and an id that leads to the log.</div>
   </div>
-  <aside class="notes"><p>Answer: 502. If the room picks 401, ask what the staff app does with a 401: it logs the clerk out. If the room picks 503, ask how long the key stays expired. Day 3 rotates keys without a restart.</p></aside>
+  <aside class="notes"><p>Answer: 502. If the room picks 401, ask what the staff app does with a 401: it logs the clerk out. If the room picks 503, ask how long the key stays expired. Day 3 replaces keys without a restart.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-1" data-auto="lab" data-lab="2.1">
@@ -179,27 +181,28 @@ except Exception:
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" data-label="From AE-203" id="the-write-is-the-boundary" data-lo="LO3">
-  <div class="kicker">Recall, then go further</div>
-  <h2>AE-203 checked model output for one caller; here the database is the boundary</h2>
-  <div class="cols cols-2">
-    <div class="card c-cyan"><h4>AE-203, client side</h4><p class="small mb0">A schema for the output, the validation error as a repair prompt, a person as the fallback.</p></div>
-    <div class="card c-teal"><h4>AE-204, service side</h4><p class="small mb0">The check guards every write, the rule lives in one place, every row records its versions.</p></div>
+<section class="slide" data-label="Schema" id="the-write-is-the-boundary" data-lo="LO3">
+  <div class="kicker">Where the check sits</div>
+  <h2>Check model output before it is written, not after it is read</h2>
+  <div class="callout recap"><b>Recap.</b> A <dfn data-term="schema|schemas">schema</dfn> lists the fields of a piece of data, the type of each and the values allowed.</div>
+  <div class="cols cols-2 mt">
+    <div class="card c-cyan frag"><h4>Checked after it is read</h4><p class="small mb0">Every reader of the table defends itself, and the wrong rows stay stored.</p></div>
+    <div class="card c-teal frag"><h4>Checked before it is written</h4><p class="small mb0">One check guards every write, the rule lives in one place, every row records its versions.</p></div>
   </div>
-  <aside class="notes"><p>Participants have written a schema and a repair loop before, in AE-203. The new questions are about the service: where exactly the check sits, what happens to rows that fail it, and how you prove nothing invalid got in.</p></aside>
+  <aside class="notes"><p>The recap line first: what a schema is, one line; participants who wrote one for a single program's model output (AE-203) know it already. Press 1: checking where the data is read. Press 2: checking before it is written, which is this session. The new questions are about the service: where exactly the check sits, what happens to rows that fail it, and how you prove nothing invalid got in.</p></aside>
 </section>
 
 <section class="slide" data-label="Today's table" id="nine-invalid-rows" data-lo="LO3">
-  <div class="kicker">Lab 2.2, before</div>
-  <h2>Today 9 of 120 drafts in the table are invalid, and nothing says so</h2>
+  <div class="kicker">The table today</div>
+  <h2>How many of today's 120 drafts fail the schema?</h2>
   <table class="t">
     <tr><th>The model's mistake</th><th class="num">Drafts</th><th>Example</th></tr>
-    <tr><td>Date written day first</td><td class="num">3</td><td><code>"06/12/2026"</code></td></tr>
-    <tr><td>Attendees in words</td><td class="num">4</td><td><code>"about 5"</code></td></tr>
-    <tr><td>Venue not found</td><td class="num">2</td><td><code>null</code></td></tr>
+    <tr class="frag"><td>Date written day first</td><td class="num">3</td><td><code>"06/12/2026"</code></td></tr>
+    <tr class="frag"><td>Attendees in words</td><td class="num">4</td><td><code>"about 5"</code></td></tr>
+    <tr class="frag"><td>Venue not found</td><td class="num">2</td><td><code>null</code></td></tr>
   </table>
-  <div class="callout warn mt"><b>And</b> all 120 rows lack the request id and the versions, so nobody can trace them.</div>
-  <aside class="notes"><p>The stand-in makes these mistakes on purpose, on a fixed share of requests, so every laptop sees the same nine. Real models make the same kinds: formats that follow the user's language, numbers as words, a field left empty when unsure.</p></aside>
+  <div class="callout warn mt frag"><b>9 of 120, and nothing says so.</b> All 120 rows also lack the request id and the versions.</div>
+  <aside class="notes"><p>Ask the room for a guess first. Press 1 to 3: the three kinds of mistake. Press 4: the total, and the missing ids. The stand-in makes these mistakes on purpose, on a fixed share of requests, so every laptop sees the same nine. Real models make the same kinds: formats that follow the user's language, numbers as words, a field left empty when unsure.</p></aside>
 </section>
 
 <section class="slide" data-label="Late failure" id="bad-rows-fail-late" data-lo="LO3">
@@ -207,30 +210,30 @@ except Exception:
   <h2>A bad row fails later, far from its cause</h2>
   <div class="flow">
     <div class="step c-teal"><b>Model</b>answers <code>"about 5"</code></div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Drafts table</b>accepts any JSON</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Staff app</b>lists the draft</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Pricing</b>fails on a number that is text</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-cyan frag" data-frag="a"><b>Drafts table</b>accepts any JSON</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-purple frag" data-frag="b"><b>Staff app</b>lists the draft</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-coral frag" data-frag="c"><b>Pricing</b>fails on a number that is text</div>
   </div>
-  <div class="callout tip mt"><b>Rule.</b> Check at the last point you control before the write. After it, every reader of the table must defend itself.</div>
-  <aside class="notes"><p>A day-first date is worse than a crash: "06/12/2026" is read as 12 June by one parser and 6 December by another, and nothing fails at all.</p></aside>
+  <div class="callout tip mt frag" data-frag="d"><b>Rule.</b> Check at the last point you control before the write. After it, every reader of the table must defend itself.</div>
+  <aside class="notes"><p>Before each press ask where the bad value goes next. Press 1: the table accepts it. Press 2: the staff app shows it. Press 3: pricing fails, far from the cause. Press 4: the rule. A day-first date is worse than a crash: "06/12/2026" is read as 12 June by one parser and 6 December by another, and nothing fails at all.</p></aside>
 </section>
 
-<section class="slide" data-label="Schema" id="schema-in-one-place" data-lo="LO3">
-  <div class="kicker">The schema</div>
+<section class="slide" data-label="One check" id="schema-in-one-place" data-lo="LO3">
+  <div class="kicker">The rule in code</div>
   <h2>One function decides what may be written</h2>
   <pre class="code" data-file="src/booking/assist/schema.py"><code class="language-python">KEYS = ("venue_id", "date", "start_hour", "hours", "attendees", "purpose")
 
 def check(draft) -> list[str]:
     """Every problem with the draft; [] when it may be written."""</code></pre>
   <ul class="bullets mt">
-    <li>Exactly six keys: a missing one and an extra one both fail</li>
-    <li>Types and ranges: hours a whole number, 1 to 12; <code>True</code> is not one</li>
-    <li>A real date, YYYY-MM-DD; venue and purpose from closed lists</li>
+    <li class="frag">Exactly six keys: a missing one and an extra one both fail</li>
+    <li class="frag">Types and ranges: hours a whole number, 1 to 12; <code>True</code> is not one</li>
+    <li class="frag">A real date, YYYY-MM-DD; venue and purpose from closed lists</li>
   </ul>
-  <aside class="notes"><p>A JSON Schema validator (jsonschema, Pydantic) does the same work and can publish the schema to callers. The kit uses a hand-written check with the standard library so that every line is visible. In Python <code>isinstance(True, int)</code> is true: participants who forget it accept <code>"hours": true</code>.</p><p>Sources: JSON Schema.</p></aside>
+  <aside class="notes"><p>Press 1: the keys. Press 2: types and ranges. Press 3: dates and closed lists. A JSON Schema validator (jsonschema, Pydantic) does the same work and can publish the schema to callers. The kit uses a hand-written check with the standard library so that every line is visible. In Python <code>isinstance(True, int)</code> is true: participants who forget it accept <code>"hours": true</code>.</p><p>Sources: JSON Schema.</p></aside>
 </section>
 
 <section class="slide" data-label="Flow" id="validate-repair-review" data-lo="LO3">
@@ -248,27 +251,27 @@ else:
 </section>
 
 <section class="slide" data-label="Repair" id="one-repair-pays" data-lo="LO3">
-  <div class="kicker">Lab 2.2, after</div>
-  <h2>One repair recovers 7 of 9; the other 2 go to people</h2>
+  <div class="kicker">Measured with one repair</div>
+  <h2>What does one repair call recover?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">0</div><div class="lbl">invalid drafts written</div></div>
-    <div class="stat center"><div class="big">2</div><div class="lbl">in the review queue</div></div>
-    <div class="stat center"><div class="big">129</div><div class="lbl">model calls for 120 requests</div></div>
+    <div class="stat center frag"><div class="big">0</div><div class="lbl">invalid drafts written</div></div>
+    <div class="stat center frag"><div class="big">2</div><div class="lbl">in the review queue</div></div>
+    <div class="stat center frag"><div class="big">129</div><div class="lbl">model calls for 120 requests</div></div>
   </div>
-  <div class="callout note mt"><b>Cost.</b> 9 repair calls, 7.5% more calls. Both missing venues stay missing: some mistakes a model repeats when told.</div>
-  <aside class="notes"><p>Why one repair and not three: each repair costs a call and time inside the caller's deadline, which is the next session. Set the cap from measurement: here a second repair would recover nothing.</p></aside>
+  <div class="callout note mt frag"><b>Cost.</b> 9 repair calls, 7.5% more. 7 of 9 recovered; both missing venues stay missing: a model repeats some mistakes.</div>
+  <aside class="notes"><p>Ask for a prediction: of the nine invalid drafts, how many does one repair call fix? Press 1: nothing invalid is written. Press 2: two go to people. Press 3: the calls it took. Press 4: the cost, and what was not recovered. Why one repair and not three: each repair costs a call and time inside the caller's deadline, which is the next session. Set the cap from measurement: here a second repair would recover nothing.</p></aside>
 </section>
 
 <section class="slide" data-label="Review queue" id="review-queue" data-lo="LO3">
   <div class="kicker">The path for the rest</div>
   <h2>What still fails goes to people, with the reason</h2>
   <ul class="bullets">
-    <li>The review row keeps the request, the raw answer and the problems</li>
-    <li>Staff see "venue_id must be one of V-01 to V-10" beside the request</li>
-    <li>The caller gets 201 with status <code>review</code>: accepted, not yet a draft</li>
-    <li>Watch the review rate: a jump means a model or prompt change</li>
+    <li class="frag">The review row keeps the request, the raw answer and the problems</li>
+    <li class="frag">Staff see "venue_id must be one of V-01 to V-10" beside the request</li>
+    <li class="frag">The caller gets 201 with status <code>review</code>: accepted, not yet a draft</li>
+    <li class="frag">Watch the review rate: a jump means a model or prompt change</li>
   </ul>
-  <aside class="notes"><p>Ask the room why the caller gets 201 and not an error: the request was fine and it was accepted; it is our model that could not finish the job, and a person will. An error would make the portal ask the resident to type it again.</p></aside>
+  <aside class="notes"><p>Press 1: what the row keeps. Press 2: what staff see. Press 3: what the caller gets. Press 4: the rate to watch. Ask the room why the caller gets 201 and not an error: the request was fine and it was accepted; it is our model that could not finish the job, and a person will. An error would make the portal ask the resident to type it again.</p></aside>
 </section>
 
 <section class="slide" data-label="Versions" id="versions-on-every-row" data-lo="LO3">
@@ -279,8 +282,8 @@ else:
     <tr><td><code>R-0071</code></td><td><code>m-2026-09</code></td><td><code>p-3</code></td><td>draft</td></tr>
     <tr><td><code>R-0086</code></td><td><code>m-2026-09</code></td><td><code>p-3</code></td><td>review</td></tr>
   </table>
-  <div class="callout tip mt"><b>Then</b> "Did prompt p-4 raise the review rate?" is a query, not an investigation.</div>
-  <aside class="notes"><p>After the fix, 0 of 120 rows lack these fields. The same three ids appear in the API answer of session 1: a staff member's complaint about one draft leads to the exact model and prompt.</p></aside>
+  <div class="callout tip mt frag"><b>Then</b> "Did prompt p-4 raise the review rate?" is a query, not an investigation.</div>
+  <aside class="notes"><p>Press 1: what the columns make possible. After the fix, 0 of 120 rows lack these fields. The same three ids appear in the API answer of session 1: a staff member's complaint about one draft leads to the exact model and prompt.</p></aside>
 </section>
 
 <section class="slide" data-label="Shape and truth" id="valid-is-not-right" data-lo="LO3">
@@ -288,9 +291,9 @@ else:
   <h2>Valid in shape is not right in content</h2>
   <div class="cols cols-2">
     <div class="card c-coral"><h4>Passes the schema</h4><p class="small mb0">45 people in venue V-09, which holds 35. Every field has the right type and range.</p></div>
-    <div class="card c-teal"><h4>Caught by a business check</h4><p class="small mb0">Capacity, opening hours, closures: rules that need the booking service's data. They run after the schema.</p></div>
+    <div class="card c-teal frag"><h4>Caught by a business check</h4><p class="small mb0">Capacity, opening hours, closures: rules that need the booking service's data. They run after the schema.</p></div>
   </div>
-  <aside class="notes"><p>This is the lab's stretch. Two of the 120 requests ask for more people than their venue holds and pass the schema; the model read them correctly, because the customer asked for that number. The right path is review with the reason, not a repair: a model must not change a fact the customer gave.</p></aside>
+  <aside class="notes"><p>Ask what would catch this draft. Press 1: a business check, after the schema. This is the lab's stretch. Two of the 120 requests ask for more people than their venue holds and pass the schema; the model read them correctly, because the customer asked for that number. The right path is review with the reason, not a repair: a model must not change a fact the customer gave.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-repair-load" data-lo="LO3">
@@ -318,55 +321,55 @@ else:
 
 <section class="slide" data-label="Two clocks" id="timeout-and-deadline" data-lo="LO4">
   <div class="kicker">Two different limits</div>
-  <h2>A timeout is per call; a deadline is for the whole request</h2>
+  <h2>A timeout is per call; a <dfn data-term="deadline|deadlines">deadline</dfn> is for the whole request</h2>
   <div class="cols cols-2">
-    <div class="card c-cyan"><h4>Timeout</h4><p class="small mb0">How long one hop waits for one call. The booking assistant waits up to 5 seconds for the model.</p></div>
-    <div class="card c-coral"><h4>Deadline</h4><p class="small mb0">The moment the caller stops caring. The portal gives up after 800 milliseconds.</p></div>
+    <div class="card c-cyan frag"><h4>Timeout</h4><p class="small mb0">How long one hop waits for one call. The booking assistant waits up to 5 seconds for the model.</p></div>
+    <div class="card c-coral frag"><h4>Deadline</h4><p class="small mb0">The moment the caller stops caring. The portal gives up after 800 milliseconds.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> A chain of fixed timeouts keeps working long after its caller has gone.</div>
-  <aside class="notes"><p>AE-203 fitted one call and its retries into a time budget inside one program. Here the deadline crosses services, so it travels in a header, and every hop must act on it.</p></aside>
+  <div class="callout warn mt frag"><b>What goes wrong.</b> A chain of fixed timeouts keeps working long after its caller has gone.</div>
+  <aside class="notes"><p>Press 1: the timeout, one hop. Press 2: the deadline, the whole request. Press 3: what goes wrong with timeouts alone. Some participants have fitted one call and its retries into a time budget inside one program (AE-203). Here the deadline crosses services, so it travels in a header, and every hop must act on it.</p></aside>
 </section>
 
 <section class="slide" data-label="The chain" id="chain-outlives-caller" data-lo="LO4">
-  <div class="kicker">Lab 2.3, one slow request</div>
-  <h2>The portal gave up at 800 ms; the booking assistant wrote the draft at about 1,650 ms</h2>
+  <div class="kicker">One slow request</div>
+  <h2>Follow one slow request through the chain</h2>
   <div class="trace s">
     <div class="ev user"><b>0 ms</b>the portal sends the request, and waits 800 ms</div>
-    <div class="ev call"><b>0 ms</b>the booking assistant calls the model with its own 5-second timeout</div>
-    <div class="ev error"><b>800 ms</b>the portal gives up and shows "try again"</div>
-    <div class="ev result"><b>1,650 ms</b>the model answers; the booking assistant writes a draft</div>
-    <div class="ev dim"><b>after</b>nobody receives it</div>
+    <div class="ev call frag"><b>0 ms</b>the booking assistant calls the model with its own 5-second timeout</div>
+    <div class="ev error frag"><b>800 ms</b>the portal gives up and shows "try again"</div>
+    <div class="ev result frag"><b>1,650 ms</b>the model answers; the booking assistant writes a draft</div>
+    <div class="ev dim frag"><b>after</b>nobody receives it</div>
   </div>
-  <aside class="notes"><p>In the lab the stand-in takes 150 ms per call and every fourth call takes 1,500 ms more. Ask: what does the resident do after "try again"? They send it again, and the orphan draft becomes a duplicate.</p></aside>
+  <aside class="notes"><p>Before each press ask what happens next. Press 1: the model call, with a fixed timeout. Press 2: the portal gives up. Press 3: the draft is written anyway. Press 4: nobody receives it. In the lab the stand-in takes 150 ms per call and every fourth call takes 1,500 ms more. Ask: what does the resident do after "try again"? They send it again, and the orphan draft becomes a duplicate.</p></aside>
 </section>
 
 <section class="slide" data-label="Cost" id="orphan-work" data-lo="LO4">
-  <div class="kicker">Lab 2.3, before</div>
+  <div class="kicker">The cost</div>
   <h2>Work after the caller has gone is paid for and wasted</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">6</div><div class="lbl">of 24 callers got nothing in time</div></div>
-    <div class="stat center"><div class="big">6</div><div class="lbl">drafts no caller received</div></div>
-    <div class="stat center"><div class="big">~5.5 s</div><div class="lbl">of model time after give-up</div></div>
+    <div class="stat center frag"><div class="big">6</div><div class="lbl">of 24 callers got nothing in time</div></div>
+    <div class="stat center frag"><div class="big">6</div><div class="lbl">drafts no caller received</div></div>
+    <div class="stat center frag"><div class="big">~5.5 s</div><div class="lbl">of model time after give-up</div></div>
   </div>
-  <div class="callout note mt"><b>Under load</b> this is how an overload feeds itself: capacity goes to requests that can no longer succeed.</div>
-  <aside class="notes"><p>24 requests, four at a time, a deadline of 800 ms each. The model time is billed; the drafts become duplicates when residents resend.</p><p>Sources: Google SRE book, Addressing Cascading Failures (deadline propagation).</p></aside>
+  <div class="callout note mt frag"><b>Under load</b> this is how an overload feeds itself: capacity goes to requests that can no longer succeed.</div>
+  <aside class="notes"><p>The lab's starting point, measured. Press 1 to 3: the three numbers. Press 4: why it matters under load. 24 requests, four at a time, a deadline of 800 ms each. The model time is billed; the drafts become duplicates when residents resend.</p><p>Sources: Google SRE book, Addressing Cascading Failures (deadline propagation).</p></aside>
 </section>
 
 <section class="slide" data-label="Propagate" id="pass-the-deadline-down" data-lo="LO4">
-  <div class="kicker">Deadline propagation</div>
+  <div class="kicker">Across hops</div>
   <h2>Pass the time left to the next hop, not your own timeout</h2>
   <div class="flow">
     <div class="step c-teal"><b>Portal</b><code>X-Deadline-Ms: 800</code></div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Booking assistant</b>790 left, keeps 100 to answer</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Model</b><code>X-Deadline-Ms: 690</code>, stops at 690</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-cyan frag" data-frag="a"><b>Booking assistant</b>790 left, keeps 100 to answer</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-coral frag" data-frag="b"><b>Model</b><code>X-Deadline-Ms: 690</code>, stops at 690</div>
   </div>
   <ul class="bullets mt">
-    <li>Send a duration, not a clock time: two machines' clocks differ</li>
-    <li>Each hop turns it into a moment on its own clock when the request arrives</li>
+    <li class="frag" data-frag="c">This is <dfn>deadline propagation</dfn>. Send a duration, not a clock time: two machines' clocks differ</li>
+    <li class="frag" data-frag="d">Each hop turns it into a moment on its own clock when the request arrives</li>
   </ul>
-  <aside class="notes"><p>gRPC does exactly this: the client's deadline travels as the <code>grpc-timeout</code> header and the server sees the time left. In the kit <code>deadline.py</code> is complete; the lab wires it into the service.</p><p>Sources: gRPC, Deadlines.</p></aside>
+  <aside class="notes"><p>Ask how much time the model should get. Press 1: the booking assistant's share. Press 2: what it passes on. Press 3: the name, and why a duration. Press 4: each hop's own clock. gRPC does exactly this: the client's deadline travels as the <code>grpc-timeout</code> header and the server sees the time left. In the kit <code>deadline.py</code> is complete; the lab wires it into the service.</p><p>Sources: gRPC, Deadlines.</p></aside>
 </section>
 
 <section class="slide" data-label="Budget" id="budget-from-time-left" data-lo="LO4">
@@ -377,10 +380,10 @@ if budget &lt; minimum_useful:
     answer 504 now                 # do not start what cannot finish</code></pre>
   <table class="t small mt">
     <tr><th>Time left</th><th>Margin</th><th>Own timeout</th><th>Budget</th></tr>
-    <tr><td>790 ms</td><td>100 ms</td><td>5,000 ms</td><td>690 ms</td></tr>
-    <tr class="hl"><td>250 ms</td><td>100 ms</td><td>5,000 ms</td><td>150 ms: under 200, answer 504</td></tr>
+    <tr class="frag"><td>790 ms</td><td>100 ms</td><td>5,000 ms</td><td>690 ms</td></tr>
+    <tr class="hl frag"><td>250 ms</td><td>100 ms</td><td>5,000 ms</td><td>150 ms: under 200, answer 504</td></tr>
   </table>
-  <aside class="notes"><p>The margin is the time the booking assistant needs after the model answers: check, write, answer. The minimum useful time is the shortest model call worth starting; in the lab 200 ms. Ask what happens to the second row without the rule: a call that cannot finish, started anyway.</p></aside>
+  <aside class="notes"><p>Ask the room to apply the rule to each row before its press. Press 1: 790 ms left. Press 2: 250 ms left. The margin is the time the booking assistant needs after the model answers: check, write, answer. The minimum useful time is the shortest model call worth starting; in the lab 200 ms. Ask what happens to the second row without the rule: a call that cannot finish, started anyway.</p></aside>
 </section>
 
 <section class="slide" data-label="Code" id="deadline-in-the-handler" data-lo="LO4">
@@ -396,28 +399,28 @@ result = self.extractor.run(
   <aside class="notes"><p>Without the header there is no deadline and the hop keeps its own timeout: <code>left()</code> is infinite. Callers that care send the header; the booking assistant never invents one.</p></aside>
 </section>
 
-<section class="slide" data-label="Cancel" id="no-write-after-deadline" data-lo="LO4">
-  <div class="kicker">Cancellation</div>
+<section class="slide" data-label="Stop in time" id="no-write-after-deadline" data-lo="LO4">
+  <div class="kicker">Before the write</div>
   <h2>Check the deadline again before you write</h2>
   <ul class="bullets">
-    <li>Too little time left to write and reply: write nothing, answer 504</li>
-    <li>The model stops at the deadline it was given: cancellation travels down with the header</li>
-    <li>A Python thread cannot be killed from outside; each hop stops itself</li>
+    <li class="frag">Too little time left to write and reply: write nothing, answer 504</li>
+    <li class="frag">The model stops at the deadline it was given: <dfn data-term="cancellation|cancel|cancelled">cancellation</dfn>, stopping work nobody will receive, travels down with the header</li>
+    <li class="frag">A Python thread cannot be killed from outside; each hop stops itself</li>
   </ul>
-  <aside class="notes"><p>The second check matters because the model may answer just inside its budget while the booking assistant still has work to do. In the reference the extractor refuses to write when under 50 ms are left.</p></aside>
+  <aside class="notes"><p>Press 1: the second check, before the write. Press 2: cancellation, and how it reaches the model. Press 3: why each hop stops itself. The second check matters because the model may answer just inside its budget while the booking assistant still has work to do. In the reference the extractor refuses to write when under 50 ms are left.</p></aside>
 </section>
 
 <section class="slide" data-label="After" id="deadline-after" data-lo="LO4">
-  <div class="kicker">Lab 2.3, after</div>
-  <h2>The same 24 requests: fast 504s instead of silence, and nothing orphaned</h2>
+  <div class="kicker">Measured again</div>
+  <h2>The same 24 requests, with the deadline passed down</h2>
   <table class="t">
     <tr><th>Measure</th><th class="num">Before</th><th class="num">After</th></tr>
-    <tr><td>Answered 201</td><td class="num">18</td><td class="num">18</td></tr>
-    <tr><td>Nothing in time / 504</td><td class="num">6 / 0</td><td class="num">0 / 6</td></tr>
-    <tr class="hl"><td>Drafts no caller received</td><td class="num">6</td><td class="num">0</td></tr>
-    <tr><td>Model time after give-up</td><td class="num">~5.5 s</td><td class="num">0</td></tr>
+    <tr class="frag"><td>Answered 201</td><td class="num">18</td><td class="num">18</td></tr>
+    <tr class="frag"><td>Nothing in time / 504</td><td class="num">6 / 0</td><td class="num">0 / 6</td></tr>
+    <tr class="hl frag"><td>Drafts no caller received</td><td class="num">6</td><td class="num">0</td></tr>
+    <tr class="frag"><td>Model time after give-up</td><td class="num">~5.5 s</td><td class="num">0</td></tr>
   </table>
-  <aside class="notes"><p>The slow calls still fail; the difference is that everybody knows, at once, and nothing is left behind. Five model calls now stop at the deadline they were given.</p></aside>
+  <aside class="notes"><p>Ask for a prediction of each row before its press. Press 1: the successes do not change. Press 2: silence becomes a fast 504. Press 3: no orphan drafts. Press 4: no model time wasted. The slow calls still fail; the difference is that everybody knows, at once, and nothing is left behind. Five model calls now stop at the deadline they were given.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-budget" data-lo="LO4">
@@ -444,54 +447,56 @@ result = self.extractor.run(
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide" data-label="Multiply" id="retries-multiply" data-lo="LO4">
-  <div class="kicker">Lab 2.4, before</div>
-  <h2>Three layers of 4 attempts make 64 model calls per request</h2>
+  <div class="kicker">Many careful layers</div>
+  <h2>Every layer retries 4 times: how many model calls per request?</h2>
+  <div class="callout recap mb-s"><b>Recap.</b> Retry only what may pass next time, and wait longer after each failure: <dfn data-term="exponential backoff|backoff">exponential backoff</dfn> doubles the wait.</div>
   <div class="flow">
     <div class="step c-teal"><b>Portal</b>4 attempts</div>
     <div class="arrow">→</div>
     <div class="step c-cyan"><b>Booking assistant</b>4 attempts each</div>
     <div class="arrow">→</div>
     <div class="step c-purple"><b>Client</b>4 attempts each</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Model</b>4 × 4 × 4 = 64</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-coral frag" data-frag="a"><b>Model</b>4 × 4 × 4 = 64</div>
   </div>
-  <div class="callout warn mt"><b>Measured.</b> In an outage, 20 requests became 1,280 model calls: 64 times the load, at the moment the model is weakest.</div>
-  <aside class="notes"><p>AE-203 retried one model call inside one program: retry what may pass, back off, give up after a few attempts. Here every layer of the chain made that same careful choice, and nobody looked at the product. This is a retry storm: a model recovering from an outage meets 64 times its normal traffic and falls over again.</p><p>Sources: Google SRE book, Addressing Cascading Failures; Amazon Builders' Library, Timeouts, retries and backoff with jitter.</p></aside>
+  <div class="callout warn mt frag" data-frag="b"><b>Measured.</b> In an outage, 20 requests became 1,280 model calls: 64 times the load, when the model is weakest.</div>
+  <p class="small mt-s frag" data-frag="c">A <dfn data-term="retry storm|retry storms">retry storm</dfn>: retries pile onto a failing service and keep it down.</p>
+  <aside class="notes"><p>The recap line first: the retry rule for one call, one line (depth in AE-203). This session does not teach that rule again; it shows what happens when every layer applies it. Ask the room to multiply before the first press. Press 1: 64 calls per request. Press 2: the measured outage. Press 3: the name. Every layer of the chain made the same careful choice, and nobody looked at the product. A model recovering from an outage meets 64 times its normal traffic and falls over again.</p><p>Sources: Google SRE book, Addressing Cascading Failures; Amazon Builders' Library, Timeouts, retries and backoff with jitter.</p></aside>
 </section>
 
 <section class="slide" data-label="What to retry" id="retry-what-may-pass" data-lo="LO4">
-  <div class="kicker">Which failures</div>
-  <h2>Retry what may pass next time; never what the model rejected</h2>
+  <div class="kicker">Session 1's statuses, applied</div>
+  <h2>Which failures are worth a second attempt?</h2>
   <table class="t">
     <tr><th>Failure</th><th>Retry?</th></tr>
-    <tr><td>429, 500, 502, 503 from the model</td><td>Yes, after Retry-After or a backoff</td></tr>
-    <tr><td>504, a timeout, a dropped connection</td><td>Yes, if the deadline leaves room</td></tr>
-    <tr class="hl"><td>400, 401, 404, 422</td><td>No: the same request gets the same answer</td></tr>
+    <tr class="frag"><td>429, 500, 502, 503 from the model</td><td>Yes, after Retry-After or a backoff</td></tr>
+    <tr class="frag"><td>504, a timeout, a dropped connection</td><td>Yes, if the deadline leaves room</td></tr>
+    <tr class="hl frag"><td>400, 401, 404, 422</td><td>No: the same request gets the same answer</td></tr>
   </table>
-  <div class="callout note mt"><b>Measured.</b> 10 rejected requests cost 640 calls before the fix, 10 after.</div>
-  <aside class="notes"><p>The client already sorts errors into ModelUnavailable, ModelTimeout and ModelRejected; <code>retryable()</code> in the kit says yes to all of them. That one line is half of the storm. The table is AE-203's rule and the providers' own: OpenAI's error guide says to retry a 500 after a brief wait and a 503 after its Retry-After; Google's retry guidance for Vertex AI retries 408, 429 and 5xx with backoff and jitter; the OpenAI and Anthropic Python libraries retry 408, 409, 429 and every 5xx twice by default, and Anthropic's API can forbid a retry with x-should-retry: false. Count those library retries as a layer, or turn them off (checked 15 December 2026).</p></aside>
+  <div class="callout note mt frag"><b>Measured.</b> 10 rejected requests cost 640 calls before the fix, 10 after.</div>
+  <aside class="notes"><p>Ask for each row whether to retry. Press 1 to 3: the three rows. Press 4: what retrying rejections cost. The client already sorts errors into ModelUnavailable, ModelTimeout and ModelRejected; <code>retryable()</code> in the kit says yes to all of them. That one line is half of the storm. The table is the providers' own rule: OpenAI's error guide says to retry a 500 after a brief wait and a 503 after its Retry-After; Google's retry guidance for Vertex AI retries 408, 429 and 5xx with backoff and jitter; the OpenAI and Anthropic Python libraries retry 408, 409, 429 and every 5xx twice by default, and Anthropic's API can forbid a retry with x-should-retry: false. Count those library retries as a layer, or turn them off (checked 15 December 2026).</p></aside>
 </section>
 
-<section class="slide" data-label="Idempotency" id="safe-to-repeat" data-lo="LO4">
+<section class="slide" data-label="Safe to repeat" id="safe-to-repeat" data-lo="LO4">
   <div class="kicker">Before retrying a write</div>
   <h2>Retry a write only when a repeat is harmless</h2>
   <div class="cols cols-2">
     <div class="card c-coral"><h4>The danger</h4><p class="small mb0">A POST timed out. It may have succeeded. Sending it again may create a second draft.</p></div>
-    <div class="card c-teal"><h4>The precondition</h4><p class="small mb0">Reads are safe to repeat. A write is safe when the server recognises the repeat: an idempotency key, which Day 3 adds.</p></div>
+    <div class="card c-teal frag"><h4>The precondition</h4><p class="small mb0">An <dfn data-term="idempotent|idempotency">idempotent</dfn> request changes nothing more when repeated. Reads are; a write is when the server recognises the repeat, as Day 3 adds.</p></div>
   </div>
-  <aside class="notes"><p>The model call itself is safe to repeat: it reads and answers. The booking assistant's POST is not yet. Point forward to the Idempotency-Key header of the queue lab.</p><p>Sources: Idempotency keys for HTTP (IETF draft).</p></aside>
+  <aside class="notes"><p>Ask what makes a repeat safe. Press 1: the precondition, and its name. The model call itself is safe to repeat: it reads and answers. The booking assistant's POST is not yet. Point forward to the Idempotency-Key header of the queue lab.</p><p>Sources: Idempotency keys for HTTP (IETF draft).</p></aside>
 </section>
 
 <section class="slide" data-label="Backoff" id="backoff-and-jitter" data-lo="LO4">
   <div class="kicker">When to retry</div>
-  <h2>Exponential backoff spaces retries; jitter spreads them apart</h2>
+  <h2>Backoff spaces retries; <dfn>jitter</dfn>, a random share of each wait, spreads them apart</h2>
   <pre class="code" data-file="full jitter"><code class="language-python">wait = min(cap, base * 2 ** (retry - 1))   # 100, 200, 400 ms ... cap 2 s
 sleep(random.uniform(0, wait))</code></pre>
   <div class="bars mt">
-    <div class="row"><span>No jitter: retries in the busiest 10 ms</span><div class="bar c-coral" style="--w:100%"></div><span class="val">100</span></div>
-    <div class="row"><span>Full jitter</span><div class="bar c-teal" style="--w:18%"></div><span class="val">18</span></div>
+    <div class="row frag"><span>No jitter: retries in the busiest 10 ms</span><div class="bar c-coral" style="--w:100%"></div><span class="val">100</span></div>
+    <div class="row frag"><span>Full jitter</span><div class="bar c-teal" style="--w:18%"></div><span class="val">18</span></div>
   </div>
-  <aside class="notes"><p>100 callers that fail together and wait the same 100 ms come back together, again and again. Full jitter picks a random wait between zero and the backoff, which also halves the average wait.</p><p>Sources: Amazon Builders' Library, Timeouts, retries and backoff with jitter.</p></aside>
+  <aside class="notes"><p>Ask: 100 callers fail at the same moment; how many retry in the same 10 ms? Press 1: without jitter, all of them. Press 2: with full jitter, 18. 100 callers that fail together and wait the same 100 ms come back together, again and again. Full jitter picks a random wait between zero and the backoff, which also halves the average wait.</p><p>Sources: Amazon Builders' Library, Timeouts, retries and backoff with jitter.</p></aside>
 </section>
 
 <section class="slide" data-label="One layer" id="one-layer-retries" data-lo="LO4">
@@ -499,24 +504,24 @@ sleep(random.uniform(0, wait))</code></pre>
   <h2>Let one layer retry: the one that sees the failure</h2>
   <table class="t">
     <tr><th>Layer</th><th class="num">Before</th><th class="num">After</th></tr>
-    <tr><td>Portal</td><td class="num">4</td><td class="num">1</td></tr>
-    <tr><td>Booking assistant</td><td class="num">4</td><td class="num">1</td></tr>
-    <tr class="hl"><td>Model client</td><td class="num">4</td><td class="num">3, with backoff and jitter</td></tr>
+    <tr class="frag"><td>Portal</td><td class="num">4</td><td class="num">1</td></tr>
+    <tr class="frag"><td>Booking assistant</td><td class="num">4</td><td class="num">1</td></tr>
+    <tr class="hl frag"><td>Model client</td><td class="num">4</td><td class="num">3, with backoff and jitter</td></tr>
   </table>
-  <p class="small mt">The client sees the model's status and its Retry-After; the layers above see only "it failed".</p>
-  <aside class="notes"><p>Some teams retry only at the top, where the caller decides. Either way: one layer. Layers above answer fast and pass the status up, which is what session 1's contract makes possible.</p></aside>
+  <p class="small mt frag">The client sees the model's status and its Retry-After; the layers above see only "it failed".</p>
+  <aside class="notes"><p>Press 1 and 2: the layers above stop retrying. Press 3: the client keeps three attempts. Press 4: why the client. Some teams retry only at the top, where the caller decides. Either way: one layer. Layers above answer fast and pass the status up, which is what session 1's contract makes possible.</p></aside>
 </section>
 
 <section class="slide" data-label="Budget" id="retry-budget" data-lo="LO4">
   <div class="kicker">How many retries in total</div>
-  <h2>A retry budget caps retries as a share of requests</h2>
+  <h2>A <dfn data-term="retry budget|retry budgets">retry budget</dfn> caps retries as a share of requests</h2>
   <ul class="bullets">
-    <li>Rule in the lab: retries at most 10% of requests, and at least 2</li>
-    <li>Outage: 20 requests make 22 calls, not 60</li>
-    <li>Partial failure, 1 call in 10: 198 of 200 succeed with 220 calls</li>
-    <li>The price: 2 requests a retry could have saved</li>
+    <li class="frag">Rule in the lab: retries at most 10% of requests, and at least 2</li>
+    <li class="frag">Outage: 20 requests make 22 calls, not 60</li>
+    <li class="frag">Partial failure, 1 call in 10: 198 of 200 succeed with 220 calls</li>
+    <li class="frag">The price: 2 requests a retry could have saved</li>
   </ul>
-  <aside class="notes"><p>Without the budget, three attempts at one layer still triple the load in an outage. The budget notices that retries are no longer rare and stops spending them. The stretch compares 5% and 20%: at 5%, 189 of 200 succeed; at 20%, all 200 do, and an outage costs 24 calls.</p><p>Sources: Google SRE book, Addressing Cascading Failures.</p></aside>
+  <aside class="notes"><p>Press 1: the rule. Press 2: an outage. Press 3: a partial failure. Press 4: the price. Without the budget, three attempts at one layer still triple the load in an outage. The budget notices that retries are no longer rare and stops spending them. The stretch compares 5% and 20%: at 5%, 189 of 200 succeed; at 20%, all 200 do, and an outage costs 24 calls.</p><p>Sources: Google SRE book, Addressing Cascading Failures.</p></aside>
 </section>
 
 <section class="slide" data-label="Load" id="calculate-the-load" data-lo="LO4">
@@ -524,22 +529,22 @@ sleep(random.uniform(0, wait))</code></pre>
   <h2>Calculate what an outage sends to the model</h2>
   <table class="t">
     <tr><th>50 requests a second, model down</th><th class="num">Calls a second</th></tr>
-    <tr><td>Three layers, 4 attempts each</td><td class="num">3,200</td></tr>
-    <tr><td>One layer, 3 attempts</td><td class="num">150</td></tr>
-    <tr class="hl"><td>One layer, 3 attempts, 10% budget</td><td class="num">55</td></tr>
+    <tr class="frag"><td>Three layers, 4 attempts each</td><td class="num">3,200</td></tr>
+    <tr class="frag"><td>One layer, 3 attempts</td><td class="num">150</td></tr>
+    <tr class="hl frag"><td>One layer, 3 attempts, 10% budget</td><td class="num">55</td></tr>
   </table>
-  <aside class="notes"><p>50 times 64, 50 times 3, 50 times 1.1. Ask the room to do the first one aloud. Then ask which row the model's provider would rather see while it recovers.</p></aside>
+  <aside class="notes"><p>Ask the room to calculate each row before its press. Press 1: 50 times 64. Press 2: 50 times 3. Press 3: 50 times 1.1. Then ask which row the model's provider would rather see while it recovers.</p></aside>
 </section>
 
 <section class="slide" data-label="Deadline" id="retry-within-deadline" data-lo="LO4">
   <div class="kicker">Retries meet deadlines</div>
   <h2>A retry must fit before the caller's deadline</h2>
   <ul class="bullets">
-    <li>Compare the wait with the time left before sleeping</li>
-    <li>Retry-After 2 s with 600 ms left: answer 503 with Retry-After now</li>
-    <li>The caller knows its own deadline; it decides whether to return</li>
+    <li class="frag">Compare the wait with the time left before sleeping</li>
+    <li class="frag">Retry-After 2 s with 600 ms left: answer 503 with Retry-After now</li>
+    <li class="frag">The caller knows its own deadline; it decides whether to return</li>
   </ul>
-  <aside class="notes"><p>This joins the day: the status of session 1, the deadline of session 3 and the budget of this session. A retry that cannot finish before the deadline is an orphan in the making, and it spends the budget for nothing.</p></aside>
+  <aside class="notes"><p>Press 1: compare first. Press 2: an example. Press 3: the caller decides. This joins the day: the status of session 1, the deadline of session 3 and the budget of this session. A retry that cannot finish before the deadline is an orphan in the making, and it spends the budget for nothing.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpoint" id="check-retry-load" data-lo="LO4">
@@ -566,16 +571,16 @@ sleep(random.uniform(0, wait))</code></pre>
   <div class="kicker">Day 2 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Statuses are instructions</h4><p class="small mb0">4xx: fix the request. 5xx: our fault; 503 says when. Ids in every answer.</p></div>
-    <div class="card c-cyan"><h4>Check before you write</h4><p class="small mb0">A schema in one place, one repair, a review queue, versions on every row.</p></div>
-    <div class="card c-coral"><h4>One deadline, one retrier</h4><p class="small mb0">Pass the time left down; retry at one layer with backoff, jitter and a budget.</p></div>
+    <div class="card c-teal frag"><h4>Statuses are instructions</h4><p class="small mb0">4xx: fix the request. 5xx: our fault; 503 says when. Ids in every answer.</p></div>
+    <div class="card c-cyan frag"><h4>Check before you write</h4><p class="small mb0">A schema in one place, one repair, a review queue, versions on every row.</p></div>
+    <div class="card c-coral frag"><h4>One deadline, one retrier</h4><p class="small mb0">Pass the time left down; retry at one layer with backoff, jitter and a budget.</p></div>
   </div>
-  <aside class="notes"><p>Ask each participant for one number from today's labs that surprised them. Most name 1,280.</p></aside>
+  <aside class="notes"><p>Before each press, ask the room for the idea in their own words. Press 1: statuses. Press 2: checks before writes. Press 3: deadlines and retries. Ask each participant for one number from today's labs that surprised them. Most name 1,280.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-label="Next">
-  <div class="kicker">Next</div>
-  <h2>Day 3: outages, load and configuration</h2>
-  <p class="lead">Tomorrow the model is down for minutes, not seconds, and requests wait in a durable queue. Then a rate limit, a cache, a gateway that holds back a stream, and a key rotated while the service runs.</p>
+  <div class="kicker">Tomorrow</div>
+  <h2><span data-noterm>Day 3: Outages, load and configuration</span></h2>
+  <p class="lead">Tomorrow the model is down for minutes, not seconds, and requests must wait somewhere safe. Then limits on how often you may call, answers worth keeping, answers sent in pieces, and a key replaced while the service runs.</p>
   <aside class="notes"><p>Nothing carries over: each Day 3 lab starts from its own tag. Participants who did not finish a lab today can run its reference solution to see the after numbers.</p></aside>
 </section>

@@ -49,7 +49,7 @@
     <div class="card c-teal frag"><h4>The booking service <span class="ar">خدمة الحجز</span></h4><p class="small mb0">Books public halls, sports courts and meeting rooms by the hour: about 2,000 lines of Python with tests. Days 1 and 4.</p></div>
     <div class="card c-coral frag"><h4>The booking assistant <span class="ar">مساعد طلبات الحجز</span></h4><p class="small mb0">Reads Arabic or English booking requests with a language model; writes drafts for staff. Days 2 to 4.</p></div>
   </div>
-  <div class="callout note mt frag"><b>The model is a stand-in</b> on your laptop: no key, the same answer each time, faults you switch on.</div>
+  <div class="callout note mt frag"><b>The model is a <dfn data-term="stand-in|stand-ins">stand-in</dfn>:</b> a program on your laptop that answers like one: no key, fixed answers, faults you switch on.</div>
   <aside class="notes"><p>Press 1: the booking service; press 2: the booking assistant; press 3: the stand-in model. A fictional digital-services unit of a city government (the case organisation); everything is synthetic. Roles all week: the product owner, the maintainer and tech lead, the security engineer, the platform engineer. The booking service has what real repositories have: a README that is out of date, a pinned dependency with known vulnerabilities, no pipeline. The booking assistant has what a first model integration usually has: no timeouts worth the name, retries everywhere, the key in a settings file. Do not list the planted problems: the labs find them. The stand-in speaks the chat-completions shape over HTTP; it makes the mistakes a model makes on a fixed share of requests, so a measured number is the same for everyone.</p></aside>
 </section>
 <section class="slide" data-label="Setup" id="workspace-setup">
@@ -294,7 +294,7 @@ def test_no_price_is_negative(
 <!-- ======================= SESSION 3 ======================= -->
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" data-label="Tiers" id="three-tiers" data-lo="LO2">
+<section class="slide" data-label="Review depth" id="three-tiers" data-lo="LO2">
   <div class="kicker">Depth of review</div>
   <h2>Decide the review a change needs by what it touches, before reading it</h2>
   <table class="t small">
@@ -374,7 +374,7 @@ def test_no_price_is_negative(
 
 <section class="slide" data-label="Why scan" id="plausible-and-insecure" data-lo="LO2">
   <div class="kicker">Security of generated code</div>
-  <h2>Generated code is plausible first: it looks like code that exists, insecure habits included</h2>
+  <h2>Generated code looks like code that exists, insecure habits included</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="src/booking/archive.py (by an agent)"><code class="language-python">ARCHIVE_TOKEN = "booking-archive-3f9c..."
 
@@ -408,7 +408,7 @@ def archive_month(store, year, month,
   </ul>
   <aside class="notes"><p>Ask how many problems a tool will find in the archive file. Press 1: the high finding, the shell command; press 2: the two low ones; press 3: how to run it, and what the tool cannot judge. Bandit is a scanner for Python; Semgrep is a widely used scanner with rules for many languages, and a team picks what fits its stack. Scanners of this kind match patterns in the syntax tree, so they are fast and exact about location and know nothing about who can reach a line. The lab asks participants to decide, for each finding, whether it is real here.</p></aside>
 </section>
-<section class="slide" data-label="Injection" id="from-request-to-shell" data-lo="LO2">
+<section class="slide" data-label="Label to shell" id="from-request-to-shell" data-lo="LO2">
   <div class="kicker">Reading finding B602</div>
   <h2>Follow the label: from a request body to a shell</h2>
   <div class="flow">
@@ -506,8 +506,8 @@ def archive_month(store, year, month,
 </section>
 
 <section class="slide dark" id="next" data-label="Next">
-  <div class="kicker">Next</div>
+  <div class="kicker">Tomorrow</div>
   <h2><span data-noterm>Day 2: Contracts, deadlines and retries</span></h2>
-  <p class="lead">Tomorrow the booking assistant calls a model that fails on purpose: it needs a contract callers rely on, answers checked before they are written, and retries that do not pile up.</p>
+  <p class="lead">Tomorrow the booking assistant calls a model that fails on purpose: it needs a contract callers rely on, answers checked before they are written, and repeated calls that do not pile up.</p>
   <aside class="notes"><p>Nothing to install: the stand-in model is in the kit, and the labs start from tags start/2.1 to start/2.4. The booking assistant already has the client side of one model call (a timeout, errors sorted by what a caller can do, a retry); Day 2 opens with what the room needs of it, and the depth is in AE-203.</p></aside>
 </section>

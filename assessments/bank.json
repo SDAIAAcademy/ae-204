@@ -569,7 +569,7 @@
       ],
       "explanation": "The body should tell the caller what to do and how to report it, nothing about the inside of the service. The traceback goes to the log, and the request id in the answer leads the developers to it.",
       "misconceptions": [
-        "Treats partial redaction as safe; a trace still shows the code layout, and data can hide in any frame",
+        "Treats a partly masked trace as safe; a trace still shows the code layout, and data can hide in any frame",
         "Blames the caller for a fault on the server side; the clerk's request was valid",
         "",
         "Drops the request id as well, so nobody can find the log line that explains the failure"

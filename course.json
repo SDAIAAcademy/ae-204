@@ -1143,6 +1143,21 @@
     "command injection",
     "dependency audit|dependency audits",
     "pin|pins|pinned|pinning",
-    "lock file|lock files"
+    "lock file|lock files",
+    "stand-in|stand-ins",
+    "retry|retries|retried|retrying",
+    "client error|client errors",
+    "server error|server errors|server fault|server faults",
+    "gateway|gateways",
+    "request id|request ids",
+    "schema|schemas",
+    "deadline|deadlines",
+    "deadline propagation",
+    "cancellation|cancel|cancelled",
+    "exponential backoff|backoff",
+    "retry storm|retry storms",
+    "idempotent|idempotency",
+    "jitter",
+    "retry budget|retry budgets"
   ]
 }
