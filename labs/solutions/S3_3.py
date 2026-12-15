@@ -14,7 +14,10 @@ def numbers() -> dict:
 
 
 before = numbers()
-assert before["calls"] == 120 and before["hits"] == 0 and before["via_first_ms"] >= 500, before
+# Buffered: the first byte comes with the last, after the whole stream (by construction at least
+# 20 ms + 12 x 40 ms on the stand-in; more on a busy laptop).
+assert before["calls"] == 120 and before["hits"] == 0, before
+assert before["via_first_ms"] >= 400 and before["via_total_ms"] - before["via_first_ms"] <= 50, before
 print("before:", before)
 apply(repo, "3.3")
 after = numbers()

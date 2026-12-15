@@ -33,7 +33,7 @@ uv run python tools/measure.py 3.3</code></pre>
 
   <div class="step">
     <h3>Measure the first byte through the gateway <span class="min">5 min</span></h3>
-    <p>Read the last four lines of the table. Directly, the first piece of the stream arrives after about 60 to 80 ms and the last after about 600 to 680 ms. Through the gateway, the first byte comes with the last one, near 750 ms. Read the handler in <code>gateway.py</code>: what does it do with the answer when the route says <code>"buffer": True</code>?</p>
+    <p>Read the last four lines of the table. Directly, the first piece of the stream arrives after about 60 to 80 ms (a first run can take longer while the stand-in warms up) and the last after about 500 to 700 ms. Through the gateway, the first byte comes with the last one, somewhere between 500 and 900 ms. Read the handler in <code>gateway.py</code>: what does it do with the answer when the route says <code>"buffer": True</code>?</p>
   </div>
 
   <div class="step">
@@ -44,7 +44,7 @@ uv run pytest
 git add -A
 git commit -m "Booking assistant: cache by normalised text and versions; no buffering on the stream route"
 uv run ../lab.py check 3.3</code></pre>
-    <p>The first byte through the gateway should now arrive in about 90 ms, and the stream should still arrive whole.</p>
+    <p>The first byte through the gateway should now arrive in about 80 to 120 ms, and the stream should still arrive whole.</p>
   </div>
 
   <div class="step stretch">
@@ -61,7 +61,7 @@ uv run ../lab.py check 3.3</code></pre>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>Calls, cache hits and answers of the old version, for 120 requests: no cache 120, 0, 0; key on the raw text 88, 32, 15 (if a participant tries it); key on the normalised text 78, 42, 20; key on the normalised text and both versions 92, 28, 0. 92 is the number of distinct pairs of normalised text and model version in the traffic, so no correct key can do better. Stream: first byte directly about 60 to 80 ms, last about 600 to 680 ms; through the buffering gateway about 757 ms for both; with buffering off about 86 to 96 ms. Times move by tens of milliseconds between laptops; the gap does not.</p>
+    <p>Calls, cache hits and answers of the old version, for 120 requests: no cache 120, 0, 0; key on the raw text 88, 32, 15 (if a participant tries it); key on the normalised text 78, 42, 20; key on the normalised text and both versions 92, 28, 0. 92 is the number of distinct pairs of normalised text and model version in the traffic, so no correct key can do better. Stream: first byte directly about 60 to 80 ms (the first measurement of a run can take a few hundred while the stand-in warms up), last about 500 to 700 ms; through the buffering gateway between about 490 and 910 ms in the reference runs, first and last byte together; with buffering off about 80 to 120 ms. Times move with the laptop and its load; the gap between buffered and unbuffered does not.</p>
     <p>The measurement changes the model after 60 requests, then the prompt (p-3 to p-4) for ten more: a key keyed by raw text serves 15 answers of the old model and 10 of the old prompt; the reference key serves none. Buffering switched off on every route also passes the check; ask why the batch route keeps it (a buffered answer frees the upstream connection at once, and protects the model from slow readers). Stretch: a relative date depends on the day of the request; either keep such requests out of the cache, put today's date in the key, or let the entry expire at midnight. The synthetic traffic uses absolute dates only.</p>
     <p>The check runs the measurement and wants 0 answers of the old version, at least 25 hits, a first byte through the gateway under 300 ms, a whole stream, and the tests to pass. Solution: <code>labs/solutions/S3_3.py</code>; the changes are in <code>labs/solutions/assist_fixes.py</code>.</p>
   </details>
