@@ -10,7 +10,7 @@
         "At the route table, because the status code is set there",
         "At the validation module, because it sees the body first",
         "At the first function that raises or returns the conflict",
-        "At the database layer, because every request ends there"
+        "At the database layer, because every request ends with a query there"
       ],
       "correct": [
         2
@@ -38,7 +38,7 @@
       "options": [
         "The test is wrong, because the two numbers differ by a factor of two",
         "The function returned half of what the test expects at exactly 72 hours",
-        "The function raised an error for 72 hours of notice",
+        "The function raised an error for exactly 72 hours of notice, so no refund came back",
         "The deposit of the booking was stored incorrectly"
       ],
       "correct": [
@@ -125,8 +125,8 @@
       "options": [
         "Agents cannot write tests in most languages",
         "Tests written after the code describe what the code does, defects included",
-        "Writing tests first makes the agent run faster",
-        "Acceptance tests are too long for an agent's context"
+        "Writing the tests first makes the agent finish the feature in fewer steps",
+        "Acceptance tests are too long to fit in the agent's context together with the code"
       ],
       "correct": [
         1
@@ -152,10 +152,10 @@
       "type": "single",
       "prompt": "You write eight acceptance tests for a feature that does not exist yet. Six fail and two pass. What do the two passing tests show at this moment?",
       "options": [
-        "That part of the feature already exists",
+        "That part of the feature already exists in the service and needs no more work",
         "That these two tests are wrong and should be deleted",
         "Nothing about the feature yet: they hold on a service without it",
-        "That the specification is contradictory"
+        "That the specification contradicts itself, since a test of a missing feature cannot pass"
       ],
       "correct": [
         2
@@ -182,8 +182,8 @@
       "prompt": "An agent is asked to make failing acceptance tests pass. Which setup makes a green result trustworthy?",
       "options": [
         "The tests are committed first and the harness denies writes to their folder",
-        "The task says twice that tests must not be edited",
-        "The agent is asked at the end whether it changed any test",
+        "The task states twice, in capital letters, that no test file may be edited at all",
+        "The agent is asked at the end to confirm whether it changed any of the tests",
         "The tests are kept in a folder with a long, unusual name"
       ],
       "correct": [
@@ -210,9 +210,9 @@
       "type": "single",
       "prompt": "A request says: 'No booking ever has a negative price.' Which test expresses this as a property?",
       "options": [
-        "A test that a company booking for two hours costs SAR 920",
+        "A test that a company booking of two hours in the first venue costs SAR 920",
         "A test that the discount function is called once per quote",
-        "A test that recomputes the price with the code's formula and compares",
+        "A test that recomputes each price with the code's own formula and checks the two agree",
         "For any venue, customer kind, slot and attendance, the total is at least zero"
       ],
       "correct": [
@@ -239,9 +239,9 @@
       "type": "single",
       "prompt": "A property test fails and the tool reports: 'government body, first venue, exactly six hours, one attendee'. Why is the reported case so tidy?",
       "options": [
-        "The tool tries inputs in order, starting from the smallest",
+        "The tool tries inputs in order, starting from the smallest and simplest values",
         "The tool shrinks a failing input to the simplest one that still fails",
-        "The tool only generates boundary values",
+        "The tool only generates boundary values, such as one attendee or the first venue",
         "The developer chose this input in the test"
       ],
       "correct": [
@@ -326,9 +326,9 @@
       "type": "single",
       "prompt": "A pull request says 'refactoring, no change in behaviour'. Its diff changes a rule function and, in an existing test, the notice period from 5 hours to 30. All tests pass. What is the most likely situation?",
       "options": [
-        "The old test had a typing mistake that the agent corrected",
-        "The behaviour changed for short notice, and the test was moved to where it still passes",
-        "The test was made stricter as part of the refactoring",
+        "The old test had a typing mistake in the notice period that the agent corrected",
+        "Behaviour changed for short notice, and the test was moved to where it passes",
+        "The test was made stricter as part of the refactoring, so it covers more cases",
         "Nothing can be said without running the code"
       ],
       "correct": [
@@ -355,10 +355,10 @@
       "type": "single",
       "prompt": "A pull request adds a wanted feature but contains a live API key in the source. The branch was pushed yesterday. Which response is complete?",
       "options": [
-        "Revise: ask the author to delete the key from the file",
+        "Revise: ask the author to delete the key from the file and push again",
         "Merge, and remove the key in a follow-up change",
-        "Reject or revise, and have the key replaced at the provider whatever happens to the pull request",
-        "Close the pull request so the key is no longer visible"
+        "Reject or revise, and have the key replaced at the provider in any case",
+        "Close the pull request and delete the branch so the key is no longer visible"
       ],
       "correct": [
         2
@@ -368,7 +368,7 @@
         "Fixes the file and leaves a working key in the history",
         "Puts the key on the main branch as well",
         "",
-        "Closing hides the page, not the commits already fetched"
+        "Closing and deleting hide the page, not the commits already fetched"
       ],
       "lo": [
         "LO2"
@@ -413,10 +413,10 @@
       "type": "single",
       "prompt": "A static scanner reports a hard-coded secret for ARCHIVE_TOKEN = '...' and nothing for SMS_API_KEY = '...' in another file. What is the right conclusion?",
       "options": [
-        "The second value is not a real secret",
-        "The scanner is broken and should be removed",
+        "The second value is not a real secret, or the scanner would have flagged it",
+        "The scanner is broken and should be removed from the pipeline before it misleads anyone",
         "Scanners find every secret if run twice",
-        "The rule matches certain names; a clean scan does not show that no secret is present"
+        "Its rules match certain names; a clean scan does not prove there is no secret"
       ],
       "correct": [
         3
@@ -442,10 +442,10 @@
       "type": "single",
       "prompt": "A route passes a label from the request body into subprocess.run(f'gzip -kf {label}.csv', shell=True). Which fix is the strongest?",
       "options": [
-        "Compress with the gzip module, with no shell, and accept only letters, digits, hyphen and underscore",
-        "Put quotation marks around the label inside the command",
-        "Add a comment that tells the scanner to skip the line",
-        "Keep the shell and reject labels that contain a semicolon"
+        "Use the gzip module, no shell, and allow only letters, digits, hyphens and underscores",
+        "Keep the command and put quotation marks around the label inside the f-string",
+        "Add a comment that tells the scanner to skip the line, and record the exception",
+        "Keep the shell, and reject every label that contains a semicolon, an ampersand or a pipe"
       ],
       "correct": [
         0
@@ -455,7 +455,7 @@
         "",
         "Quoting by hand is easy to escape from",
         "Silences the report and keeps the vulnerability",
-        "A block-list of one character misses the other ways to chain commands"
+        "A block-list misses the other ways to inject, such as backticks or $( )"
       ],
       "lo": [
         "LO2"
@@ -474,7 +474,7 @@
         "Someone edited the lock file without committing",
         "The advisory database learned of a vulnerability in a version you already use",
         "The audit tool reports at random to prompt upgrades",
-        "The package was replaced on the index under the same version"
+        "The package was replaced on the index by a new file under the same version number"
       ],
       "correct": [
         1
@@ -498,12 +498,12 @@
     {
       "id": "q-security-token-and-audit",
       "type": "single",
-      "prompt": "An agent's pull request adds monthly statements by e-mail to the booking service. Its branch was pushed to the shared server two days ago. The security engineer's checks report:\nScanner: a hard-coded password string in statements.py, the token of the mail-sending service;\nAudit: the PDF package 1.4.0 has two advisories, fixed in 1.4.3 and in 1.6.0;\nDependency files: the package was added to requirements.txt only; pyproject.toml and the lock file are unchanged.\nThe mail service bills SAR 0.02 per message, and its dashboard shows 52,000 messages sent with this token since the push; the team's tests sent 1,000. The product owner wants statements live this week. Which response deals with every finding?",
+      "prompt": "An agent's pull request adds monthly statements by e-mail to the booking service. Its branch was pushed to the shared server two days ago. The security engineer's checks report:\nScanner: a hard-coded password string in statements.py, the token of the mail-sending service;\nAudit: the PDF package 1.4.0 has two advisories; the first is fixed in 1.4.3, the second only in 1.6.0;\nDependency files: the package was added to requirements.txt only; pyproject.toml and the lock file are unchanged.\nThe mail service bills SAR 0.02 per message, and its dashboard shows 52,000 messages sent with this token since the push; the team's tests sent 1,000. The product owner wants statements live this week. Which response deals with every finding?",
       "options": [
         "Revoke the token now, read its replacement at run time, and pin 1.6.0 in every dependency file and the lock",
         "Read the token from an environment variable and pin the PDF package at 1.6.0 in all three files",
         "Merge this week as asked, then rotate the token and upgrade the package in a follow-up change",
-        "Revoke the token, read its replacement at run time, and pin the PDF package at 1.4.3"
+        "Revoke the token, read its replacement at run time, and pin the PDF package at 1.4.3 in every dependency file"
       ],
       "correct": [
         0
@@ -1054,9 +1054,9 @@
       "prompt": "A repository has a workflow that runs tests, a scan and an audit on every pull request. Last week a pull request with a red scan was merged. What was missing?",
       "options": [
         "A required-checks setting on the main branch that blocks a merge when a check fails",
-        "A faster scanner, so the result arrives before the merge",
+        "A faster scanner, so that the red result arrives before anyone presses merge",
         "A second workflow file that repeats the scan",
-        "A comment from the pipeline on the pull request"
+        "A comment that the pipeline posts on the pull request whenever one of its checks fails"
       ],
       "correct": [
         0
@@ -1085,7 +1085,7 @@
         "The dependency audit",
         "The type check",
         "The test step",
-        "The static security scan"
+        "The security scan"
       ],
       "correct": [
         3
@@ -1111,10 +1111,10 @@
       "type": "single",
       "prompt": "A pipeline takes 9 minutes: an 8-minute integration suite runs first, then lint (5 seconds) and the type check (20 seconds). Most failed runs fail on lint. What change gives the largest gain?",
       "options": [
-        "Remove the lint step, since it fails so often",
-        "Run the integration suite twice to be sure",
-        "Run lint and the type check first, so common failures arrive in seconds",
-        "Raise the job's time limit to 20 minutes"
+        "Remove the lint step, since it fails more often than every other step",
+        "Run the integration suite twice, so a flaky failure does not fail the run",
+        "Move lint and the type check first, so most failures come in seconds",
+        "Raise the job's time limit to 20 minutes so slow runs are not cut off"
       ],
       "correct": [
         2
@@ -1140,10 +1140,10 @@
       "type": "single",
       "prompt": "To stop complaints about blocked merges, a team marks the dependency audit step to continue on error. What is the effect?",
       "options": [
-        "Vulnerable dependencies are still blocked, with less noise",
-        "The audit becomes a report: a pull request with a known-vulnerable dependency can be merged green",
+        "Vulnerable dependencies are still blocked, but the step stops failing on minor findings",
+        "The audit only reports: a pull request with a vulnerable dependency can merge green",
         "The audit runs faster because errors are skipped",
-        "Nothing changes as long as reviewers read the logs"
+        "Nothing changes for security as long as reviewers read the audit logs of every run"
       ],
       "correct": [
         1
@@ -1169,10 +1169,10 @@
       "type": "single",
       "prompt": "An agent's pull request makes a failing pipeline pass. The diff includes a change under .github/workflows that removes the type-check step. How should this be treated?",
       "options": [
-        "As a high-tier finding: the gate itself was changed, and the agent should not be able to write there",
-        "As a fix: the pipeline is green again",
-        "As low tier: workflow files are configuration, not code",
-        "As acceptable if the agent explains why the step was slow"
+        "As high tier: it changes the gate itself, which the agent should not be able to write",
+        "As a fix: the pipeline is green again and the type errors no longer block the team",
+        "As low tier: workflow files are configuration, not code, so they carry little risk",
+        "As acceptable, provided the agent explains in the pull request why the type check was too slow"
       ],
       "correct": [
         0
@@ -1285,9 +1285,9 @@
       "type": "single",
       "prompt": "A ticket says quotes for an hour and a half show the price of one hour; whole hours are right. All tests pass. What is the first step of the diagnosis?",
       "options": [
-        "Ask an agent which recent commit looks suspicious",
+        "Ask an agent to read the log and name the recent commit that looks suspicious",
         "Read every commit since the last release",
-        "Revert the most recent change to the pricing module",
+        "Revert the most recent change to the pricing module and watch the next quotes",
         "Write a test for a 90-minute booking that fails with the wrong price"
       ],
       "correct": [
@@ -1316,8 +1316,8 @@
       "options": [
         "About 64, one per commit",
         "About 6, because each run halves the range",
-        "About 32, half of the commits",
-        "One, if the test is precise enough"
+        "About 32, because the search stops halfway through the commits",
+        "One run, if the failing test is precise enough to name it"
       ],
       "correct": [
         1
@@ -1341,17 +1341,17 @@
     {
       "id": "q-regression-evidence",
       "type": "single",
-      "prompt": "Two diagnoses of the same bug: (A) 'git bisect with a failing test names commit 275786f'; (B) an agent's 'the newest commit on the file is the most likely cause', after reading the log. Why is A the one to act on?",
+      "prompt": "Two diagnoses of the same bug. Diagnosis 1: 'git bisect with a failing test names commit 275786f'. Diagnosis 2: an agent's 'the newest commit on the file is the most likely cause', after reading the log. Why is Diagnosis 1 the one to act on?",
       "options": [
-        "Because a person produced it",
-        "Because it names an older commit",
-        "Because it rests on a result that differs between a good and a bad commit and can be repeated",
-        "Because agents cannot use git bisect"
+        "Because a person produced it, and people are accountable for their diagnoses",
+        "Because it names an older commit, and older changes have had more time to fail",
+        "Because it rests on a test that anyone can rerun and that splits good from bad",
+        "Because agents cannot use git bisect, so the agent's answer is only a guess"
       ],
       "correct": [
         2
       ],
-      "explanation": "A diagnosis is worth its evidence: A can be rerun by anyone; B is a plausible guess with nothing to check.",
+      "explanation": "A diagnosis is worth its evidence: Diagnosis 1 can be rerun by anyone; Diagnosis 2 is a plausible guess with nothing to check.",
       "misconceptions": [
         "The author does not make evidence; an agent's bisection would count the same",
         "Age is not evidence",
