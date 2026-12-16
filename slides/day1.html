@@ -441,15 +441,16 @@ def archive_month(store, year, month,
       <li>Nobody wrote a bug: the version <b>aged</b>. Audit every change, and on a schedule</li>
       <li>Pin in every dependency file; let the tool rewrite the lock file</li>
       <li>Read the <b>licence</b> too, with <code>pip-licenses</code></li>
+      <li>An agent's new package may be unneeded, old or invented: check it first</li>
     </ul>
   </div>
-  <aside class="notes"><p>The recap line first: pinning and the lock file, one sentence; depth is in FN-102. Press 1: what the audit finds. Press 2: the fix, pinned in both files and locked, and the clean run. Press 3: the habits. The pin has been in the booking service since the first day; it is one of the things a real repository has. The count of five is what pip-audit reported when this course was written and may be higher now: participants trust the table on their screen. pip-audit needs the network. The lock file matters because it is what gets installed; a pin changed in one file of three is a common half-fix. An agent's new package should be checked before it is accepted: it may be unneeded, old, or a name that does not exist. The licence check is part of the same step in lab 1.4: Jinja2 and MarkupSafe are under BSD licences, so nothing is escalated, and the habit is what counts when an agent adds a package nobody chose.</p></aside>
+  <aside class="notes"><p>The recap line first: pinning and the lock file, one sentence; depth is in FN-102. Press 1: what the audit finds. Press 2: the fix, pinned in both files and locked, and the clean run. Press 3: the habits, and the agent's new package. The pin has been in the booking service since the first day; it is one of the things a real repository has. The count of five is what pip-audit reported when this course was written and may be higher now: participants trust the table on their screen. pip-audit needs the network. The lock file matters because it is what gets installed; a pin changed in one file of three is a common half-fix. On the last bullet: coding agents sometimes name a package that does not exist, and an attacker can publish one under that name; check that it exists, is maintained and is needed before accepting it. The licence check is part of the same step in lab 1.4: Jinja2 and MarkupSafe are under BSD licences, so nothing is escalated, and the habit is what counts when an agent adds a package nobody chose.</p></aside>
 </section>
 <section class="slide" data-label="Secrets" id="a-committed-secret" data-lo="LO2">
   <div class="kicker">Secrets in the history</div>
   <h2>Once the line is deleted, who can still use the token?</h2>
   <div class="flow">
-    <div class="step c-coral"><b>1 · Committed</b>in a commit, and in every clone of it</div>
+    <div class="step c-coral"><b>1 · Committed</b>in a commit</div>
     <div class="arrow frag" data-frag="a">→</div>
     <div class="step c-navy frag" data-frag="a"><b>2 · Removed</b>a new commit deletes the line; the old one still shows it</div>
     <div class="arrow frag" data-frag="b">→</div>
@@ -457,7 +458,7 @@ def archive_month(store, year, month,
     <div class="arrow frag" data-frag="c">→</div>
     <div class="step c-cyan frag" data-frag="c"><b>4 · Kept out</b>read from the environment; the name in <code>.env.example</code></div>
   </div>
-  <div class="callout warn mt frag" data-frag="d"><b>A committed secret is compromised.</b> Step 2 changes the file. Only step 3 changes who can use the token.</div>
+  <div class="callout warn mt frag" data-frag="d"><b>A committed secret is compromised</b>, in every clone of it. Step 2 changes the file. Only step 3 changes who can use the token.</div>
   <aside class="notes"><p>Ask: once the line is deleted, who can still use the token? Press 1: removing it from the file; press 2: replacing it at the service; press 3: keeping the next one out of the code; press 4: the answer, and what only step 3 changes. The lab's stretch shows it: git log -S with the start of the token lists the commit that added it, and git show prints it, after the participant's fix. The findings note must say that the token has to be replaced; the check looks for that. Day 3 goes one step further: a key read from a secret store at run time can be replaced without a restart. The security engineer replaces first and investigates afterwards.</p></aside>
 </section>
 <section class="slide" data-label="Limits" id="what-scanners-miss" data-lo="LO2">

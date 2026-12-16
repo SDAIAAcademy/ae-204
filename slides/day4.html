@@ -25,7 +25,7 @@
   <div class="flow">
     <div class="step c-teal frag"><b>Check the provider</b>the model can change under you: pin it and test the contract</div>
     <div class="arrow frag" data-frag="b">→</div>
-    <div class="step c-cyan frag" data-frag="b"><b>Gate every change</b>automatic checks, installed from the lock file, that block on red</div>
+    <div class="step c-cyan frag" data-frag="b"><b>Gate every change</b>automatic checks, run on an install from the lock file, that block on red</div>
     <div class="arrow frag" data-frag="c">→</div>
     <div class="step c-purple frag" data-frag="c"><b>Migrate in slices</b>the old path and the new one side by side, compared</div>
     <div class="arrow frag" data-frag="d">→</div>
@@ -167,7 +167,7 @@ assert type(draft["hours"]) is int</code></pre>
   <h2>A live service needs its checks to be a gate, not a report</h2>
   <div class="callout recap"><b>Recap.</b> A <dfn data-term="pipeline|pipelines">pipeline</dfn> runs a project's checks in order; <dfn data-term="continuous integration|CI">continuous integration</dfn> (CI) runs it on every change before it joins the main branch.</div>
   <ul class="bullets mt">
-    <li class="frag">New today: install from the lock file, order the checks, make them required, keep agents out of the file</li>
+    <li class="frag">New today: install from the lock file, order the checks, make them required, keep agents out of the workflow file</li>
     <li class="frag">Agents send more pull requests; the pipeline reads every one in full</li>
   </ul>
   <aside class="notes"><p>The recap line first: a pipeline and continuous integration, one line; the room needs no more of the file's syntax than the next slides show (depth in FN-102). Press 1: what is new today. Press 2: why it matters more with agents. The reference workflow of lab 4.2 uses GitHub Actions syntax because it is the most widely used; GitLab CI and others have the same parts. The contract checks of session 1 run in the same system, on a schedule, not on every pull request.</p></aside>
@@ -199,11 +199,11 @@ jobs:
   <h2>Five checks after the install, each for a problem the others miss</h2>
   <table class="t small">
     <tr><th>Step</th><th>Command</th><th>Stops</th></tr>
-    <tr class="frag"><td>Lint</td><td><code>uv run ruff check .</code></td><td>leftovers, unused names</td></tr>
-    <tr class="frag"><td>Type check</td><td><code>uv run mypy</code></td><td>calls that cannot work</td></tr>
-    <tr class="frag"><td>Tests</td><td><code>uv run pytest</code></td><td>broken behaviour</td></tr>
-    <tr class="frag" data-frag="s"><td>Security scan</td><td><code>uv run bandit -r src -q</code></td><td>insecure shapes</td></tr>
-    <tr class="frag" data-frag="s"><td>Dependency audit</td><td><code>uv run pip-audit -r requirements.txt</code></td><td>versions with advisories</td></tr>
+    <tr><td>Lint</td><td><code>uv run ruff check .</code></td><td class="frag" data-frag="r1">leftovers, unused names</td></tr>
+    <tr><td>Type check</td><td><code>uv run mypy</code></td><td class="frag" data-frag="r2">calls that cannot work</td></tr>
+    <tr><td>Tests</td><td><code>uv run pytest</code></td><td class="frag" data-frag="r3">broken behaviour</td></tr>
+    <tr><td>Security scan</td><td><code>uv run bandit -r src -q</code></td><td class="frag" data-frag="s">insecure shapes</td></tr>
+    <tr><td>Dependency audit</td><td><code>uv run pip-audit -r requirements.txt</code></td><td class="frag" data-frag="s">versions with advisories</td></tr>
   </table>
   <aside class="notes"><p>Before each press ask what the step stops. Press 1 to 3: lint, type check, tests. Press 4: the two checks from Day 1. The reference workflow of lab 4.2: six run steps with the install. Every command exits with a status other than zero when it finds something, which is all a pipeline needs. The scan and the audit are the two participants ran by hand in lab 1.4; the tests include the stub tests of session 1, while the contract checks stay out.</p></aside>
 </section>
@@ -411,7 +411,7 @@ served = ("new"
     <div class="msg user"><span class="who">Contact centre, ticket 0412</span>Customer C-02 booked the padel court for an hour and a half. The quote shows SAR 90.00; at SAR 90.00 an hour it should be SAR 135.00. Whole hours are right. The September invoices were right.</div>
   </div>
   <div class="callout recap mt frag"><b>Recap.</b> A <dfn data-term="regression|regressions">regression</dfn>: something that used to work has stopped working.</div>
-  <aside class="notes"><p>The ticket of lab 4.4, requests/ticket-0412.md. Let the room read it. Press 1: the name for it, one line (AE-203 used it for an assistant that got worse). Eleven commits since the release v1.4.0: tidy-ups, documentation, two refactorings, none that says "change the price". Ask the room what they do first. Most say "read the pricing code" or "ask the agent". Both come later. The first decision is about the customers being charged now.</p></aside>
+  <aside class="notes"><p>The ticket of lab 4.4, requests/ticket-0412.md. Let the room read it. Press 1: the name for it, one line (depth in AE-203). Eleven commits since the release v1.4.0: tidy-ups, documentation, two refactorings, none that says "change the price". Ask the room what they do first. Most say "read the pricing code" or "ask the agent". Both come later. The first decision is about the customers being charged now.</p></aside>
 </section>
 
 <section class="slide" data-label="First decision" id="roll-back-or-fix-forward" data-lo="LO6">

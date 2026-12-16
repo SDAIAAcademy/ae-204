@@ -1169,6 +1169,7 @@
     "keep-alive|kept-alive|kept alive",
     "connection pool|connection pools|pool|pools",
     "cache|caches|cached|caching",
+    "hit|hits|cache hit|cache hits",
     "cache key|cache keys",
     "stream|streams|streaming|streamed",
     "time to first byte",

@@ -56,7 +56,7 @@
 
 <section class="slide" data-label="202" id="accept-now-work-later" data-lo="LO5">
   <div class="kicker">Asynchronous jobs</div>
-  <h2>Answer 202 with a job id, and let a worker do the work</h2>
+  <h2>Answer 202 with a job id, and let a worker, a background process, do the work</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="terminal"><code class="language-http">POST /v1/jobs
 Idempotency-Key: R-0412
@@ -68,7 +68,7 @@ Location: /v1/jobs/J-0007
 {"job_id": "J-0007", "status": "queued"}</code></pre>
     <ul class="bullets">
       <li class="frag"><b>202</b> means accepted, not done</li>
-      <li class="frag">The caller polls <code>GET /v1/jobs/J-0007</code></li>
+      <li class="frag">The caller polls, asking again and again: <code>GET /v1/jobs/J-0007</code></li>
       <li class="frag">Status: <code>queued</code>, <code>done</code> or <code>dead</code></li>
     </ul>
   </div>
@@ -80,9 +80,9 @@ Location: /v1/jobs/J-0007
   <h2>Where should waiting jobs live: in memory, or in a table?</h2>
   <table class="t small">
     <tr><th>30 jobs, an outage, a restart</th><th class="num">In memory</th><th class="num">Table with a key</th></tr>
-    <tr class="frag"><td>Duplicate drafts (3 resends)</td><td class="num">3</td><td class="num">0</td></tr>
-    <tr class="frag"><td>Lost of 25, after the restart</td><td class="num">25</td><td class="num">0</td></tr>
-    <tr class="frag"><td>Jobs given up for good</td><td class="num">0</td><td class="num">1</td></tr>
+    <tr><td>Duplicate drafts (3 resends)</td><td class="num frag" data-frag="r1">3</td><td class="num frag" data-frag="r1">0</td></tr>
+    <tr><td>Lost of 25, after the restart</td><td class="num frag" data-frag="r2">25</td><td class="num frag" data-frag="r2">0</td></tr>
+    <tr><td>Jobs given up for good</td><td class="num frag" data-frag="r3">0</td><td class="num frag" data-frag="r3">1</td></tr>
   </table>
   <div class="callout warn mt frag"><b>A 202 is a promise.</b> A dictionary in one process cannot keep it.</div>
   <aside class="notes"><p>Ask for a prediction of each row before its press. Press 1: duplicates. Press 2: jobs lost at the restart. Press 3: jobs given up. Press 4: why memory cannot keep the promise. The measurement of lab 3.1: the portal sends 5 jobs and resends 3 of them with the same key; then the model goes down, 25 jobs and one blank one arrive, the worker restarts, the model returns. All 26 got 202. The in-memory queue lost every one. The one job given up in the right column is the blank request, which can never succeed.</p></aside>
@@ -189,7 +189,7 @@ Location: /v1/jobs/J-0007
       <li class="frag">The staff read the results in the morning</li>
       <li class="frag">The same key serves the daytime service</li>
     </ul>
-    <div class="card c-cyan frag"><h4>The provider's limits</h4><p class="small mb0">A <dfn data-term="rate limit|rate limits|rate-limited">rate limit</dfn>: 20 requests per second per key. A <dfn data-term="batch endpoint|batch endpoints">batch endpoint</dfn>: up to 50 texts in one request.</p></div>
+    <div class="card c-cyan frag"><h4>The provider's limits</h4><p class="small mb0">A <dfn data-term="rate limit|rate limits|rate-limited">rate limit</dfn> caps the requests one key may send: here 20 a second. A <dfn data-term="batch endpoint|batch endpoints">batch endpoint</dfn> takes many texts in one request: up to 50.</p></div>
   </div>
   <aside class="notes"><p>Press 1 to 3: the job, who reads it, and the shared key. Press 4: the two limits that shape it, a rate limit and a batch endpoint. The opposite of yesterday's interactive path, where a person waits and the deadline is 800 ms. Here the deadline is the morning, and the risk is being refused, not being slow. Providers state limits per key, per account or per model; some also count tokens per minute. Read the provider's own page for the numbers that apply.</p></aside>
 </section>
@@ -215,9 +215,9 @@ Retry-After: 1
   <div class="kicker">Before you write code</div>
   <h2>Work out the requests per second first</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center frag"><div class="big">5 s</div><div class="lbl">100 single calls at the full 20 per second</div></div>
-    <div class="stat center frag"><div class="big">10/s</div><div class="lbl">half the limit, so daytime traffic still fits</div></div>
-    <div class="stat center frag"><div class="big">2</div><div class="lbl">requests for 100 texts in batches of 50</div></div>
+    <div class="stat center"><div class="big frag">5 s</div><div class="lbl">100 single calls at the full 20 per second</div></div>
+    <div class="stat center"><div class="big frag">10/s</div><div class="lbl">half the limit, so daytime traffic still fits</div></div>
+    <div class="stat center"><div class="big frag">2</div><div class="lbl">requests for 100 texts in batches of 50</div></div>
   </div>
   <aside class="notes"><p>Ask the room to work out each number before its press. Press 1: the floor for single calls. Press 2: the share of the limit to use. Press 3: requests with batches. Write the three numbers on the board. 100 / 20 = 5 seconds is the floor for single calls, and only if nothing else uses the key. Taking half of the limit is a team decision, written down next to the job. With batches, 100 texts are 2 requests, so the request limit stops mattering; the cost per item remains (2 ms per item on the stand-in).</p></aside>
 </section>
@@ -320,10 +320,10 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
     <ul class="bullets">
       <li class="frag">Lab 3.3: 120 requests need only 92 model calls</li>
       <li class="frag">Each model call costs money and about a second</li>
-      <li class="frag">A <dfn data-term="cache|caches|cached|caching">cache</dfn> keeps answers and serves one again when its request repeats</li>
+      <li class="frag">A <dfn data-term="cache|caches|cached|caching">cache</dfn> keeps answers and serves one again when its request repeats: a <dfn data-term="hit|hits|cache hit|cache hits">hit</dfn>. A request it has not seen is a miss.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Press 1: how many calls are really needed. Press 2: what each call costs. Press 3: the cache. The repeats come from the partner portal's templates and from residents who submit twice. Normalising here means case and white space only; anything more (reordering, synonyms) changes meaning and belongs to the model, not to the key.</p></aside>
+  <aside class="notes"><p>Press 1: how many calls are really needed. Press 2: what each call costs. Press 3: the cache, a hit and a miss; the session measures hits. The repeats come from the partner portal's templates and from residents who submit twice. Normalising here means case and white space only; anything more (reordering, synonyms) changes meaning and belongs to the model, not to the key.</p></aside>
 </section>
 
 <section class="slide" data-label="The key" id="the-key-is-the-design" data-lo="LO5">
@@ -344,9 +344,9 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
   <table class="t small">
     <tr><th>120 requests; model changed at 60</th><th class="num">Calls</th><th class="num">Hits</th><th class="num">Old-version answers</th></tr>
     <tr><td>No cache</td><td class="num">120</td><td class="num">0</td><td class="num">0</td></tr>
-    <tr class="frag"><td>Raw text</td><td class="num">88</td><td class="num">32</td><td class="num">15</td></tr>
-    <tr class="frag"><td>Normalised text</td><td class="num">78</td><td class="num">42</td><td class="num">20</td></tr>
-    <tr class="hl frag"><td>Normalised text and versions</td><td class="num">92</td><td class="num">28</td><td class="num">0</td></tr>
+    <tr><td>Raw text</td><td class="num frag" data-frag="r1">88</td><td class="num frag" data-frag="r1">32</td><td class="num frag" data-frag="r1">15</td></tr>
+    <tr><td>Normalised text</td><td class="num frag" data-frag="r2">78</td><td class="num frag" data-frag="r2">42</td><td class="num frag" data-frag="r2">20</td></tr>
+    <tr class="hl"><td>Normalised text and versions</td><td class="num frag" data-frag="r3">92</td><td class="num frag" data-frag="r3">28</td><td class="num frag" data-frag="r3">0</td></tr>
   </table>
   <aside class="notes"><p>Ask for a prediction of each row before its press. Press 1: the raw text. Press 2: the normalised text, most hits and most old answers. Press 3: with the versions, fewer hits and none old. Halfway through, the measurement moves the model from m-2026-09 to m-2026-10, which fixes the date mistakes. 92 is the floor: the number of distinct pairs of normalised text and version. A key with more hits than that is serving something it should not.</p></aside>
 </section>
@@ -394,7 +394,7 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
     <div class="row frag"><span>Gateway, buffering off</span><div class="bar c-teal" style="--w:12%"></div><span class="val">80 to 120 ms</span></div>
   </div>
   <div class="callout warn mt frag"><b>Buffered:</b> the first byte arrives with the last.</div>
-  <aside class="notes"><p>Ask for a number: how long the first byte takes direct, and through a buffering gateway. Press 1: direct. Press 2: buffering on. Press 3: buffering off. Press 4: why. Time to first byte, from the lab's measurement; the buffered figure moves with the laptop and its load (490 to 910 ms in the reference runs), the gap does not. The gateway reads the whole answer from upstream before it sends any of it, which many proxies do by default to free the upstream connection quickly. Nothing is lost; everything is late.</p></aside>
+  <aside class="notes"><p>From the definition, predict the first byte through the gateway; the last piece came at 500 to 700 ms. Press 1: direct. Press 2: buffering on. Press 3: buffering off. Press 4: why. Time to first byte, from the lab's measurement; the buffered figure moves with the laptop and its load (490 to 910 ms in the reference runs), the gap does not. The gateway reads the whole answer from upstream before it sends any of it, which many proxies do by default to free the upstream connection quickly. Nothing is lost; everything is late.</p></aside>
 </section>
 
 <section class="slide" data-label="Per route" id="buffering-off-per-route" data-lo="LO5">
@@ -406,9 +406,9 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
 }</code></pre>
   <ul class="bullets mt">
     <li class="frag">Keep buffering on routes that never stream</li>
-    <li class="frag">An upstream can ask with <code>X-Accel-Buffering: no</code></li>
+    <li class="frag">The model server can ask with <code>X-Accel-Buffering: no</code></li>
   </ul>
-  <aside class="notes"><p>Press 1: other routes keep buffering. Press 2: the header an upstream can send. The lab's gateway has the same switch in its ROUTES table. nginx documents proxy_buffering and the X-Accel-Buffering response header; other gateways and load balancers have their own name for it, and some buffer only when a response has no length. Measure the first byte after any gateway change.</p><p>Sources: nginx, ngx_http_proxy_module, proxy_buffering.</p></aside>
+  <aside class="notes"><p>Press 1: other routes keep buffering. Press 2: the header the model server can send. The lab's gateway has the same switch in its ROUTES table. nginx documents proxy_buffering and the X-Accel-Buffering response header; other gateways and load balancers have their own name for it, and some buffer only when a response has no length. Measure the first byte after any gateway change.</p><p>Sources: nginx, ngx_http_proxy_module, proxy_buffering.</p></aside>
 </section>
 
 <section class="slide" data-label="Old mistakes" id="check-stale-cache" data-lo="LO5">
@@ -450,10 +450,10 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
   <h2>Decide for each setting when it is read</h2>
   <table class="t small">
     <tr><th>Setting</th><th>Read</th><th>Why</th></tr>
-    <tr class="frag"><td>Port, database path</td><td>at start</td><td>changing them live is unsafe</td></tr>
-    <tr class="frag"><td>Timeouts, limits, switches</td><td>while running</td><td>levers during an incident</td></tr>
-    <tr class="frag"><td>Model key</td><td>at each use</td><td>rotation without restart</td></tr>
-    <tr class="frag"><td>Model version</td><td>at start</td><td>a pinned, tested change</td></tr>
+    <tr><td>Port, database path</td><td class="frag" data-frag="r1">at start</td><td class="frag" data-frag="r1">changing them live is unsafe</td></tr>
+    <tr><td>Timeouts, limits, switches</td><td class="frag" data-frag="r2">while running</td><td class="frag" data-frag="r2">levers during an incident</td></tr>
+    <tr><td>Model key</td><td class="frag" data-frag="r3">at each use</td><td class="frag" data-frag="r3">rotation without restart</td></tr>
+    <tr><td>Model version</td><td class="frag" data-frag="r4">at start</td><td class="frag" data-frag="r4">a pinned, tested change</td></tr>
   </table>
   <aside class="notes"><p>Ask for each row when it should be read before its press. Press 1 to 4: the four rows. The Twelve-Factor App asks for configuration kept outside the code and read from the environment; it says nothing against re-reading. The model version is in the "at start" row on purpose: Day 4 pins it and changes it only through a contract check and a deploy.</p><p>Sources: The Twelve-Factor App, III. Config.</p></aside>
 </section>
