@@ -6,7 +6,7 @@
     "code": "AE-204",
     "title": "Software Engineering and Integration for AI Services",
     "lang": "en",
-    "version": "2027.2.0"
+    "version": "2027.3.0"
   },
   "questions": [
     {
@@ -132,10 +132,10 @@
     {
       "id": "review-day-1-q1",
       "type": "single",
-      "prompt": "An agent's pull request changes the late-cancellation rule and edits an existing test from 24 to 48 hours of notice. Tests and scan are green. What should the reviewer decide?",
+      "prompt": "An agent's pull request changes the refund rule for short notice and edits an existing test from 24 to 48 hours of notice. Tests and scan are green. What should the reviewer decide?",
       "options": [
-        "Merge: the gate is green",
-        "Rerun the pipeline to rule out a flaky pass",
+        "Merge: every check is green",
+        "Rerun the checks to rule out a pass by chance",
         "Revise, high tier: the contract moved and needs the product owner",
         "Revise, low tier: one rule and one test changed"
       ],
@@ -145,7 +145,7 @@
       "explanation": "Tests are the contract. Editing it to pass is a decision for the rule's owner.",
       "misconceptions": [
         "Treats green tests as proof, when the change rewrote the test that defined the rule",
-        "Looks for a flaky result; the result is stable, the contract itself moved",
+        "Looks for a result by chance; the result is stable, the contract itself moved",
         "",
         "Sizes risk by the number of lines, not by what the change touches"
       ],
@@ -174,7 +174,7 @@
       "explanation": "The fault is ours and waiting will not fix it: a 5xx without Retry-After, and an id that leads to the log.",
       "misconceptions": [
         "",
-        "Passes the upstream status through: the staff app's own credentials are fine, so 401 tells it to sign in again",
+        "Passes the model's status through: the staff app's own credentials are fine, so 401 tells it to sign in again",
         "Blames the request: it was valid, and changing it will not help",
         "Promises that waiting helps: an expired key stays expired until someone replaces it"
       ],
@@ -854,7 +854,7 @@
         "Read the change under tests/ first: a green run means little if those tests were edited",
         "Merge: ten of ten tests pass, and the agent was measured against exactly the tests you wrote",
         "Delete the 3 tests that passed before the feature existed, since they prove nothing about it",
-        "Run the 10 tests three more times to make sure the green result is not a flaky run"
+        "Run the 10 tests three more times to make sure the green result is not a pass by chance"
       ],
       "correct": [
         0
@@ -1002,7 +1002,7 @@
       "prompt": "A static scanner reports a hard-coded secret for ARCHIVE_TOKEN = '...' and nothing for SMS_API_KEY = '...' in another file. What is the right conclusion?",
       "options": [
         "The second value is not a real secret, or the scanner would have flagged it",
-        "The scanner is broken and should be removed from the pipeline before it misleads anyone",
+        "The scanner is broken and should be removed from the checks before it misleads anyone",
         "Scanners find every secret if run twice",
         "Its rules match certain names; a clean scan does not prove there is no secret"
       ],
@@ -1093,13 +1093,13 @@
       "options": [
         "Revoke the token now, read its replacement at run time, and pin 1.6.0 in every dependency file and the lock",
         "Read the token from an environment variable and pin the PDF package at 1.6.0 in all three files",
-        "Merge this week as asked, then rotate the token and upgrade the package in a follow-up change",
+        "Merge this week as asked, then replace the token and upgrade the package in a follow-up change",
         "Revoke the token, read its replacement at run time, and pin the PDF package at 1.4.3 in every dependency file"
       ],
       "correct": [
         0
       ],
-      "explanation": "A pushed token is compromised: (52,000 - 1,000) x SAR 0.02 = SAR 1,020 of sending was someone else's, so the token is revoked at the provider whatever happens to the pull request, and its replacement is read at run time. Only 1.6.0 fixes both advisories, and it must be pinned in every dependency file and in the lock file that the pipeline installs from.",
+      "explanation": "A pushed token is compromised: (52,000 - 1,000) x SAR 0.02 = SAR 1,020 of sending was someone else's, so the token is revoked at the provider whatever happens to the pull request, and its replacement is read at run time. Only 1.6.0 fixes both advisories, and it must be pinned in every dependency file and in the lock file that every install reads.",
       "misconceptions": [
         "",
         "Fixing the file does not stop the abuse: a pushed token stays usable until it is revoked",
@@ -1162,7 +1162,7 @@
       ],
       "explanation": "The body should tell the caller what to do and how to report it, nothing about the inside of the service. The traceback goes to the log, and the request id in the answer leads the developers to it.",
       "misconceptions": [
-        "Treats partial redaction as safe; a trace still shows the code layout, and data can hide in any frame",
+        "Treats a partly masked trace as safe; a trace still shows the code layout, and data can hide in any frame",
         "Blames the caller for a fault on the server side; the clerk's request was valid",
         "",
         "Drops the request id as well, so nobody can find the log line that explains the failure"

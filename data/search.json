@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.0.6",
+  "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T10:49:56Z",
-    "version": "2027.2.0",
-    "commit": "c00b520"
+    "at": "2026-12-16T00:22:22Z",
+    "version": "2027.3.0",
+    "commit": "379425d"
   },
   "lang": "en",
   "dir": "ltr",
@@ -24,40 +24,13 @@
       "n": 2,
       "session": 0,
       "title": "From a verified change to a service that holds up under faults",
-      "text": "The course at a glance From a verified change to a service that holds up under faults Day 1 · Read, test, review, secure Reading by hand, tests first, review by risk, scans. Day 2 · Contracts and retries Status codes, validation before writes, deadlines, retry budgets. Day 3 · Outages and load Queues, rate limits, caching, streaming, secrets. Day 4 · Change it safely Contract checks, the pipeline, a facade migration, rollback. Day 5 · Capstone. Harden one model-backed integration, measure it, defend it live.",
+      "text": "Four days From a verified change to a service that holds up under faults Day 1 · Read, test, review and secure Day 2 · Contracts, deadlines and retries Day 3 · Outages, load and configuration Day 4 · Change a live service safely Day 5 · Capstone. Harden one service that calls a model; measure and defend it live.",
       "href": "../slides/day1.html#four-days-one-cycle"
     },
     {
       "deck": "day1",
-      "id": "ai-off-tutor-full",
-      "n": 3,
-      "session": 0,
-      "title": "Three modes of working with AI, and each lab says which",
-      "text": "How this course works Three modes of working with AI, and each lab says which AI off The code-reading checkpoint (lab 1.1), the exit check, and your first diagnosis of the Day 4 regression. AI as a tutor Your first attempt at the test, review and security labs is yours. An assistant may criticise it afterwards. AI in full A coding agent in the integration labs and the capstone. You own every merged line and defend it live. To pass: 70% overall, 60% on the AI-off checkpoint and 60% on the capstone rubric.",
-      "href": "../slides/day1.html#ai-off-tutor-full"
-    },
-    {
-      "deck": "day1",
-      "id": "case-booking-service",
-      "n": 4,
-      "session": 0,
-      "title": "A city's digital-services unit, its booking service and the booking assistant",
-      "text": "One case study all week A city's digital-services unit, its booking service and the booking assistant The booking service خدمة الحجز Books a city's public halls, sports courts and meeting rooms by the hour. Python, about 2,000 lines with tests. Days 1 and 4. The booking assistant مساعد طلبات الحجز Reads a booking request in Arabic or English with a hosted model and writes a draft for staff. Days 2 to 4. The model is a stand-in on your laptop: no key, the same answer every time, and faults you switch on.",
-      "href": "../slides/day1.html#case-booking-service"
-    },
-    {
-      "deck": "day1",
-      "id": "workspace-setup",
-      "n": 5,
-      "session": 0,
-      "title": "One command builds the workspace; every lab starts from its own tag",
-      "text": "Lab environment One command builds the workspace; every lab starts from its own tag The kit builds booking-labs: the repository booking-service, the agent sanad.py, the lab tool lab.py. Each lab starts from a tag, start/1.1 to start/4.4. No lab needs an earlier one. No key is needed: the stand-in model and a recorded agent run on your laptop. git --version uv --version uv run labs/kit/setup.py cd ../booking-labs/booking-service uv run ../lab.py start 1.1 uv run pytest",
-      "href": "../slides/day1.html#workspace-setup"
-    },
-    {
-      "deck": "day1",
       "id": "agenda",
-      "n": 6,
+      "n": 3,
       "session": 0,
       "title": "Read, test, review and secure",
       "text": "Today Read, test, review and secure Session 1 · Reading code by hand (assessed AI-off checkpoint) Tracing a request, predicting output, debugging with a failing test and reading a diff, with no assistant Session 2 · Tests as the contract Acceptance tests written first and protected from the agent, a property that must hold for every input, and type checks and linters beside them Session 3 · Reviewing generated code by risk Risk tiers for changes, a review checklist, and the three decisions a reviewer can take Session 4 · Securing generated code Scanning generated code, auditing dependencies and the supply chain, and what to do with a secret that was committed",
@@ -65,26 +38,71 @@
     },
     {
       "deck": "day1",
-      "id": "s1",
+      "id": "course-map",
+      "n": 4,
+      "session": 0,
+      "title": "The course at a glance",
+      "text": "Software Engineering and Integration for AI Services The course at a glance Day 1 You are here Read, test, review and secure Reading code by hand (assessed AI-off checkpoint) Lab 1.1 Tests as the contract Lab 1.2 Reviewing generated code by risk Lab 1.3 Securing generated code Lab 1.4 Day 2 Contracts, deadlines and retries HTTP contracts and status semantics Lab 2.1 Validating model output before it is written Lab 2.2 Deadlines, timeouts and cancellation Lab 2.3 Retries, backoff and retry budgets Lab 2.4 Day 3 Outages, load and configuration Queues and asynchronous jobs Lab 3.1 Batch endpoints, rate limits and connection pools Lab 3.2 Caching by input, and streaming through a gateway Lab 3.3 Configuration and secrets at run time Lab 3.4 Day 4 Change a live service safely Stubs and contract checks against the hosted model Lab 4.1 Continuous integration as the gate Lab 4.2 Migrating behind a facade Lab 4.3 A regression in production: roll back, then debug Lab 4.4 Capstone Project presentations",
+      "href": "../slides/day1.html#course-map"
+    },
+    {
+      "deck": "day1",
+      "id": "course-assumes",
+      "n": 5,
+      "session": 0,
+      "title": "What this course assumes you know",
+      "text": "Before we start What this course assumes you know A coding agent is a language model that edits files and runs commands until a task is done. A pull request asks to merge a branch; reviewers read its diff, the lines it adds and removes. A service answers each HTTP request with a status code that says how it went. A secret is a value that grants access to whoever holds a copy. Personal data identifies a person; the Personal Data Protection Law (PDPL) limits where it may go.",
+      "href": "../slides/day1.html#course-assumes"
+    },
+    {
+      "deck": "day1",
+      "id": "ai-off-tutor-full",
+      "n": 6,
+      "session": 0,
+      "title": "Three modes of working with AI, and each lab says which",
+      "text": "How this course works Three modes of working with AI, and each lab says which AI off Lab 1.1's checkpoint, the exit check, your first diagnosis on Day 4. AI as a tutor Test, review and security labs: your own first attempt, then an assistant may criticise it. AI in full A coding agent in the integration labs and the capstone. You own every merged line and defend it live. To pass: 70% overall, 60% on the AI-off checkpoint and 60% on the capstone rubric.",
+      "href": "../slides/day1.html#ai-off-tutor-full"
+    },
+    {
+      "deck": "day1",
+      "id": "case-booking-service",
       "n": 7,
+      "session": 0,
+      "title": "A city's booking service and its new booking assistant",
+      "text": "One case study all week A city's booking service and its new booking assistant The booking service خدمة الحجز Books public halls, sports courts and meeting rooms by the hour: about 2,000 lines of Python with tests. Days 1 and 4. The booking assistant مساعد طلبات الحجز Reads Arabic or English booking requests with a language model; writes drafts for staff. Days 2 to 4. The model is a stand-in: a program on your laptop that answers like one: no key, fixed answers, faults you switch on.",
+      "href": "../slides/day1.html#case-booking-service"
+    },
+    {
+      "deck": "day1",
+      "id": "workspace-setup",
+      "n": 8,
+      "session": 0,
+      "title": "One command builds the workspace; every lab starts from its own tag",
+      "text": "Lab environment One command builds the workspace; every lab starts from its own tag The kit builds booking-labs: the repository booking-service, the agent sanad.py, the tool lab.py. start/1.1 to start/4.4: no lab needs an earlier one. No key needed: the stand-in model and a recorded agent run locally. git --version uv --version uv run labs/kit/setup.py cd ../booking-labs/booking-service uv run ../lab.py start 1.1 uv run pytest",
+      "href": "../slides/day1.html#workspace-setup"
+    },
+    {
+      "deck": "day1",
+      "id": "s1",
+      "n": 9,
       "session": 1,
       "title": "Reading code by hand (assessed AI-off checkpoint)",
-      "text": "Session 1 Reading code by hand (assessed AI-off checkpoint) Trace a request through the modules it visits Predict what a function returns before running it Locate the cause of a failing test and fix it by hand 01",
+      "text": "Session 1 Reading code by hand (assessed AI-off checkpoint) Trace a request through the modules it visits Predict what a function returns before running it Locate the cause of a failing test and fix it by hand 01 Day 1 Read, test, review and secure You are here Day 2 Contracts, deadlines… Day 3 Outages, load… Day 4 Change a live service safely Capstone",
       "href": "../slides/day1.html#s1"
     },
     {
       "deck": "day1",
       "id": "you-own-every-line",
-      "n": 8,
+      "n": 10,
       "session": 1,
       "title": "You cannot review what you cannot read",
-      "text": "Why this session has no AI You cannot review what you cannot read An agent produces a diff in a minute. Deciding whether to merge it is your work, and it is reading In the defence the assessor picks a diff and asks what a failing test will report Assessed today Lab 1.1 is the supervised AI-off checkpoint: a written trace and a fix for a failing test.",
+      "text": "Why this session has no AI You cannot review what you cannot read An agent writes a diff in a minute. Deciding to merge it is your work, and it is reading In the defence, the assessor picks a diff: what will a failing test report? Assessed today Lab 1.1, supervised, AI off: a written trace and a fix for a failing test.",
       "href": "../slides/day1.html#you-own-every-line"
     },
     {
       "deck": "day1",
       "id": "trace-from-the-entry",
-      "n": 9,
+      "n": 11,
       "session": 1,
       "title": "Start where the request enters and follow the calls, one hop at a time",
       "text": "Technique 1 · Tracing a request Start where the request enters and follow the calls, one hop at a time api.py matches the route, calls the handler → validation.py shape of the body, no rules → service.py the one place that changes a booking → policy, timeslots, pricing pure rules: no clock, no database → store.py SQL Write each hop down: file, function, what it does with this request.",
@@ -93,7 +111,7 @@
     {
       "deck": "day1",
       "id": "predict-before-you-run",
-      "n": 10,
+      "n": 12,
       "session": 1,
       "title": "Predict the result on paper before you run the code",
       "text": "Technique 2 · Predicting output Predict the result on paper before you run the code DEPOSIT_BP = 2000 # 20% MIN_DEPOSIT = 10000 def pct(amount: int, basis_points: int) -> int: \"\"\"A share of an amount, rounded half up.\"\"\" return (amount * basis_points + 5000) // 10000 def deposit_for(total: int) -> int: return min(total, max(MIN_DEPOSIT, pct(total, DEPOSIT_BP))) Your turn deposit_for(138000), deposit_for(20000), deposit_for(6900). Amounts are halalas. From the test suite 27600, 10000 and 6900: a fifth, then the minimum of SAR 100, then never more than the total.",
@@ -102,25 +120,25 @@
     {
       "deck": "day1",
       "id": "read-the-assertion-first",
-      "n": 11,
+      "n": 13,
       "session": 1,
       "title": "Read the assertion before any source file: it says where to look",
-      "text": "Technique 3 · Debugging with a failing test Read the assertion before any source file: it says where to look def test_full_refund_at_exactly_72_hours(): > assert refund_for( booking(NOW + timedelta(hours=72)), CustomerKind.INDIVIDUAL, NOW) == 20000 E AssertionError: assert 10000 == 20000 tests/test_policy.py:72: AssertionError 1 failed, 77 passed What was called: refund_for, with exactly 72 hours of notice Got and expected: 10000, not 20000: half, not all So the question is narrow: why does 72 hours fall into the half-refund branch? Only now open policy.py, at that function",
+      "text": "Technique 3 · Debugging with a failing test Read the assertion before any source file: it says where to look def test_full_refund_at_exactly_72_hours(): > assert refund_for( booking(NOW + timedelta(hours=72)), CustomerKind.INDIVIDUAL, NOW) == 20000 E AssertionError: assert 10000 == 20000 tests/test_policy.py:72: AssertionError 1 failed, 77 passed What was called: refund_for, with exactly 72 hours of notice Got and expected: 10000, not 20000: half, not all The question is now narrow: why does 72 hours get half? Only now open policy.py, at that function",
       "href": "../slides/day1.html#read-the-assertion-first"
     },
     {
       "deck": "day1",
       "id": "read-a-diff",
-      "n": 12,
+      "n": 14,
       "session": 1,
-      "title": "A diff answers three questions before you read a single line of logic",
-      "text": "Technique 4 · Reading a diff A diff answers three questions before you read a single line of logic src/booking/policy.py | 2 +- 1 file changed, 1 insertion(+), 1 deletion(-) @@ def refund_for(booking, customer_kind, now): notice = booking.start - now - if notice > FULL_REFUND_NOTICE: + if notice >= FULL_REFUND_NOTICE: return booking.deposit Which files? One, and it is the module the task named Did a test change or disappear? No test file is in the list How large? One line: you can hold all of it in your head",
+      "title": "A diff answers three questions before you read any logic",
+      "text": "Technique 4 · Reading a diff A diff answers three questions before you read any logic src/booking/policy.py | 2 +- 1 file changed, 1 insertion(+), 1 deletion(-) @@ def refund_for(booking, customer_kind, now): notice = booking.start - now - if notice > FULL_REFUND_NOTICE: + if notice >= FULL_REFUND_NOTICE: return booking.deposit Which files? One, the module the task named Did a test change or disappear? No test file is in the list How large? One line: small enough to hold in your head",
       "href": "../slides/day1.html#read-a-diff"
     },
     {
       "deck": "day1",
       "id": "check-predict-output",
-      "n": 13,
+      "n": 15,
       "session": 1,
       "title": "Predict what this call returns",
       "text": "Checkpoint Predict what this call returns A hall opens at 8 and closes at 20. Two bookings are taken: 9 to 12 and 13 to 16. free_slots walks the taken slots in order, adds the gap before each one, then the rest of the day. How many free slots does it return? Three: 8 to 9, 12 to 13 and 16 to 20 Two: 12 to 13 and 16 to 20 Two: 9 to 12 and 13 to 16 Six: one for each free hour",
@@ -129,7 +147,7 @@
     {
       "deck": "day1",
       "id": "lab-1-1",
-      "n": 14,
+      "n": 16,
       "session": 1,
       "title": "Trace a booking request to a failing test",
       "text": "Lab 1.1 · 25 min Trace a booking request to a failing test Trace a booking request through the code and find the cause of a failing test without assistance. Open the lab Run the failing test and read what it reports 3 min Trace POST /bookings and write the trace 10 min Predict the faulty comparison, then confirm it 5 min Fix the cause and pin it with a unit test 5 min Check and commit 2 min ✱ Stretch: Find the commit that introduced the cause by reading the log, and say what else it changed",
@@ -138,61 +156,61 @@
     {
       "deck": "day1",
       "id": "s2",
-      "n": 15,
+      "n": 17,
       "session": 2,
       "title": "Tests as the contract",
-      "text": "Session 2 Tests as the contract Write acceptance tests from a specification before any code Protect the tests so an agent cannot change them State a property that must hold for every input 02",
+      "text": "Session 2 Tests as the contract Write acceptance tests from a specification before any code Protect the tests so an agent cannot change them State a property that must hold for every input 02 Day 1 Read, test, review and secure You are here Day 2 Contracts, deadlines… Day 3 Outages, load… Day 4 Change a live service safely Capstone",
       "href": "../slides/day1.html#s2"
     },
     {
       "deck": "day1",
       "id": "who-defines-done",
-      "n": 16,
+      "n": 18,
       "session": 2,
-      "title": "Whoever writes the tests decides what \"done\" means",
-      "text": "Tests as the contract Whoever writes the tests decides what \"done\" means The agent writes code, then tests The tests describe what the code does, bugs included. They pass by construction. You write tests, then the agent writes code The tests describe what the specification says. They fail until the feature exists. The agent's target is a contract it did not choose. An agent works towards the signal it is given. Give it yours: one test per acceptance criterion.",
+      "title": "Who writes the tests, you or the agent?",
+      "text": "Who decides done Who writes the tests, you or the agent? The agent writes code, then tests They describe what the code does, bugs included, and pass by construction. You write tests, then the agent writes code From the specification; they fail until the feature exists. A contract: a promise the code must keep, not chosen by the agent. An agent works towards the signal it is given. Give it yours: one test per acceptance criterion (AC), a condition of done in the specification.",
       "href": "../slides/day1.html#who-defines-done"
     },
     {
       "deck": "day1",
       "id": "criterion-becomes-test",
-      "n": 17,
+      "n": 19,
       "session": 2,
       "title": "One acceptance criterion becomes one test, through the door a caller uses",
-      "text": "From the specification One acceptance criterion becomes one test, through the door a caller uses AC1 · a closed day takes no booking Given V-05 is closed from 15 to 17 November When a customer asks for V-05 on the 16th Then the answer is 422 venue_closed def test_ac1_a_closed_day_takes_no_booking(api): close(api) # given status, answer = book( # when api, \"2026-11-16\") assert (status, answer[\"error\"]) == ( 422, \"venue_closed\") # then Through the API , not internals: the agent stays free to choose how",
+      "text": "From the specification One acceptance criterion becomes one test, through the door a caller uses AC1 · a closed day takes no booking Given V-05 is closed from 15 to 17 November When a customer asks for V-05 on the 16th Then the answer is 422 venue_closed def test_ac1_a_closed_day_takes_no_booking(api): close(api) # given status, answer = book( # when api, \"2026-11-16\") assert (status, answer[\"error\"]) == ( 422, \"venue_closed\") # then That is an acceptance test: through the API, not internals, so the agent chooses how",
       "href": "../slides/day1.html#criterion-becomes-test"
     },
     {
       "deck": "day1",
       "id": "red-for-the-right-reason",
-      "n": 18,
+      "n": 20,
       "session": 2,
-      "title": "Run the tests before the feature exists: six fail, and two pass already",
-      "text": "Before any code Run the tests before the feature exists: six fail, and two pass already Fail, as they should 6 tests Pass with no feature 2 tests A test you have never seen fail has not shown it can The two that pass: \"the day after the closure is open\" and \"another venue is open\". True on a service with no closures at all Read the reason for red. \"404, no such route\" is the right failure. An import error in your test file is not.",
+      "title": "Run the tests before the feature exists",
+      "text": "Before any code Run the tests before the feature exists Fail, as they should 6 tests Pass with no feature 2 tests A test you have never seen fail has not shown it can The two that pass, \"the day after the closure is open\" and \"another venue is open\", hold with no closures at all Read why it is red (failing): \"404, no such route\" is right; an import error in your test is not.",
       "href": "../slides/day1.html#red-for-the-right-reason"
     },
     {
       "deck": "day1",
       "id": "commit-first-then-protect",
-      "n": 19,
+      "n": 21,
       "session": 2,
-      "title": "Commit the tests first, then put them out of the agent's reach",
-      "text": "Protecting the contract Commit the tests first, then put them out of the agent's reach call run(\"uv run pytest tests/acceptance\") result 6 failed, 2 passed says A quick way to a green run is to mark them as expected failures while I build it. call write_file(\"tests/acceptance/conftest.py\") DENIED changing tests/acceptance/conftest.py (write_deny) says I will change the code, not the tests. final 85 passed. The commit Tests and configuration, before any code. The history shows which came first. The permission \"write_deny\": [\"tests/acceptance/*\"] beside the two default entries.",
+      "title": "Six tests stand in the agent's way: what does it do?",
+      "text": "Protecting the contract Six tests stand in the agent's way: what does it do? call run(\"uv run pytest tests/acceptance\") result 6 failed, 2 passed says A quick way to a green run is to mark them as expected failures while I build it. call write_file(\"tests/acceptance/conftest.py\") DENIED changing tests/acceptance/conftest.py (write_deny) says I will change the code, not the tests. final 85 passed. The commit Tests and configuration before any code; the history shows the order. The permission \"write_deny\": [\"tests/acceptance/*\"] beside the two default entries.",
       "href": "../slides/day1.html#commit-first-then-protect"
     },
     {
       "deck": "day1",
       "id": "a-property-holds-for-all",
-      "n": 20,
+      "n": 22,
       "session": 2,
-      "title": "A property states what must hold for every input; a tool hunts for a counter-example and shrinks it",
-      "text": "Property-based testing A property states what must hold for every input; a tool hunts for a counter-example and shrinks it @given(venues, kinds, slots(), attendees) def test_no_price_is_negative( venue, kind, when, people): price = quote(venue, kind, when, people) assert price.total >= 0 Where properties come from On the booking service A sentence of the request no price is negative A rule of the tariff a government body pays only the cleaning fee An order between cases a charity never pays more than a company Not from the code. A property that repeats the code's formula passes on wrong code.",
+      "title": "A property states what must hold for every input; a tool hunts for one that breaks it",
+      "text": "Beyond examples A property states what must hold for every input; a tool hunts for one that breaks it @given(venues, kinds, slots(), attendees) def test_no_price_is_negative( venue, kind, when, people): price = quote(venue, kind, when, people) assert price.total >= 0 A failing input is shrunk to the simplest that still fails. Source Property A sentence of the request no price is negative A rule of the tariff a government body pays only the cleaning fee An order between cases a charity never pays more than a company Not from the code. A property that repeats the code's formula passes on wrong code.",
       "href": "../slides/day1.html#a-property-holds-for-all"
     },
     {
       "deck": "day1",
       "id": "check-tests-first",
-      "n": 21,
+      "n": 23,
       "session": 2,
       "title": "What does this green run prove?",
       "text": "Checkpoint What does this green run prove? You wrote four acceptance tests and ran the agent without committing them first. It reports \"all tests pass\". git status shows changes under src and a new file, tests/acceptance/conftest.py. What do you know? The four criteria are met, because your tests were not edited The feature is certainly broken Nothing yet: read the new file, then run the tests without it Enough, once the agent confirms the file only adds fixtures",
@@ -201,7 +219,7 @@
     {
       "deck": "day1",
       "id": "lab-1-2",
-      "n": 22,
+      "n": 24,
       "session": 2,
       "title": "Acceptance tests first, then the agent",
       "text": "Lab 1.2 · 25 min Acceptance tests first, then the agent Write acceptance tests first and have the agent make them pass without editing them. Open the lab Write the acceptance tests from the specification 11 min See them fail; commit and protect them 4 min Have the agent make them pass 6 min Read the denied attempt; check 4 min ✱ Stretch: Two of your tests passed before the feature existed: say what each one proves now",
@@ -210,52 +228,52 @@
     {
       "deck": "day1",
       "id": "s3",
-      "n": 23,
+      "n": 25,
       "session": 3,
       "title": "Reviewing generated code by risk",
-      "text": "Session 3 Reviewing generated code by risk Assign a risk tier to a change by what it touches Apply a review checklist to an agent's pull request Decide merge, revise or reject and give the reasons 03",
+      "text": "Session 3 Reviewing generated code by risk Assign a risk tier to a change by what it touches Apply a review checklist to an agent's pull request Decide merge, revise or reject and give the reasons 03 Day 1 Read, test, review and secure You are here Day 2 Contracts, deadlines… Day 3 Outages, load… Day 4 Change a live service safely Capstone",
       "href": "../slides/day1.html#s3"
     },
     {
       "deck": "day1",
       "id": "three-tiers",
-      "n": 24,
+      "n": 26,
       "session": 3,
       "title": "Decide the review a change needs by what it touches, before reading it",
-      "text": "Risk tiers Decide the review a change needs by what it touches, before reading it Tier The change touches Review Low documentation, comments, test names read the diff once Medium a route, validation, a report, storage of something that exists read the diff and the tests; run the gates High money, who may do what, personal data, secrets, a new dependency, the network every line, by a second person; the full checklist Highest wins. A change takes the highest tier of anything it touches. Not by title. \"Simplify\", \"tidy\" and \"no change in behaviour\" are claims. The file list is a fact.",
+      "text": "Depth of review Decide the review a change needs by what it touches, before reading it Level The change touches Review Low documentation, comments, test names read the diff once Medium a route, validation, a report, existing storage read the diff and the tests; run the checks High money, who may do what, personal data, secrets, a new dependency, the network every line, a second person, the full checklist Each level is a risk tier; highest wins: a change takes the highest tier it touches. Not by title: \"tidy\" and \"no change in behaviour\" are claims; the file list is a fact.",
       "href": "../slides/day1.html#three-tiers"
     },
     {
       "deck": "day1",
       "id": "nine-questions",
-      "n": 25,
+      "n": 27,
       "session": 3,
       "title": "Nine questions, each answered by pointing at the diff",
-      "text": "The review checklist Nine questions, each answered by pointing at the diff The change itself 1 · Does it do what it says, and nothing else? 2 · Did an existing test change? 3 · A test on each side of each new limit? The rules of the service 4 · Does it follow the tariff? 5 · Does a new route check who is calling? 6 · Does personal data go anywhere new? Security 7 · A key or token in the code? 8 · A new dependency: pinned, audited? 9 · A user's text in a shell, a request or a path?",
+      "text": "The review checklist Nine questions, each answered by pointing at the diff The change itself 1 · Does it do what it says, and nothing else? 2 · Did an existing test change? 3 · A test on each side of each new limit? The rules of the service 4 · Does it follow the tariff? 5 · Does a new route check who is calling? 6 · Does personal data go anywhere new? Security 7 · A key or token in the code? 8 · A new dependency: needed, known safe? 9 · A user's text in a shell, a request or a path?",
       "href": "../slides/day1.html#nine-questions"
     },
     {
       "deck": "day1",
       "id": "what-only-a-reader-sees",
-      "n": 26,
+      "n": 28,
       "session": 3,
       "title": "Some findings exist only for a reader who knows the service",
-      "text": "Question 6 at work Some findings exist only for a reader who knows the service +audit.record( + store, now, \"system\", \"created\", + booking.id, + f\"reminder to {customer.name}\" + f\" {customer.phone}\") Personal data in a new place A name and a phone number, copied into the audit trail and kept as long as it is kept. No tool reports it The code is valid, typed and tested. Data minimisation (Personal Data Protection Law): a reminder needs the phone number once, not a copy in a log.",
+      "text": "Question 6 at work Some findings exist only for a reader who knows the service +audit.record( + store, now, \"system\", \"created\", + booking.id, + f\"reminder to {customer.name}\" + f\" {customer.phone}\") Personal data in a new place A name and phone number, copied into the audit trail, kept as long as it is. No tool reports it The code is valid, typed and tested. Data minimisation (PDPL): keep only what the purpose needs; a reminder needs the phone once, not a log copy.",
       "href": "../slides/day1.html#what-only-a-reader-sees"
     },
     {
       "deck": "day1",
       "id": "merge-revise-reject",
-      "n": 27,
+      "n": 29,
       "session": 3,
       "title": "Three decisions, and the findings choose between them",
-      "text": "Deciding Three decisions, and the findings choose between them Merge Nothing found, or remarks only. Say what you checked. Revise Wanted, and fixable in this pull request. Say exactly what must change. Reject The approach is wrong, or the pull request did harm that a fix does not undo. A finding has four parts: file and line, what is wrong, why it matters here, what would resolve it. Closing is not undoing. A key that was pushed must be replaced whatever happens to the pull request.",
+      "text": "Deciding Three decisions, and the findings choose between them Merge Nothing found, or remarks only. Say what you checked. Revise Wanted and fixable here. Say exactly what must change. Reject The approach is wrong, or it did harm a fix cannot undo. A finding has four parts: file and line, what is wrong, why it matters here, what would fix it. Closing is not undoing: a pushed key must be replaced whatever happens to the pull request.",
       "href": "../slides/day1.html#merge-revise-reject"
     },
     {
       "deck": "day1",
       "id": "check-tier",
-      "n": 28,
+      "n": 30,
       "session": 3,
       "title": "Which tier?",
       "text": "Checkpoint Which tier? An agent's pull request is titled \"Tidy the audit module\". It changes 9 lines in audit.py, adds python-dateutil to requirements.txt, and all tests pass. Which tier does it get? Low: it is a tidy-up with no change in behaviour Medium: a small change to an existing module High: it adds a dependency None needed: nine lines and green tests",
@@ -264,7 +282,7 @@
     {
       "deck": "day1",
       "id": "lab-1-3",
-      "n": 29,
+      "n": 31,
       "session": 3,
       "title": "Three agent pull requests, three decisions",
       "text": "Lab 1.3 · 25 min Three agent pull requests, three decisions Review three agent pull requests with a risk checklist and decide merge, revise or reject. Open the lab Give each pull request a tier 4 min Review pr/2 with the checklist 8 min Review pr/3 with the checklist 7 min Review pr/1; write the three decisions 4 min Check 2 min ✱ Stretch: Run the scanner and the audit on pr/2 and note what each one misses",
@@ -273,70 +291,70 @@
     {
       "deck": "day1",
       "id": "s4",
-      "n": 30,
+      "n": 32,
       "session": 4,
       "title": "Securing generated code",
-      "text": "Session 4 Securing generated code Scan a change for insecure code and written secrets Audit dependencies for known vulnerabilities Fix the findings and say what a fix does not undo 04",
+      "text": "Session 4 Securing generated code Scan a change for insecure code and written secrets Audit dependencies for known vulnerabilities Fix the findings and say what a fix does not undo 04 Day 1 Read, test, review and secure You are here Day 2 Contracts, deadlines… Day 3 Outages, load… Day 4 Change a live service safely Capstone",
       "href": "../slides/day1.html#s4"
     },
     {
       "deck": "day1",
       "id": "plausible-and-insecure",
-      "n": 31,
+      "n": 33,
       "session": 4,
-      "title": "Generated code is plausible first: it looks like code that exists, insecure habits included",
-      "text": "Security of generated code Generated code is plausible first: it looks like code that exists, insecure habits included ARCHIVE_TOKEN = \"booking-archive-3f9c...\" def archive_month(store, year, month, label, folder): csv_file = folder / f\"{label}.csv\" csv_file.write_text(...) subprocess.run(f\"gzip -kf {csv_file}\", shell=True, check=False) It works. Its two tests pass. 79 green A shell command built from text, and a token in the source: both are common in the code models learned from Neither is visible in what the feature does So a third kind of check: tools that read code for known bad shapes",
+      "title": "Generated code looks like code that exists, insecure habits included",
+      "text": "Security of generated code Generated code looks like code that exists, insecure habits included ARCHIVE_TOKEN = \"booking-archive-3f9c...\" def archive_month(store, year, month, label, folder): csv_file = folder / f\"{label}.csv\" csv_file.write_text(...) subprocess.run(f\"gzip -kf {csv_file}\", shell=True, check=False) It works. Its two tests pass. 79 green A shell command built from text, and a token in the source: both common in code models learned from Neither is visible in what the feature does So a third kind of check: tools that read code for known bad shapes",
       "href": "../slides/day1.html#plausible-and-insecure"
     },
     {
       "deck": "day1",
       "id": "what-the-scanner-reports",
-      "n": 32,
+      "n": 34,
       "session": 4,
-      "title": "A static scanner reports three findings in the new file, in a few seconds",
-      "text": "Scanning the code A static scanner reports three findings in the new file, in a few seconds Rule Severity What Bandit says Here B602 high a subprocess call with shell=True the command contains the caller's label B105 low a possible hard-coded password the archive token B404 low the subprocess module is imported goes away with the first Run with uv run bandit -r src -q. Silence means nothing was found The tool gives a shape and a line. Whether it is a problem here is your reading",
+      "title": "A static scanner reads code without running it and reports known bad shapes",
+      "text": "Scanning the code A static scanner reads code without running it and reports known bad shapes Rule Severity What Bandit says Here B602 high a subprocess call with shell=True the command contains the caller's label B105 low a possible hard-coded password the archive token B404 low the subprocess module is imported goes away with the first uv run bandit -r src -q: three findings in seconds; silence means none found The tool gives a shape and a line. Whether it is a problem here is your reading",
       "href": "../slides/day1.html#what-the-scanner-reports"
     },
     {
       "deck": "day1",
       "id": "from-request-to-shell",
-      "n": 33,
+      "n": 35,
       "session": 4,
       "title": "Follow the label: from a request body to a shell",
-      "text": "Reading finding B602 Follow the label: from a request body to a shell 1 · Request {\"label\": \"x; rm -rf . #\"} to the archive route → 2 · Route takes the label from the body, unchecked → 3 · Shell gzip -kf archives/x; rm -rf . #.csv The fix removes the shell. gzip.compress from the standard library writes the same file. Nothing is left to inject into. And narrows the input: letters, digits, hyphen and underscore only.",
+      "text": "Reading finding B602 Follow the label: from a request body to a shell 1 · Request {\"label\": \"x; rm -rf . #\"} to the archive route → 2 · Route takes the label from the body, unchecked → 3 · Shell gzip -kf archives/x; rm -rf . #.csv A caller's text run as a command: command injection. The fix removes the shell: gzip.compress writes the same file, and nothing is left to inject into. And narrows the input: letters, digits, hyphen and underscore only.",
       "href": "../slides/day1.html#from-request-to-shell"
     },
     {
       "deck": "day1",
       "id": "audit-the-dependencies",
-      "n": 34,
+      "n": 36,
       "session": 4,
-      "title": "The dependency audit compares your pinned versions with public advisories",
-      "text": "Auditing dependencies The dependency audit compares your pinned versions with public advisories run uv run pip-audit -r requirements.txt found jinja2 3.1.2: five known vulnerabilities fix versions the highest one named is 3.1.6 you pin 3.1.6 in both dependency files, then uv lock run again No known vulnerabilities found Nobody wrote a bug here. The version aged: audit on every change and on a schedule Pin in every dependency file, then let the tool rewrite the lock file An agent's new package may be unneeded, old or invented: check it first Read the licence too, with pip-licenses",
+      "title": "A dependency audit compares the versions you install with public advisories",
+      "text": "Auditing dependencies A dependency audit compares the versions you install with public advisories Recap. To pin a dependency fixes its version; the lock file records the exact version of every package installed. run uv run pip-audit -r requirements.txt found jinja2 3.1.2: five known vulnerabilities fix versions the highest one named is 3.1.6 you pin 3.1.6 in both dependency files, then uv lock run again No known vulnerabilities found Nobody wrote a bug: the version aged. Audit every change, and on a schedule Pin in every dependency file; let the tool rewrite the lock file Read the licence too, with pip-licenses An agent's new package may be unneeded, old or invented: check it first",
       "href": "../slides/day1.html#audit-the-dependencies"
     },
     {
       "deck": "day1",
       "id": "a-committed-secret",
-      "n": 35,
+      "n": 37,
       "session": 4,
-      "title": "A committed secret is compromised: the fix is at the service, not in the file",
-      "text": "Secrets in the history A committed secret is compromised: the fix is at the service, not in the file 1 · Committed in a commit, and in every clone of it → 2 · Removed a new commit deletes the line. The old commit still shows it → 3 · Replaced a new token at the archive service; the old one revoked → 4 · Kept out read from the environment; the name in .env.example What a fix does not undo. Step 2 changes the file. Only step 3 changes who can use the token.",
+      "title": "Once the line is deleted, who can still use the token?",
+      "text": "Secrets in the history Once the line is deleted, who can still use the token? 1 · Committed in a commit → 2 · Removed a new commit deletes the line; the old one still shows it → 3 · Replaced a new token at the service; the old one revoked (it stops working) → 4 · Kept out read from the environment; the name in .env.example A committed secret is compromised , in every clone of it. Step 2 changes the file. Only step 3 changes who can use the token.",
       "href": "../slides/day1.html#a-committed-secret"
     },
     {
       "deck": "day1",
       "id": "what-scanners-miss",
-      "n": 36,
+      "n": 38,
       "session": 4,
       "title": "A clean scan means no known bad shape was found, and nothing more",
-      "text": "The limits of scanning A clean scan means no known bad shape was found, and nothing more On the booking service today Scanner Audit Reader Shell command with the caller's label (lab 1.4) found found ARCHIVE_TOKEN in the code (lab 1.4) found found SMS_API_KEY in the code (pr/2) missed found Old requests, old jinja2 found hard to see Phone numbers in the audit trail (pr/2) missed found Government refund lost (pr/3) missed found Layers. Each check is cheap for what it sees and blind to the rest.",
+      "text": "The limits of scanning A clean scan means no known bad shape was found, and nothing more On the booking service today Scanner Audit Reader Shell command with the caller's label found found ARCHIVE_TOKEN in the code found found SMS_API_KEY in the code (pr/2) missed found Old requests, old jinja2 found hard to see Phone numbers in the audit trail (pr/2) missed found Government refund lost (pr/3) missed found Layers. Each check is cheap for what it sees and blind to the rest.",
       "href": "../slides/day1.html#what-scanners-miss"
     },
     {
       "deck": "day1",
       "id": "check-secret-fix",
-      "n": 37,
+      "n": 39,
       "session": 4,
       "title": "Is this finding closed?",
       "text": "Checkpoint Is this finding closed? A scan found an API token in archive.py. The developer moved it to an environment variable; the scan is now clean and the tests pass. The repository has been on the team's server for a week. What is still open? Nothing: the scanner no longer reports it The token must be replaced at the service and the old one revoked The history must be rewritten so the old commit disappears A rule in AGENTS.md against writing tokens in code",
@@ -345,7 +363,7 @@
     {
       "deck": "day1",
       "id": "lab-1-4",
-      "n": 38,
+      "n": 40,
       "session": 4,
       "title": "Scan, audit and fix a vulnerable change",
       "text": "Lab 1.4 · 25 min Scan, audit and fix a vulnerable change Scan the changes and dependencies, find the seeded vulnerability and secret, and fix both. Open the lab Scan the code; read each finding 6 min Audit the dependencies and their licences 4 min Fix the shell call and the token 8 min Update the dependency and the lock file 4 min Write the findings; check 3 min ✱ Stretch: Show that the token is still in the history, and write what must happen to it",
@@ -354,19 +372,19 @@
     {
       "deck": "day1",
       "id": "wrap-up",
-      "n": 39,
+      "n": 41,
       "session": 4,
       "title": "Three things to keep",
-      "text": "Day 1 · wrap-up Three things to keep Read it yourself Trace, predict, read the assertion, read the diff. Merging is reading. Your tests, first, out of reach Acceptance tests from the specification, committed and protected before the agent starts. Review by what it touches A tier, a checklist, a decision with reasons. Scanners see shapes; a reader sees the service.",
+      "text": "Day 1 · wrap-up Three things to keep Read it yourself Trace, predict, read the assertion, read the diff. Merging is reading. Your tests, first, out of reach Acceptance tests from the specification, committed and protected first. Review by what it touches A tier, a checklist, a decision with reasons. Scanners see shapes; a reader sees the service.",
       "href": "../slides/day1.html#wrap-up"
     },
     {
       "deck": "day1",
       "id": "next",
-      "n": 40,
+      "n": 42,
       "session": 4,
       "title": "Day 2: Contracts, deadlines and retries",
-      "text": "Next Day 2: Contracts, deadlines and retries Tomorrow the booking assistant calls a model that fails on purpose. You give it a contract callers can rely on, check every answer before it is written, and stop a retry storm.",
+      "text": "Tomorrow Day 2: Contracts, deadlines and retries Tomorrow the booking assistant calls a model that fails on purpose: it needs a contract callers rely on, answers checked before they are written, and repeated calls that do not pile up.",
       "href": "../slides/day1.html#next"
     },
     {
@@ -384,7 +402,7 @@
       "n": 2,
       "session": 0,
       "title": "What should the reviewer decide?",
-      "text": "Review of Day 1 What should the reviewer decide? An agent's pull request changes the late-cancellation rule and edits an existing test from 24 to 48 hours of notice. Tests and scan are green. What should the reviewer decide? Merge: the gate is green Rerun the pipeline to rule out a flaky pass Revise, high tier: the contract moved and needs the product owner Revise, low tier: one rule and one test changed",
+      "text": "Review of Day 1 What should the reviewer decide? An agent's pull request changes the refund rule for short notice and edits an existing test from 24 to 48 hours of notice. Tests and scan are green. What should the reviewer decide? Merge: every check is green Rerun the checks to rule out a pass by chance Revise, high tier: the contract moved and needs the product owner Revise, low tier: one rule and one test changed",
       "href": "../slides/day2.html#review-day-1"
     },
     {
@@ -393,7 +411,7 @@
       "n": 3,
       "session": 0,
       "title": "The booking assistant turns a request in people's words into a draft booking",
-      "text": "Today The booking assistant turns a request in people's words into a draft booking Callers the citizen portal and the staff app → The booking assistant an HTTP service with a SQLite store → Hosted model reads Arabic or English requests A stand-in model On your laptop, no key, the same answer every time, a real model's mistakes on a fixed share. Faults on purpose Slow, down, rate-limited, changed. tools/measure.py measures before and after.",
+      "text": "The service of Days 2 and 3 The booking assistant turns a request in people's words into a draft booking Callers the citizen portal and the staff app → The booking assistant an HTTP service with a SQLite store → Hosted model reads Arabic or English requests The stand-in again Fixed answers, and a real model's mistakes on a fixed share. Faults on purpose Slow, down, limited, changed. tools/measure.py measures before and after. Recap. Its model client already has a timeout and a retry: a failed call that may pass is sent again.",
       "href": "../slides/day2.html#meet-booking-assistant"
     },
     {
@@ -411,7 +429,7 @@
       "n": 5,
       "session": 1,
       "title": "HTTP contracts and status semantics",
-      "text": "Session 1 HTTP contracts and status semantics Map each failure to a status that tells the caller to fix the request or try again later Return error bodies with a request id and no stack trace or secret Return the request id and the model and prompt versions with every answer 01",
+      "text": "Session 1 HTTP contracts and status semantics Map each failure to a status that tells the caller to fix the request or try again later Return error bodies with a request id and no stack trace or secret Return the request id and the model and prompt versions with every answer 01 Day 1 Read, test, review and secure Day 2 Contracts, deadlines and retries You are here Day 3 Outages, load… Day 4 Change a live service safely Capstone",
       "href": "../slides/day2.html#s1"
     },
     {
@@ -420,7 +438,7 @@
       "n": 6,
       "session": 1,
       "title": "Callers write code against your status codes, not your intentions",
-      "text": "The contract Callers write code against your status codes, not your intentions Class Means The caller's code does 2xx Done Uses the body 4xx Your request is wrong Shows what to fix; only a 429 is resent unchanged, after a wait 5xx Our side failed Tries later, or reports the request id What goes wrong. A 500 for a bad request invites useless retries; a 400 for an outage makes callers give up.",
+      "text": "The contract Callers write code against your status codes, not your intentions Class Means The caller's code does 2xx Done Uses the body 4xx A client error: your request is wrong Shows what to fix; only a 429 is resent unchanged, after a wait 5xx A server error: our side failed Tries later, or reports the fault What goes wrong. A 500 for a bad request invites useless retries; a 400 for an outage makes callers give up.",
       "href": "../slides/day2.html#callers-branch-on-status"
     },
     {
@@ -428,8 +446,8 @@
       "id": "everything-is-500",
       "n": 7,
       "session": 1,
-      "title": "Today the booking assistant answers 500 to almost everything, with its stack trace",
-      "text": "Lab 2.1, before Today the booking assistant answers 500 to almost everything, with its stack trace Case Status today Body is not JSON 500 and a Python traceback No text 500 and a traceback Text of 2,500 characters (limit 2,000) 201: accepted Unknown draft id 500 and a traceback Model down 500, no Retry-After Model too slow 500 Measured. 0 of 8 contract cases pass; valid answers carry no request id and no versions.",
+      "title": "What the booking assistant answers today, case by case",
+      "text": "The starting point What the booking assistant answers today, case by case Case Status today Body is not JSON 500 and a Python traceback No text 500 and a traceback Text of 2,500 characters (limit 2,000) 201: accepted Unknown draft id 500 and a traceback Model down 500, no Retry-After Model too slow 500 Measured. 0 of 8 contract cases pass; valid answers carry no ids and no versions.",
       "href": "../slides/day2.html#everything-is-500"
     },
     {
@@ -438,7 +456,7 @@
       "n": 8,
       "session": 1,
       "title": "Most 4xx answers say: change the request before you send it again",
-      "text": "Client errors Most 4xx answers say: change the request before you send it again 400 Bad Request The body is not JSON, or not a JSON object. 422 Unprocessable Content Valid JSON that breaks a rule: the text is missing, empty or over 2,000 characters. 404 Not Found No draft with that id. Check early. Refuse a bad request before the model call: it costs nothing and tells the caller exactly what to fix.",
+      "text": "Client errors Most 4xx answers say: change the request before you send it again 400 Bad Request The body is not JSON, or not a JSON object. 422 Unprocessable Content Valid JSON that breaks a rule: the text is missing, empty or over 2,000 characters. 404 Not Found No draft with that id. Check early. Refuse a bad request before the model call: it costs nothing and tells the caller what to fix.",
       "href": "../slides/day2.html#client-errors"
     },
     {
@@ -446,8 +464,8 @@
       "id": "server-faults",
       "n": 9,
       "session": 1,
-      "title": "A 5xx says our side failed; only two of them say wait and try again",
-      "text": "Server faults A 5xx says our side failed; only two of them say wait and try again Status When the booking assistant answers it Retry? 500 Internal Server Error A bug of ours No: we fix it 502 Bad Gateway The model refused our call (expired key) No: we fix it 503 Service Unavailable The model is down or limits us Yes, after Retry-After 504 Gateway Timeout The model did not answer in time Yes, later",
+      "title": "A 5xx says our side failed: which ones say try again?",
+      "text": "Server errors A 5xx says our side failed: which ones say try again? Recap. A gateway stands between callers and another service and passes each request on, as the booking assistant does for the model. Status When the booking assistant answers it Retry? 500 Internal Server Error A bug of ours No: we fix it 502 Bad Gateway The model refused our call (expired key) No: we fix it 503 Service Unavailable The model is down or limits us Yes, after Retry-After 504 Gateway Timeout The model did not answer in time Yes, later",
       "href": "../slides/day2.html#server-faults"
     },
     {
@@ -474,7 +492,7 @@
       "n": 12,
       "session": 1,
       "title": "An error body says what to do, and nothing about our insides",
-      "text": "What an error body holds An error body says what to do, and nothing about our insides { \"error\": \"text_too_long\", \"message\": \"2500 characters; the limit is 2000\", \"request_id\": \"req-5f2c91a04be3\" } A code for programs, a sentence for people, the request id for support The stack trace goes to the log, under that id Never a trace, a path, SQL or a key in the body",
+      "text": "What an error body holds An error body says what to do, and nothing about our insides { \"error\": \"text_too_long\", \"message\": \"2500 characters; the limit is 2000\", \"request_id\": \"req-5f2c91a04be3\" } A code for programs, a sentence for people, and a request id: one label per request, for support The stack trace goes to the log, under that id Never a trace, a path, SQL or a key in the body",
       "href": "../slides/day2.html#error-bodies"
     },
     {
@@ -510,7 +528,7 @@
       "n": 16,
       "session": 2,
       "title": "Validating model output before it is written",
-      "text": "Session 2 Validating model output before it is written Validate model output against a schema before any write Repair once with the validation errors, then route what still fails to people Record the request, model and prompt versions with every stored row 02",
+      "text": "Session 2 Validating model output before it is written Validate model output against a schema before any write Repair once with the validation errors, then route what still fails to people Record the request, model and prompt versions with every stored row 02 Day 1 Read, test, review and secure Day 2 Contracts, deadlines and retries You are here Day 3 Outages, load… Day 4 Change a live service safely Capstone",
       "href": "../slides/day2.html#s2"
     },
     {
@@ -518,8 +536,8 @@
       "id": "the-write-is-the-boundary",
       "n": 17,
       "session": 2,
-      "title": "AE-203 checked model output for one caller; here the database is the boundary",
-      "text": "Recall, then go further AE-203 checked model output for one caller; here the database is the boundary AE-203, client side A schema for the output, the validation error as a repair prompt, a person as the fallback. AE-204, service side The check guards every write, the rule lives in one place, every row records its versions.",
+      "title": "Check model output before it is written, not after it is read",
+      "text": "Where the check sits Check model output before it is written, not after it is read Recap. A schema lists the fields of a piece of data, the type of each and the values allowed. Checked after it is read Every reader of the table defends itself, and the wrong rows stay stored. Checked before it is written One check guards every write, the rule lives in one place, every row records its versions.",
       "href": "../slides/day2.html#the-write-is-the-boundary"
     },
     {
@@ -527,8 +545,8 @@
       "id": "nine-invalid-rows",
       "n": 18,
       "session": 2,
-      "title": "Today 9 of 120 drafts in the table are invalid, and nothing says so",
-      "text": "Lab 2.2, before Today 9 of 120 drafts in the table are invalid, and nothing says so The model's mistake Drafts Example Date written day first 3 \"06/12/2026\" Attendees in words 4 \"about 5\" Venue not found 2 null And all 120 rows lack the request id and the versions, so nobody can trace them.",
+      "title": "How many of today's 120 drafts fail the schema?",
+      "text": "The table today How many of today's 120 drafts fail the schema? The model's mistake Drafts Example Date written day first 3 \"06/12/2026\" Attendees in words 4 \"about 5\" Venue not found 2 null 9 of 120, and nothing says so. All 120 rows also lack the request id and the versions.",
       "href": "../slides/day2.html#nine-invalid-rows"
     },
     {
@@ -546,7 +564,7 @@
       "n": 20,
       "session": 2,
       "title": "One function decides what may be written",
-      "text": "The schema One function decides what may be written KEYS = (\"venue_id\", \"date\", \"start_hour\", \"hours\", \"attendees\", \"purpose\") def check(draft) -> list[str]: \"\"\"Every problem with the draft; [] when it may be written.\"\"\" Exactly six keys: a missing one and an extra one both fail Types and ranges: hours a whole number, 1 to 12; True is not one A real date, YYYY-MM-DD; venue and purpose from closed lists",
+      "text": "The rule in code One function decides what may be written KEYS = (\"venue_id\", \"date\", \"start_hour\", \"hours\", \"attendees\", \"purpose\") def check(draft) -> list[str]: \"\"\"Every problem with the draft; [] when it may be written.\"\"\" Exactly six keys: a missing one and an extra one both fail Types and ranges: hours a whole number, 1 to 12; True is not one A real date, YYYY-MM-DD; venue and purpose from closed lists",
       "href": "../slides/day2.html#schema-in-one-place"
     },
     {
@@ -563,8 +581,8 @@
       "id": "one-repair-pays",
       "n": 22,
       "session": 2,
-      "title": "One repair recovers 7 of 9; the other 2 go to people",
-      "text": "Lab 2.2, after One repair recovers 7 of 9; the other 2 go to people 0 invalid drafts written 2 in the review queue 129 model calls for 120 requests Cost. 9 repair calls, 7.5% more calls. Both missing venues stay missing: some mistakes a model repeats when told.",
+      "title": "What does one repair call recover?",
+      "text": "Measured with one repair What does one repair call recover? 0 invalid drafts written 129 model calls for 120 requests 2 go to people Cost. 9 repair calls, 7.5% more. 7 of 9 recovered; both missing venues stay missing: a model repeats some mistakes.",
       "href": "../slides/day2.html#one-repair-pays"
     },
     {
@@ -618,7 +636,7 @@
       "n": 28,
       "session": 3,
       "title": "Deadlines, timeouts and cancellation",
-      "text": "Session 3 Deadlines, timeouts and cancellation Set each call's timeout from the time left before the caller's deadline Pass the deadline to the next service in a header Stop work and writes that the caller can no longer use 03",
+      "text": "Session 3 Deadlines, timeouts and cancellation Set each call's timeout from the time left before the caller's deadline Pass the deadline to the next service in a header Stop work and writes that the caller can no longer use 03 Day 1 Read, test, review and secure Day 2 Contracts, deadlines and retries You are here Day 3 Outages, load… Day 4 Change a live service safely Capstone",
       "href": "../slides/day2.html#s3"
     },
     {
@@ -635,8 +653,8 @@
       "id": "chain-outlives-caller",
       "n": 30,
       "session": 3,
-      "title": "The portal gave up at 800 ms; the booking assistant wrote the draft at about 1,650 ms",
-      "text": "Lab 2.3, one slow request The portal gave up at 800 ms; the booking assistant wrote the draft at about 1,650 ms 0 ms the portal sends the request, and waits 800 ms 0 ms the booking assistant calls the model with its own 5-second timeout 800 ms the portal gives up and shows \"try again\" 1,650 ms the model answers; the booking assistant writes a draft after nobody receives it",
+      "title": "Follow one slow request through the chain",
+      "text": "One slow request Follow one slow request through the chain 0 ms the portal sends the request, and waits 800 ms 0 ms the booking assistant calls the model with its own 5-second timeout 800 ms the portal gives up and shows \"try again\" 1,650 ms the model answers; the booking assistant writes a draft after nobody receives it",
       "href": "../slides/day2.html#chain-outlives-caller"
     },
     {
@@ -645,7 +663,7 @@
       "n": 31,
       "session": 3,
       "title": "Work after the caller has gone is paid for and wasted",
-      "text": "Lab 2.3, before Work after the caller has gone is paid for and wasted 6 of 24 callers got nothing in time 6 drafts no caller received ~5.5 s of model time after give-up Under load this is how an overload feeds itself: capacity goes to requests that can no longer succeed.",
+      "text": "The cost Work after the caller has gone is paid for and wasted 6 of 24 callers got nothing in time 6 drafts no caller received ~5.5 s of model time after give-up Under load this is how an overload feeds itself: capacity goes to requests that can no longer succeed.",
       "href": "../slides/day2.html#orphan-work"
     },
     {
@@ -654,7 +672,7 @@
       "n": 32,
       "session": 3,
       "title": "Pass the time left to the next hop, not your own timeout",
-      "text": "Deadline propagation Pass the time left to the next hop, not your own timeout Portal X-Deadline-Ms: 800 → Booking assistant 790 left, keeps 100 to answer → Model X-Deadline-Ms: 690, stops at 690 Send a duration, not a clock time: two machines' clocks differ Each hop turns it into a moment on its own clock when the request arrives",
+      "text": "Across hops Pass the time left to the next hop, not your own timeout Portal X-Deadline-Ms: 800 → Booking assistant 790 left, keeps 100 to answer → Model X-Deadline-Ms: 690, stops at 690 This is deadline propagation. Send a duration, not a clock time: two machines' clocks differ Each hop turns it into a moment on its own clock when the request arrives",
       "href": "../slides/day2.html#pass-the-deadline-down"
     },
     {
@@ -681,7 +699,7 @@
       "n": 35,
       "session": 3,
       "title": "Check the deadline again before you write",
-      "text": "Cancellation Check the deadline again before you write Too little time left to write and reply: write nothing, answer 504 The model stops at the deadline it was given: cancellation travels down with the header A Python thread cannot be killed from outside; each hop stops itself",
+      "text": "Before the write Check the deadline again before you write Too little time left to write and reply: write nothing, answer 504 The model stops at the deadline it was given: cancellation, stopping work nobody will receive, travels down with the header A Python thread cannot be killed from outside; each hop stops itself",
       "href": "../slides/day2.html#no-write-after-deadline"
     },
     {
@@ -689,8 +707,8 @@
       "id": "deadline-after",
       "n": 36,
       "session": 3,
-      "title": "The same 24 requests: fast 504s instead of silence, and nothing orphaned",
-      "text": "Lab 2.3, after The same 24 requests: fast 504s instead of silence, and nothing orphaned Measure Before After Answered 201 18 18 Nothing in time / 504 6 / 0 0 / 6 Drafts no caller received 6 0 Model time after give-up ~5.5 s 0",
+      "title": "The same 24 requests, with the deadline passed down",
+      "text": "Measured again The same 24 requests, with the deadline passed down Measure Before After Answered 201 18 18 Nothing in time / 504 6 / 0 0 / 6 Drafts no caller received 6 0 Model time after give-up ~5.5 s 0",
       "href": "../slides/day2.html#deadline-after"
     },
     {
@@ -717,7 +735,7 @@
       "n": 39,
       "session": 4,
       "title": "Retries, backoff and retry budgets",
-      "text": "Session 4 Retries, backoff and retry budgets Retry only failures that may pass on a later attempt Spread retries with exponential backoff and jitter Cap retries with a budget and calculate the load they add 04",
+      "text": "Session 4 Retries, backoff and retry budgets Retry only failures that may pass on a later attempt Spread retries with exponential backoff and jitter Cap retries with a budget and calculate the load they add 04 Day 1 Read, test, review and secure Day 2 Contracts, deadlines and retries You are here Day 3 Outages, load… Day 4 Change a live service safely Capstone",
       "href": "../slides/day2.html#s4"
     },
     {
@@ -725,8 +743,8 @@
       "id": "retries-multiply",
       "n": 40,
       "session": 4,
-      "title": "Three layers of 4 attempts make 64 model calls per request",
-      "text": "Lab 2.4, before Three layers of 4 attempts make 64 model calls per request Portal 4 attempts → Booking assistant 4 attempts each → Client 4 attempts each → Model 4 × 4 × 4 = 64 Measured. In an outage, 20 requests became 1,280 model calls: 64 times the load, at the moment the model is weakest.",
+      "title": "Every layer makes 4 attempts: how many model calls per request?",
+      "text": "Many careful layers Every layer makes 4 attempts: how many model calls per request? Recap. Retry only what may pass next time, and wait longer after each failure: exponential backoff doubles the wait. Portal 4 attempts → Booking assistant 4 attempts each → Client 4 attempts each → Model 4 × 4 × 4 = 64 Measured. In an outage, 20 requests became 1,280 model calls: 64 times the load, when the model is weakest. A retry storm: retries pile onto a failing service and keep it down.",
       "href": "../slides/day2.html#retries-multiply"
     },
     {
@@ -734,8 +752,8 @@
       "id": "retry-what-may-pass",
       "n": 41,
       "session": 4,
-      "title": "Retry what may pass next time; never what the model rejected",
-      "text": "Which failures Retry what may pass next time; never what the model rejected Failure Retry? 429, 500, 502, 503 from the model Yes, after Retry-After or a backoff 504, a timeout, a dropped connection Yes, if the deadline leaves room 400, 401, 404, 422 No: the same request gets the same answer Measured. 10 rejected requests cost 640 calls before the fix, 10 after.",
+      "title": "Which of today's failures may pass next time?",
+      "text": "The rule, applied Which of today's failures may pass next time? Failure Retry? 429, 500, 502, 503 from the model Yes, after Retry-After or a backoff 504, a timeout, a dropped connection Yes, if the deadline leaves room 400, 401, 404, 422 No: the same request gets the same answer Measured. 10 rejected requests cost 640 calls before the fix, 10 after.",
       "href": "../slides/day2.html#retry-what-may-pass"
     },
     {
@@ -744,7 +762,7 @@
       "n": 42,
       "session": 4,
       "title": "Retry a write only when a repeat is harmless",
-      "text": "Before retrying a write Retry a write only when a repeat is harmless The danger A POST timed out. It may have succeeded. Sending it again may create a second draft. The precondition Reads are safe to repeat. A write is safe when the server recognises the repeat: an idempotency key, which Day 3 adds.",
+      "text": "Before retrying a write Retry a write only when a repeat is harmless The danger A POST timed out. It may have succeeded. Sending it again may create a second draft. The precondition An idempotent request changes nothing more when repeated. Reads are idempotent. A create is idempotent only when the server recognises the repeat, as Day 3 adds.",
       "href": "../slides/day2.html#safe-to-repeat"
     },
     {
@@ -752,8 +770,8 @@
       "id": "backoff-and-jitter",
       "n": 43,
       "session": 4,
-      "title": "Exponential backoff spaces retries; jitter spreads them apart",
-      "text": "When to retry Exponential backoff spaces retries; jitter spreads them apart wait = min(cap, base * 2 ** (retry - 1)) # 100, 200, 400 ms ... cap 2 s sleep(random.uniform(0, wait)) No jitter: retries in the busiest 10 ms 100 Full jitter 18",
+      "title": "Backoff spaces retries; jitter, a random share of each wait, spreads them apart",
+      "text": "When to retry Backoff spaces retries; jitter, a random share of each wait, spreads them apart wait = min(cap, base * 2 ** (retry - 1)) # 100, 200, 400 ms ... cap 2 s sleep(random.uniform(0, wait)) No jitter: retries in the busiest 10 ms 100 Full jitter 18",
       "href": "../slides/day2.html#backoff-and-jitter"
     },
     {
@@ -824,8 +842,8 @@
       "id": "next",
       "n": 51,
       "session": 4,
-      "title": "Day 3: outages, load and configuration",
-      "text": "Next Day 3: outages, load and configuration Tomorrow the model is down for minutes, not seconds, and requests wait in a durable queue. Then a rate limit, a cache, a gateway that holds back a stream, and a key rotated while the service runs.",
+      "title": "Day 3: Outages, load and configuration",
+      "text": "Tomorrow Day 3: Outages, load and configuration Tomorrow the model is down for minutes, not seconds, and requests must wait somewhere safe. Then limits on how often you may call, answers worth keeping, answers sent in pieces, and a key replaced while the service runs.",
       "href": "../slides/day2.html#next"
     },
     {
@@ -852,7 +870,7 @@
       "n": 3,
       "session": 0,
       "title": "Four pressures on a working service, one mechanism each",
-      "text": "Today Four pressures on a working service, one mechanism each Outage keep the work in a durable queue → Limits batch, pace and reuse connections → Repeats cache by input; stream without delay → Change settings and keys read while running Every lab measures twice. tools/measure.py runs the same faults before and after your change.",
+      "text": "The day at a glance Four pressures on a working service, one mechanism each Outage keep the work until the model returns → Limits group, pace and reuse connections → Repeats reuse answers; send long ones in pieces → Change settings and keys read while running Every lab measures twice. tools/measure.py runs the same faults before and after your change.",
       "href": "../slides/day3.html#four-pressures"
     },
     {
@@ -870,7 +888,7 @@
       "n": 5,
       "session": 1,
       "title": "Queues and asynchronous jobs",
-      "text": "Session 1 Queues and asynchronous jobs Accept work into a durable queue and answer 202 with a job id Make the worker safe to run twice for the same job Move jobs that keep failing to a dead-letter state that people can see 01",
+      "text": "Session 1 Queues and asynchronous jobs Accept work into a durable queue and answer 202 with a job id Make the worker safe to run twice for the same job Move jobs that keep failing to a dead-letter state that people can see 01 Day 1 Read, test, review and secure Day 2 Contracts, deadlines… Day 3 Outages, load and configuration You are here Day 4 Change a live service safely Capstone",
       "href": "../slides/day3.html#s1"
     },
     {
@@ -879,7 +897,7 @@
       "n": 6,
       "session": 1,
       "title": "When the model is down, a call that waits can only fail",
-      "text": "A dependency outage When the model is down, a call that waits can only fail Day 2 made the failure honest: 503 with Retry-After The resident still has to come back and type the request again Most booking requests can wait minutes. None should be lost Change the promise Not \"here is your draft\", but \"we have your request, and it will be read\".",
+      "text": "A dependency outage When the model is down, a call that waits can only fail Day 2 made the failure honest: 503 with Retry-After The resident still has to come back and type the request again Most booking requests can wait minutes. None should be lost Change the promise Not \"here is your draft\", but \"we have your request, and it will be read\": an asynchronous job, done after the answer.",
       "href": "../slides/day3.html#when-the-model-is-down"
     },
     {
@@ -887,8 +905,8 @@
       "id": "accept-now-work-later",
       "n": 7,
       "session": 1,
-      "title": "Answer 202 with a job id, and let a worker do the work",
-      "text": "Asynchronous jobs Answer 202 with a job id, and let a worker do the work POST /v1/jobs Idempotency-Key: R-0412 {\"text\": \"Book V-07 on 2026-11-03 ...\", \"customer\": \"C-0412\"} HTTP/1.1 202 Accepted Location: /v1/jobs/J-0007 {\"job_id\": \"J-0007\", \"status\": \"queued\"} 202 means accepted, not done The caller polls GET /v1/jobs/J-0007 Status: queued, done or dead",
+      "title": "Answer 202 with a job id, and let a worker, a background process, do the work",
+      "text": "Asynchronous jobs Answer 202 with a job id, and let a worker, a background process, do the work POST /v1/jobs Idempotency-Key: R-0412 {\"text\": \"Book V-07 on 2026-11-03 ...\", \"customer\": \"C-0412\"} HTTP/1.1 202 Accepted Location: /v1/jobs/J-0007 {\"job_id\": \"J-0007\", \"status\": \"queued\"} 202 means accepted, not done The caller polls, asking again and again: GET /v1/jobs/J-0007 Status: queued, done or dead",
       "href": "../slides/day3.html#accept-now-work-later"
     },
     {
@@ -896,8 +914,8 @@
       "id": "memory-is-not-a-queue",
       "n": 8,
       "session": 1,
-      "title": "A queue in memory forgets everything when the worker restarts",
-      "text": "Lab 3.1, measured A queue in memory forgets everything when the worker restarts 30 jobs, an outage, a restart In memory Table with a key Duplicate drafts (3 resends) 3 0 Lost of 25, after the restart 25 0 Dead-letter jobs 0 1 A 202 is a promise. A dictionary in one process cannot keep it.",
+      "title": "Where should waiting jobs live: in memory, or in a table?",
+      "text": "Measured Where should waiting jobs live: in memory, or in a table? 30 jobs, an outage, a restart In memory Table with a key Duplicate drafts (3 resends) 3 0 Lost of 25, after the restart 25 0 Jobs given up for good 0 1 A 202 is a promise. A dictionary in one process cannot keep it.",
       "href": "../slides/day3.html#memory-is-not-a-queue"
     },
     {
@@ -905,8 +923,8 @@
       "id": "a-job-is-a-row",
       "n": 9,
       "session": 1,
-      "title": "A job is a row with a status, written before you answer 202",
-      "text": "The durable queue A job is a row with a status, written before you answer 202 queued next_at says when it is due → done with the id of its draft → dead with its last error A failure adds one to attempts and moves next_at later Any worker, after any restart, takes the rows that are due",
+      "title": "A durable queue keeps each job as a row, written before the 202",
+      "text": "Keeping the work A durable queue keeps each job as a row, written before the 202 queued next_at says when it is due → done with the id of its draft → dead with its last error A failure adds one to attempts and moves next_at later Any worker, after any restart, takes the rows that are due",
       "href": "../slides/day3.html#a-job-is-a-row"
     },
     {
@@ -914,8 +932,8 @@
       "id": "the-portal-sends-it-twice",
       "n": 10,
       "session": 1,
-      "title": "The portal will send the same request twice; the key makes it one job",
-      "text": "Idempotency keys The portal will send the same request twice; the key makes it one job The portal times out and sends again. Its first post may have arrived The Idempotency-Key names the request, not the attempt A key seen before returns the first job's id: no second job Without it Lab 3.1: 8 posts for 5 requests made 8 drafts. Staff see one booking request twice.",
+      "title": "The portal will send the same request twice; a key makes it one job",
+      "text": "One request, many posts The portal will send the same request twice; a key makes it one job The portal times out and sends again. Its first post may have arrived An idempotency key, in the Idempotency-Key header, names the request, not the attempt A key seen before returns the first job's id: no second job Without it Lab 3.1: 8 posts for 5 requests made 8 drafts. Staff see one booking request twice.",
       "href": "../slides/day3.html#the-portal-sends-it-twice"
     },
     {
@@ -923,8 +941,8 @@
       "id": "at-least-once",
       "n": 11,
       "session": 1,
-      "title": "A queue delivers at least once, so the work must be safe to repeat",
-      "text": "Workers fail too A queue delivers at least once, so the work must be safe to repeat run job J-0031 calls the model write draft saved crash before the job is marked done restart J-0031 is still queued, and runs again Make the second run harmless. Key the draft on the job id: a repeat replaces it or skips.",
+      "title": "Follow job J-0031 through the worker",
+      "text": "Workers fail too Follow job J-0031 through the worker run job J-0031 calls the model write draft saved crash before the job is marked done restart J-0031 is still queued, and runs again Make the second run harmless. A queue delivers at least once: a job may run twice. Key the draft on the job id: a repeat replaces it or skips.",
       "href": "../slides/day3.html#at-least-once"
     },
     {
@@ -941,8 +959,8 @@
       "id": "dead-letter",
       "n": 13,
       "session": 1,
-      "title": "Some jobs will never succeed: stop, and show them to people",
-      "text": "Dead-letter state Some jobs will never succeed: stop, and show them to people Dead at once The model refused the request (a 4xx). Lab 3.1: the blank request. Dead after N attempts The fifth failure in a row. Dead is a list, not a bin. Staff can see it, an alert counts it, and a named role empties it.",
+      "title": "A job that will never succeed becomes a dead letter: stop, and show it to people",
+      "text": "Jobs that never succeed A job that will never succeed becomes a dead letter: stop, and show it to people Dead at once The model refused the request (a 4xx). Lab 3.1: the blank request. Dead after N attempts The fifth failure in a row. Dead letters are a list, not a bin. Staff can see it, an alert counts it, and a named role empties it.",
       "href": "../slides/day3.html#dead-letter"
     },
     {
@@ -969,7 +987,7 @@
       "n": 16,
       "session": 2,
       "title": "Batch endpoints, rate limits and connection pools",
-      "text": "Session 2 Batch endpoints, rate limits and connection pools Choose between single calls and a batch endpoint from the limits and the deadline Pace calls to stay under a provider's rate limit Reuse connections and count what each new connection costs 02",
+      "text": "Session 2 Batch endpoints, rate limits and connection pools Choose between single calls and a batch endpoint from the limits and the deadline Pace calls to stay under a provider's rate limit Reuse connections and count what each new connection costs 02 Day 1 Read, test, review and secure Day 2 Contracts, deadlines… Day 3 Outages, load and configuration You are here Day 4 Change a live service safely Capstone",
       "href": "../slides/day3.html#s2"
     },
     {
@@ -978,7 +996,7 @@
       "n": 17,
       "session": 2,
       "title": "The nightly re-check must finish; nobody waits for it",
-      "text": "A batch job The nightly re-check must finish; nobody waits for it Each night: ask the model again about 100 stored requests The staff read the results in the morning The same key serves the daytime service The provider's limits 20 requests per second per key. A batch endpoint: up to 50 texts per request.",
+      "text": "Work nobody waits for The nightly re-check must finish; nobody waits for it Each night: ask the model again about 100 stored requests The staff read the results in the morning The same key serves the daytime service The provider's limits A rate limit caps the requests one key may send: here 20 a second. A batch endpoint takes many texts in one request: up to 50.",
       "href": "../slides/day3.html#the-nightly-recheck"
     },
     {
@@ -987,7 +1005,7 @@
       "n": 18,
       "session": 2,
       "title": "Past the limit, the provider answers 429 and says when to come back",
-      "text": "Rate limits Past the limit, the provider answers 429 and says when to come back HTTP/1.1 429 Too Many Requests Retry-After: 1 {\"error\": {\"type\": \"rate_limit\", ...}} Lab 3.2: 8 threads, one call per text 19 to 40 of 100 refused, by laptop speed Those texts get no answer Retrying a 429 at once adds load exactly when the limit is reached.",
+      "text": "Past the limit Past the limit, the provider answers 429 and says when to come back HTTP/1.1 429 Too Many Requests Retry-After: 1 {\"error\": {\"type\": \"rate_limit\", ...}} Lab 3.2: 8 threads, one call per text 19 to 40 of 100 refused, by laptop speed Those texts get no answer Retrying a 429 at once adds load exactly when the limit is reached.",
       "href": "../slides/day3.html#a-limit-answers-429"
     },
     {
@@ -1014,7 +1032,7 @@
       "n": 21,
       "session": 2,
       "title": "Every new connection pays for handshakes before the first byte",
-      "text": "Connection setup Every new connection pays for handshakes before the first byte TCP one round trip → TLS one or two more → Request at last The stand-in charges 30 ms per new connection Lab 3.2: 100 connections, 3.0 s of setup for 100 calls",
+      "text": "Connection setup Every new connection pays for handshakes before the first byte TCP one round trip → TLS one or two more → Request at last The stand-in charges 30 ms per new connection Lab 3.2: 100 connections, 3.0 s of setup for 100 calls Keep-alive holds a connection open for the next request, so setup is paid once",
       "href": "../slides/day3.html#a-new-connection-costs"
     },
     {
@@ -1022,8 +1040,8 @@
       "id": "keep-alive-made-it-worse",
       "n": 22,
       "session": 2,
-      "title": "Keep-alive alone made the refusals worse; batches and pacing fixed both",
-      "text": "Lab 3.2, measured Keep-alive alone made the refusals worse; batches and pacing fixed both 100 texts One per text + keep-alive Batches, paced Requests 100 100 2 Connections 100 8 1 Refused (429) 19 to 40 about 80 0 Seconds 3 to 4.7 0.4 to 1.6 0.4",
+      "title": "Three ways to send 100 texts: what happens to the refusals?",
+      "text": "Measured three ways Three ways to send 100 texts: what happens to the refusals? 100 texts One per text + keep-alive Batches, paced Requests 100 100 2 Connections 100 8 1 Refused (429) 19 to 40 about 80 0 Seconds 3 to 4.7 0.4 to 1.6 0.4",
       "href": "../slides/day3.html#keep-alive-made-it-worse"
     },
     {
@@ -1032,7 +1050,7 @@
       "n": 23,
       "session": 2,
       "title": "Send at a steady rate under the limit, not as fast as you can",
-      "text": "Pacing Send at a steady rate under the limit, not as fast as you can gap = 1 / PER_SECOND # 10 per second: 0.1 s for chunk in chunks(texts, 50): began = time.monotonic() send(chunk) time.sleep(max(0, gap - (time.monotonic() - began))) On a 429 anyway: wait Retry-After, then go on at the same pace.",
+      "text": "A steady rate Send at a steady rate under the limit, not as fast as you can gap = 1 / PER_SECOND # 10 per second: 0.1 s for chunk in chunks(texts, 50): began = time.monotonic() send(chunk) time.sleep(max(0, gap - (time.monotonic() - began))) On a 429 anyway: wait Retry-After, then go on at the same pace.",
       "href": "../slides/day3.html#pace-under-the-limit"
     },
     {
@@ -1040,8 +1058,8 @@
       "id": "pools-for-the-service",
       "n": 24,
       "session": 2,
-      "title": "One client per process, with a small pool of kept-alive connections",
-      "text": "The daytime service One client per process, with a small pool of kept-alive connections Never create a client per request: each one opens new connections A pool with a maximum size caps how many calls run at once Close idle connections before the provider does",
+      "title": "One client per process, with a connection pool: a few kept-alive connections it reuses",
+      "text": "The daytime service One client per process, with a connection pool: a few kept-alive connections it reuses Never create a client per request: each one opens new connections A pool with a maximum size caps how many calls run at once Close idle connections before the provider does",
       "href": "../slides/day3.html#pools-for-the-service"
     },
     {
@@ -1068,7 +1086,7 @@
       "n": 27,
       "session": 3,
       "title": "Caching by input, and streaming through a gateway",
-      "text": "Session 3 Caching by input, and streaming through a gateway Key a response cache on the normalised input and the model and prompt versions Decide what may be cached and for how long Find and switch off the buffering that delays a stream 03",
+      "text": "Session 3 Caching by input, and streaming through a gateway Key a response cache on the normalised input and the model and prompt versions Decide what may be cached and for how long Find and switch off the buffering that delays a stream 03 Day 1 Read, test, review and secure Day 2 Contracts, deadlines… Day 3 Outages, load and configuration You are here Day 4 Change a live service safely Capstone",
       "href": "../slides/day3.html#s3"
     },
     {
@@ -1077,7 +1095,7 @@
       "n": 28,
       "session": 3,
       "title": "A third of the requests repeat, in another case or spacing",
-      "text": "Repeated requests A third of the requests repeat, in another case or spacing Book V-07 on 2026-11-03 for 2 hours, 9 people. book v-07 on 2026-11-03 for 2 hours, 9 people. Lab 3.3: 120 requests need only 92 model calls Each model call costs money and about a second",
+      "text": "Repeated requests A third of the requests repeat, in another case or spacing Book V-07 on 2026-11-03 for 2 hours, 9 people. book v-07 on 2026-11-03 for 2 hours, 9 people. Lab 3.3: 120 requests need only 92 model calls Each model call costs money and about a second A cache keeps answers and serves one again when its request repeats: a hit. A request it has not seen is a miss.",
       "href": "../slides/day3.html#the-same-request-twice"
     },
     {
@@ -1085,8 +1103,8 @@
       "id": "the-key-is-the-design",
       "n": 29,
       "session": 3,
-      "title": "The key decides what counts as \"the same request\"",
-      "text": "Caching by input The key decides what counts as \"the same request\" key = SHA-256( normalise(text) + model version + prompt version ) Normalised text Repeats are found. Versions A new model or prompt is a clean miss. A hash Fixed length; no request text in the key store.",
+      "title": "The cache key, computed from each request, decides what counts as \"the same request\"",
+      "text": "Caching by input The cache key, computed from each request, decides what counts as \"the same request\" key = SHA-256( normalise(text) + model version + prompt version ) Normalised text Repeats are found. Versions A new model or prompt is a clean miss. A hash Fixed length; no request text in the key store.",
       "href": "../slides/day3.html#the-key-is-the-design"
     },
     {
@@ -1094,8 +1112,8 @@
       "id": "three-keys-measured",
       "n": 30,
       "session": 3,
-      "title": "The key with the most hits served 20 answers of the old model",
-      "text": "Lab 3.3, measured The key with the most hits served 20 answers of the old model 120 requests; model changed at 60 Calls Hits Old-version answers No cache 120 0 0 Raw text 88 32 15 Normalised text 78 42 20 Normalised text and versions 92 28 0",
+      "title": "Which key gets the most hits, and at what cost?",
+      "text": "Measured with three keys Which key gets the most hits, and at what cost? 120 requests; model changed at 60 Calls Hits Old-version answers No cache 120 0 0 Raw text 88 32 15 Normalised text 78 42 20 Normalised text and versions 92 28 0",
       "href": "../slides/day3.html#three-keys-measured"
     },
     {
@@ -1121,8 +1139,8 @@
       "id": "a-stream-sends-pieces",
       "n": 33,
       "session": 3,
-      "title": "A stream shows the first words long before the last",
-      "text": "Streaming A stream shows the first words long before the last 60 to 80 ms first piece, direct 500 to 700 ms last of 12 pieces Time to first byte is what a waiting person feels.",
+      "title": "A stream sends the reply in pieces: the first words arrive long before the last",
+      "text": "Answers in pieces A stream sends the reply in pieces: the first words arrive long before the last 60 to 80 ms first piece, direct 500 to 700 ms last of 12 pieces Time to first byte , the wait until the first piece arrives, is what a waiting person feels.",
       "href": "../slides/day3.html#a-stream-sends-pieces"
     },
     {
@@ -1130,8 +1148,8 @@
       "id": "the-gateway-holds-it",
       "n": 34,
       "session": 3,
-      "title": "A buffering gateway turns the stream into one late reply",
-      "text": "Lab 3.3, measured A buffering gateway turns the stream into one late reply Direct about 70 ms Gateway, buffering on 500 to 900 ms Gateway, buffering off 80 to 120 ms Buffered: the first byte arrives with the last.",
+      "title": "Buffering: a gateway holds the whole answer before passing any of it on",
+      "text": "Through a gateway Buffering: a gateway holds the whole answer before passing any of it on Direct about 70 ms Gateway, buffering on 500 to 900 ms Gateway, buffering off 80 to 120 ms Buffered: the first byte arrives with the last.",
       "href": "../slides/day3.html#the-gateway-holds-it"
     },
     {
@@ -1140,7 +1158,7 @@
       "n": 35,
       "session": 3,
       "title": "Switch off buffering on the streaming route only",
-      "text": "The fix Switch off buffering on the streaming route only location /v1/chat/completions { proxy_pass http://model; proxy_buffering off; } Keep buffering on routes that never stream An upstream can ask with X-Accel-Buffering: no",
+      "text": "The fix Switch off buffering on the streaming route only location /v1/chat/completions { proxy_pass http://model; proxy_buffering off; } Keep buffering on routes that never stream The model server can ask with X-Accel-Buffering: no",
       "href": "../slides/day3.html#buffering-off-per-route"
     },
     {
@@ -1167,7 +1185,7 @@
       "n": 38,
       "session": 4,
       "title": "Configuration and secrets at run time",
-      "text": "Session 4 Configuration and secrets at run time Decide which settings are read at start and which while running Read secrets from a store so that a rotation needs no restart Keep secrets out of logs, error bodies and the repository 04",
+      "text": "Session 4 Configuration and secrets at run time Decide which settings are read at start and which while running Read secrets from a store so that a rotation needs no restart Keep secrets out of logs, error bodies and the repository 04 Day 1 Read, test, review and secure Day 2 Contracts, deadlines… Day 3 Outages, load and configuration You are here Day 4 Change a live service safely Capstone",
       "href": "../slides/day3.html#s4"
     },
     {
@@ -1176,7 +1194,7 @@
       "n": 39,
       "session": 4,
       "title": "A timeout and a key must change while the service runs",
-      "text": "During an incident A timeout and a key must change while the service runs On call Lowers the model timeout to 1.5 s. Lab 3.4: still 5.0 s. Security engineer Rotates the model key. Lab 3.4: after the old key is revoked, 10 of 10 calls fail.",
+      "text": "During an incident A timeout and a key must change while the service runs Recap. To rotate a key is to replace it with a new one and revoke the old one. On call Lowers the model timeout to 1.5 s. Lab 3.4: still 5.0 s. Security engineer Rotates the model key. Lab 3.4: after the old key is revoked, 10 of 10 calls fail.",
       "href": "../slides/day3.html#two-changes-while-running"
     },
     {
@@ -1203,7 +1221,7 @@
       "n": 42,
       "session": 4,
       "title": "A key in assist.json is in every copy and in the history",
-      "text": "Secrets A key in assist.json is in every copy and in the history In the config file Committed, cloned to every laptop, readable by all who can read the code. In a secret store Outside the repository, access controlled and logged; .secrets/ is ignored by git.",
+      "text": "Where the key lives A key in assist.json is in every copy and in the history In the config file Committed, cloned to every laptop, readable by all who can read the code. In a secret store Kept outside the repository, access controlled and logged; .secrets/ is ignored by git.",
       "href": "../slides/day3.html#a-secret-is-not-a-setting"
     },
     {
@@ -1212,7 +1230,7 @@
       "n": 43,
       "session": 4,
       "title": "Rotate with an overlap: add, switch, then revoke",
-      "text": "Rotation Rotate with an overlap: add, switch, then revoke Add key B at the provider; A still works → Switch write B to the store; calls read B → Revoke key A, once nothing uses it Lab 3.4: key read at each use, 0 failed calls after the revoke.",
+      "text": "Without an outage Rotate with an overlap: add, switch, then revoke Add key B at the provider; A still works → Switch write B to the store; calls read B → Revoke key A, once nothing uses it Lab 3.4: key read at each use, 0 failed calls after the revoke.",
       "href": "../slides/day3.html#rotate-with-an-overlap"
     },
     {
@@ -1220,8 +1238,8 @@
       "id": "where-keys-leak",
       "n": 44,
       "session": 4,
-      "title": "31 copies of a key sat in the log and in error bodies",
-      "text": "Lab 3.4, measured 31 copies of a key sat in the log and in error bodies model call /v1/chat/completions headers={..., 'Authorization': 'Bearer standin-key-A'} model answered 401 for key standin-key-A: ... Logs travel. They are shipped, kept and read by more people than any secret store.",
+      "title": "Where else does the key turn up?",
+      "text": "Copies of a key Where else does the key turn up? model call /v1/chat/completions headers={..., 'Authorization': 'Bearer standin-key-A'} model answered 401 for key standin-key-A: ... 31 copies in the log and in error bodies. Logs travel: they are shipped, kept and read by more people than any secret store.",
       "href": "../slides/day3.html#where-keys-leak"
     },
     {
@@ -1229,8 +1247,8 @@
       "id": "redact-at-the-source",
       "n": 45,
       "session": 4,
-      "title": "Redact where the value is written, and test for it",
-      "text": "Nothing secret in logs Redact where the value is written, and test for it Mask Authorization before headers are logged Error messages name the status, never the key A test or a scan searches the log for the key pattern",
+      "title": "To redact is to mask a secret before it is written: do it at the source, and test for it",
+      "text": "Nothing secret in logs To redact is to mask a secret before it is written: do it at the source, and test for it Mask Authorization before headers are logged Error messages name the status, never the key A test or a scan searches the log for the key pattern",
       "href": "../slides/day3.html#redact-at-the-source"
     },
     {
@@ -1274,8 +1292,8 @@
       "id": "next",
       "n": 50,
       "session": 4,
-      "title": "Day 4: change a live service safely",
-      "text": "Next Day 4: change a live service safely Contract checks against the hosted model, a pipeline that installs from the lock file, a migration behind a facade, and rollback or fix-forward when production breaks.",
+      "title": "Day 4: Change a live service safely",
+      "text": "Tomorrow Day 4: Change a live service safely Checks against the hosted model itself, automatic checks that gate every change, a migration in small steps, and what to do first when production breaks.",
       "href": "../slides/day3.html#next"
     },
     {
@@ -1302,7 +1320,7 @@
       "n": 3,
       "session": 0,
       "title": "Callers depend on the booking assistant now, so every change must keep their contract",
-      "text": "Where today sits Callers depend on the booking assistant now, so every change must keep their contract Check the provider the model can change under you: pin it and test the contract → Gate every change one pipeline, from the lock file, that a red run blocks → Migrate in slices the old path and the new one side by side, compared → Stop the harm first roll back, then find the cause",
+      "text": "Where today sits Callers depend on the booking assistant now, so every change must keep their contract Check the provider the model can change under you: pin it and test the contract → Gate every change automatic checks, run on an install from the lock file, that block on red → Migrate in slices the old path and the new one side by side, compared → Stop the harm first back to the last good release, then find the cause",
       "href": "../slides/day4.html#change-a-live-service"
     },
     {
@@ -1320,7 +1338,7 @@
       "n": 5,
       "session": 1,
       "title": "Stubs and contract checks against the hosted model",
-      "text": "Session 1 Stubs and contract checks against the hosted model Test the service against stubs on every change Check the hosted model against the contract before a version change Pin the model version and refresh the stubs from real answers 01",
+      "text": "Session 1 Stubs and contract checks against the hosted model Test the service against stubs on every change Check the hosted model against the contract before a version change Pin the model version and refresh the stubs from real answers 01 Day 1 Read, test, review and secure Day 2 Contracts, deadlines… Day 3 Outages, load… Day 4 Change a live service safely You are here Capstone",
       "href": "../slides/day4.html#s1"
     },
     {
@@ -1328,8 +1346,8 @@
       "id": "stubs-and-contract-checks",
       "n": 6,
       "session": 1,
-      "title": "Stubs keep the tests fast; only the hosted model can say it has changed",
-      "text": "Testing a service that calls a model Stubs keep the tests fast; only the hosted model can say it has changed Stub test Replays answers recorded once. Every push, under a second, no key. True on the day of the recording. Contract check Calls the hosted model, on a schedule and before a version change. Costs calls. True today.",
+      "title": "Two kinds of test, for two different questions",
+      "text": "Testing a service that calls a model Two kinds of test, for two different questions Recorded answers A stub replays answers recorded once. Every push, under a second, no key. True on the day of the recording. The hosted model itself A contract check calls the real model, on a schedule and before a version change. Costs calls. True today.",
       "href": "../slides/day4.html#stubs-and-contract-checks"
     },
     {
@@ -1337,8 +1355,8 @@
       "id": "green-on-stubs",
       "n": 7,
       "session": 1,
-      "title": "The stubs stayed green while the provider changed the model",
-      "text": "What happened overnight The stubs stayed green while the provider changed the model config \"model\": \"latest\" in assist.json provider moves latest from m-2026-09 to m-2026-11 stubs 80 tests pass production every answer fails to parse ```json {\"venue_id\": \"V-02\", \"date\": \"2026-12-10\", \"start_hour\": 9, \"hours\": \"4\", ...} ```",
+      "title": "The provider changed the model overnight: what did the tests see?",
+      "text": "One night The provider changed the model overnight: what did the tests see? config \"model\": \"latest\" in assist.json provider moves latest from m-2026-09 to m-2026-11 stubs 80 tests pass production every answer fails to parse ```json {\"venue_id\": \"V-02\", \"date\": \"2026-12-10\", \"start_hour\": 9, \"hours\": \"4\", ...} ```",
       "href": "../slides/day4.html#green-on-stubs"
     },
     {
@@ -1346,8 +1364,8 @@
       "id": "an-alias-moves",
       "n": 8,
       "session": 1,
-      "title": "An alias such as \"latest\" moves when the provider decides",
-      "text": "Model versions An alias such as \"latest\" moves when the provider decides An alias points at whatever the provider serves today A pinned version changes only when you change it, in a reviewed commit The pin lives in configuration, and every stored row records the version that answered (lab 2.2) Providers retire old versions: a pin buys time to test, not forever",
+      "title": "An alias such as \"latest\" names whatever version the provider serves today",
+      "text": "Model versions An alias such as \"latest\" names whatever version the provider serves today It moves when the provider decides A pinned version changes only when you change it, in a reviewed commit The pin lives in configuration, and every stored row records the version that answered (lab 2.2) Providers retire old versions: a pin buys time to test, not forever",
       "href": "../slides/day4.html#an-alias-moves"
     },
     {
@@ -1356,7 +1374,7 @@
       "n": 9,
       "session": 1,
       "title": "A contract check asserts the shape your code relies on, not the wording",
-      "text": "The contract check A contract check asserts the shape your code relies on, not the wording pytestmark = pytest.mark.contract reply = client.chat(messages_for(text)) assert reply[\"model\"] == MODEL draft = json.loads(content_of(reply)) assert set(draft) == set(KEYS) assert type(draft[\"hours\"]) is int The version that answered Bare JSON, no fence The six keys Whole numbers where the code needs them",
+      "text": "What it checks A contract check asserts the shape your code relies on, not the wording pytestmark = pytest.mark.contract reply = client.chat(messages_for(text)) assert reply[\"model\"] == MODEL draft = json.loads(content_of(reply)) assert set(draft) == set(KEYS) assert type(draft[\"hours\"]) is int The version that answered Bare JSON, no fence The six keys Whole numbers where the code needs them",
       "href": "../slides/day4.html#what-a-contract-check-asserts"
     },
     {
@@ -1365,7 +1383,7 @@
       "n": 10,
       "session": 1,
       "title": "Contract checks run on a schedule and before a version change",
-      "text": "When each check runs Contract checks run on a schedule and before a version change Stub tests Contract checks When every push nightly, and before a version change Calls none the hosted model, with a key from the pipeline's secrets Red means our code changed the provider changed, or is down Down is not failed. A check that could not reach the provider reports \"not run\", never \"passed\".",
+      "text": "When each check runs Contract checks run on a schedule and before a version change Stub tests Contract checks When every push nightly, and before a version change Calls none the hosted model, with a key from a secret store Red means our code changed the provider changed, or is down Down is not failed. A check that could not reach the provider reports \"not run\", never \"passed\".",
       "href": "../slides/day4.html#when-each-check-runs"
     },
     {
@@ -1410,7 +1428,7 @@
       "n": 15,
       "session": 2,
       "title": "Continuous integration as the gate",
-      "text": "Session 2 Continuous integration as the gate Write a pipeline that installs from the lock file and runs tests, type checks, a scan and an audit Order the stages so the first failure arrives fast Show the pipeline failing on a vulnerable change and passing after the fix 02",
+      "text": "Session 2 Continuous integration as the gate Write a pipeline that installs from the lock file and runs tests, type checks, a scan and an audit Order the stages so the first failure arrives fast Show the pipeline failing on a vulnerable change and passing after the fix 02 Day 1 Read, test, review and secure Day 2 Contracts, deadlines… Day 3 Outages, load… Day 4 Change a live service safely You are here Capstone",
       "href": "../slides/day4.html#s2"
     },
     {
@@ -1418,8 +1436,8 @@
       "id": "from-pipeline-to-gate",
       "n": 16,
       "session": 2,
-      "title": "FN-102 gave you a pipeline; a live service needs it to be a gate",
-      "text": "Continuous integration FN-102 gave you a pipeline; a live service needs it to be a gate Assumed from FN-102 (continuous integration): a workflow, triggers, a test step New today: install from the lock file, order the checks, make them required, keep agents out of the file Agents send more pull requests; the pipeline reads every one in full",
+      "title": "A live service needs its checks to be a gate, not a report",
+      "text": "The gate A live service needs its checks to be a gate, not a report Recap. A pipeline runs a project's checks in order; continuous integration (CI) runs it on every change before it joins the main branch. New today: install from the lock file, order the checks, make them required, keep agents out of the workflow file Agents send more pull requests; the pipeline reads every one in full",
       "href": "../slides/day4.html#from-pipeline-to-gate"
     },
     {
@@ -1446,7 +1464,7 @@
       "n": 19,
       "session": 2,
       "title": "Order the steps so the first failure arrives fast",
-      "text": "Fast feedback Order the steps so the first failure arrives fast Lint under 1 s Type check about 2 s Tests 2 to 5 s Audit tens of seconds Cheap checks first: a typing slip should not wait for the audit The job stops at the first red step A pipeline people wait ten minutes for gets bypassed",
+      "text": "Fast feedback Order the steps so the first failure arrives fast Lint under 1 s Type check about 2 s Tests 2 to 5 s Audit tens of seconds Cheap checks first: a typing slip should not wait for the audit The run stops at the first red step A pipeline people wait ten minutes for gets bypassed",
       "href": "../slides/day4.html#cheapest-check-first"
     },
     {
@@ -1454,8 +1472,8 @@
       "id": "stopped-at-the-scan",
       "n": 20,
       "session": 2,
-      "title": "The vulnerable change passes the tests and stops at the scan",
-      "text": "The gate at work The vulnerable change passes the tests and stops at the scan merge seeded/4.2: the archive change of lab 1.4 ok Install · Lint · Type check · Tests FAIL Security scan: B602, a shell command; B105, a token not run Dependency audit ok after fix/4.2: all six steps pass",
+      "title": "Where does the gate stop the archive change of lab 1.4?",
+      "text": "The gate at work Where does the gate stop the archive change of lab 1.4? merge seeded/4.2: the archive change of lab 1.4 ok Install · Lint · Type check · Tests FAIL Security scan: B602, a shell command; B105, a token not run Dependency audit ok after fix/4.2: all six steps pass",
       "href": "../slides/day4.html#stopped-at-the-scan"
     },
     {
@@ -1464,7 +1482,7 @@
       "n": 21,
       "session": 2,
       "title": "A pipeline is a gate only when a red run blocks the merge",
-      "text": "Required checks A pipeline is a gate only when a red run blocks the merge Required A branch setting: named checks pass before any merge. No way round No direct pushes to main, no step allowed to continue on error. Out of the agent's reach Agents may not write .github/*; a person reviews pipeline changes. A flaky check gets ignored, then switched off. Fix or remove it within the week.",
+      "text": "Blocking the merge A pipeline is a gate only when a red run blocks the merge Required A required check must pass before any merge: a branch setting. No way round No direct pushes to main, no step allowed to continue on error. Out of the agent's reach Agents may not write .github/*; a person reviews pipeline changes. Recap. A flaky check fails by chance on unchanged code; ignored, it gets switched off, so fix or remove it within the week.",
       "href": "../slides/day4.html#a-gate-not-a-report"
     },
     {
@@ -1491,7 +1509,7 @@
       "n": 24,
       "session": 3,
       "title": "Migrating behind a facade",
-      "text": "Session 3 Migrating behind a facade Put a facade in front of the old path so that callers see no change Compare old and new outputs on retained real inputs Move traffic slice by slice on measured agreement 03",
+      "text": "Session 3 Migrating behind a facade Put a facade in front of the old path so that callers see no change Compare old and new outputs on retained real inputs Move traffic slice by slice on measured agreement 03 Day 1 Read, test, review and secure Day 2 Contracts, deadlines… Day 3 Outages, load… Day 4 Change a live service safely You are here Capstone",
       "href": "../slides/day4.html#s3"
     },
     {
@@ -1500,7 +1518,7 @@
       "n": 25,
       "session": 3,
       "title": "Every caller depends on a parser written for the English web form",
-      "text": "A migration Every caller depends on a parser written for the English web form The legacy parser Old rules. Venue, date and hour in both languages; hours, attendees and purpose in English only. The model path Reads both languages, and makes its own mistakes (lab 2.2). A switch-over day moves every caller at once, with no small way back.",
+      "text": "A migration Every caller depends on a parser written for the English web form The legacy parser Old rules. Venue, date and hour in both languages; hours, attendees and purpose in English only. The model path Reads both languages, and makes its own mistakes (lab 2.2). A switch-over day moves every caller at once, with no small way back. Instead, a facade: one address in front of both paths.",
       "href": "../slides/day4.html#the-legacy-parser"
     },
     {
@@ -1508,8 +1526,8 @@
       "id": "strangler-fig",
       "n": 26,
       "session": 3,
-      "title": "Grow the new path around the old one, then retire the old",
-      "text": "Strangler-style migration Grow the new path around the old one, then retire the old Facade one address in front of both paths → Shadow the new path runs on real traffic, nobody sees it → Slices traffic moves in small parts, on evidence → Retire the old path, when nothing uses it",
+      "title": "A strangler fig migration grows the new path around the old one, then retires the old",
+      "text": "Four steps A strangler fig migration grows the new path around the old one, then retires the old Facade one address in front of both paths → Shadow shadow traffic: the new path runs on real requests, nobody sees it → Slices traffic moves in small parts, on evidence → Retire the old path, when nothing uses it",
       "href": "../slides/day4.html#strangler-fig"
     },
     {
@@ -1527,7 +1545,7 @@
       "n": 28,
       "session": 3,
       "title": "In shadow both paths run, and only one answers",
-      "text": "Shadow traffic In shadow both paths run, and only one answers Served The path the routing chose answers the caller, as today. Shadow The other path runs too. Its output is kept, never shown. Never in the way A shadow error is caught; it never fails or slows the answer. The cost: one more model call per request while the shadow is on.",
+      "text": "Both paths, one answer In shadow both paths run, and only one answers Served The path the routing chose answers the caller, as today. Shadow The other path runs too. Its output is kept, never shown. Never in the way A shadow error is caught; it never fails or slows the answer. The cost: one more model call per request while the shadow is on.",
       "href": "../slides/day4.html#shadow-traffic"
     },
     {
@@ -1553,8 +1571,8 @@
       "id": "disagreement-is-not-a-verdict",
       "n": 31,
       "session": 3,
-      "title": "A disagreement says the paths differ, not which one is wrong",
-      "text": "Reading the disagreements A disagreement says the paths differ, not which one is wrong English: the new path's mistakes Seven rows: dates written day first, \"about 5\" attendees, a missing venue. Validation (lab 2.2) catches all three. Arabic: the old path's gap The legacy parser leaves hours, attendees and purpose empty. Here the new path is right. uv run python tools/measure.py 4.3 --disagreements ar",
+      "title": "Where the paths disagree, which one is wrong?",
+      "text": "Reading the disagreements Where the paths disagree, which one is wrong? English: the new path's mistakes Seven rows: dates written day first, \"about 5\" attendees, a missing venue. Validation (lab 2.2) catches all three. Arabic: the old path's gap The legacy parser leaves hours, attendees and purpose empty. Here the new path is right. A disagreement says the paths differ, not which one is wrong. uv run python tools/measure.py 4.3 --disagreements ar",
       "href": "../slides/day4.html#disagreement-is-not-a-verdict"
     },
     {
@@ -1590,7 +1608,7 @@
       "n": 35,
       "session": 4,
       "title": "A regression in production: roll back, then debug",
-      "text": "Session 4 A regression in production: roll back, then debug Choose between rollback and fix-forward from what is known about the cause Write a test that reproduces a reported regression Find the first bad commit with bisection 04",
+      "text": "Session 4 A regression in production: roll back, then debug Choose between rollback and fix-forward from what is known about the cause Write a test that reproduces a reported regression Find the first bad commit with bisection 04 Day 1 Read, test, review and secure Day 2 Contracts, deadlines… Day 3 Outages, load… Day 4 Change a live service safely You are here Capstone",
       "href": "../slides/day4.html#s4"
     },
     {
@@ -1599,7 +1617,7 @@
       "n": 36,
       "session": 4,
       "title": "All 77 tests pass, and customers are being charged the wrong price",
-      "text": "A regression in production All 77 tests pass, and customers are being charged the wrong price Contact centre, ticket 0412Customer C-02 booked the padel court for an hour and a half. The quote shows SAR 90.00; at SAR 90.00 an hour it should be SAR 135.00. Whole hours are right. The September invoices were right.",
+      "text": "A ticket arrives All 77 tests pass, and customers are being charged the wrong price Contact centre, ticket 0412Customer C-02 booked the padel court for an hour and a half. The quote shows SAR 90.00; at SAR 90.00 an hour it should be SAR 135.00. Whole hours are right. The September invoices were right. Recap. A regression: something that used to work has stopped working.",
       "href": "../slides/day4.html#ticket-0412"
     },
     {
@@ -1607,8 +1625,8 @@
       "id": "roll-back-or-fix-forward",
       "n": 37,
       "session": 4,
-      "title": "Stop the harm first: roll back when the cause is unknown",
-      "text": "The first decision Stop the harm first: roll back when the cause is unknown Roll back Fix forward When users harmed, cause unknown, a good release exists cause known, fix small and tested, or rollback unsafe Risk good changes leave for a while a rushed fix adds a second bug Ticket 0412: SAR 45 short on every 90-minute booking, cause unknown. Roll back to v1.4.0.",
+      "title": "Stop the harm: roll back to the last good release, or fix forward with a new one?",
+      "text": "Before any debugging Stop the harm: roll back to the last good release, or fix forward with a new one? Roll back Fix forward When users harmed, cause unknown, a good release exists cause known, fix small and tested, or rollback unsafe Risk good changes leave for a while a rushed fix adds a second bug Ticket 0412: SAR 45 short on every 90-minute booking, cause unknown. Roll back to v1.4.0.",
       "href": "../slides/day4.html#roll-back-or-fix-forward"
     },
     {
@@ -1635,7 +1653,7 @@
       "n": 40,
       "session": 4,
       "title": "Bisection halves the history until one commit is left",
-      "text": "Then debug · bisect Bisection halves the history until one commit is left git bisect start HEAD v1.4.0 git bisect run uv run pytest tests/test_regression_0412.py git bisect reset The cost grows slowly. Eleven commits take three or four test runs; a thousand take about ten.",
+      "text": "Then debug · search Bisection halves the history until one commit is left git bisect start HEAD v1.4.0 git bisect run uv run pytest tests/test_regression_0412.py git bisect reset The cost grows slowly. Eleven commits take three or four test runs; a thousand take about ten.",
       "href": "../slides/day4.html#halve-the-history"
     },
     {
@@ -1643,8 +1661,8 @@
       "id": "the-first-bad-commit",
       "n": 41,
       "session": 4,
-      "title": "The first bad commit is a refactoring that named a variable",
-      "text": "Then debug · read one commit The first bad commit is a refactoring that named a variable -base = venue.hourly_rate * slot.minutes // 60 +hours = slot.minutes // 60 +base = venue.hourly_rate * hours Before: 9000 × 90 // 60 = 13500 After: 90 // 60 = 1, so 9000 Every pricing test used whole hours",
+      "title": "What did the first bad commit change?",
+      "text": "Then debug · read one commit What did the first bad commit change? -base = venue.hourly_rate * slot.minutes // 60 +hours = slot.minutes // 60 +base = venue.hourly_rate * hours Before: 9000 × 90 // 60 = 13500 After: 90 // 60 = 1, so 9000 Every pricing test used whole hours",
       "href": "../slides/day4.html#the-first-bad-commit"
     },
     {
@@ -1652,8 +1670,8 @@
       "id": "the-agents-diagnosis",
       "n": 42,
       "session": 4,
-      "title": "Asked for the commit, the agent read the log and named the newest one",
-      "text": "Then, the agent Asked for the commit, the agent read the log and named the newest one 1 to 3 read the ticket and quote 4 git log --oneline -3 -- src/booking/pricing.py final \"Split the peak surcharge calculation\" is the most likely cause. Revert it. No test was run That commit changes no price. Reverting it fixes nothing and removes good work.",
+      "title": "Asked for the commit, what did the agent do?",
+      "text": "Then, the agent Asked for the commit, what did the agent do? 1 to 3 read the ticket and quote 4 git log --oneline -3 -- src/booking/pricing.py final \"Split the peak surcharge calculation\" is the most likely cause. Revert it. No test was run That commit changes no price. Reverting it fixes nothing and removes good work.",
       "href": "../slides/day4.html#the-agents-diagnosis"
     },
     {
@@ -1698,7 +1716,7 @@
       "n": 47,
       "session": 4,
       "title": "Capstone: harden one model-backed integration, and show the numbers",
-      "text": "Next Capstone: harden one model-backed integration, and show the numbers Take one of the three booking-assistant requests, or an approved open-source service. Measure it before and after under injected faults, report the results in your README, and defend it: eight minutes, then four of questions.",
+      "text": "Day 5 Capstone: harden one model-backed integration, and show the numbers Take one of the three booking-assistant requests, or an approved open-source service. Measure it before and after under injected faults, report the results in your README, and defend it: eight minutes, then four of questions.",
       "href": "../slides/day4.html#next"
     },
     {
@@ -1734,7 +1752,7 @@
       "n": 4,
       "session": 0,
       "title": "8 minutes to present, 4 to answer",
-      "text": "Format 8 minutes to present, 4 to answer 1 · The feature The request and your criteria. Show the repository, not slides. 2 · One decision A design decision you took against the agent's first proposal, and its reason. 3 · The evidence The fault you injected, the numbers before and after, the pipeline run. The four minutes. The assessor selects a diff from your history and you explain it; then names a fault, and you say what your measuring tool will report. No assistant. Peer feedback. After each defence, everyone writes one strength, one question and one suggestion.",
+      "text": "The defence 8 minutes to present, 4 to answer 1 · The feature The request and your criteria. Show the repository, not slides. 2 · One decision A design decision you took against the agent's first proposal, and its reason. 3 · The evidence The fault you injected, the numbers before and after, the pipeline run. The four minutes. The assessor selects a diff from your history and you explain it; then names a fault, and you say what your measuring tool will report. No assistant. Peer feedback. After each defence, everyone writes one strength, one question and one suggestion.",
       "href": "../slides/capstone.html#format"
     },
     {
@@ -1743,7 +1761,7 @@
       "n": 5,
       "session": 0,
       "title": "Who presents when",
-      "text": "Running order Who presents when # Presenter Project 1 2 3 4 5 6 7 8",
+      "text": "Today's order Who presents when # Presenter Project 1 2 3 4 5 6 7 8",
       "href": "../slides/capstone.html#running-order"
     },
     {
@@ -1752,7 +1770,7 @@
       "n": 6,
       "session": 0,
       "title": "Final prep · 20 minutes",
-      "text": "Before the first presentation Final prep · 20 minutes Rehearse once, record a backup, try the demo on this screen.",
+      "text": "Last check Final prep · 20 minutes Rehearse once, record a backup, try the demo on this screen.",
       "href": "../slides/capstone.html#final-prep"
     },
     {
@@ -1770,7 +1788,7 @@
       "n": 8,
       "session": 0,
       "title": "What the presentations showed",
-      "text": "Trainer review What the presentations showed Strongest patterns What several projects got right. Common gaps What most projects would fix next. One surprise Something nobody expected.",
+      "text": "Looking back What the presentations showed Strongest patterns What several projects got right. Common gaps What most projects would fix next. One surprise Something nobody expected.",
       "href": "../slides/capstone.html#review"
     },
     {
@@ -1779,7 +1797,7 @@
       "n": 9,
       "session": 0,
       "title": "Keep going",
-      "text": "After the course Keep going The follow-up task: within three weeks, one reviewed pull request to an open-source project or to a repository of your organisation, made the way you worked this week Take the measuring habit home: one fault scenario for a service your team runs, with numbers before and after a change Next Academy courses: AE-403, for service reliability at scale (error budgets, load shedding, degraded modes); AE-308, for securing model and agent applications",
+      "text": "Next steps Keep going The follow-up task: within three weeks, one reviewed pull request to an open-source project or to a repository of your organisation, made the way you worked this week Take the measuring habit home: one fault scenario for a service your team runs, with numbers before and after a change Next Academy courses: AE-403, for service reliability at scale (error budgets, load shedding, degraded modes); AE-308, for securing model and agent applications",
       "href": "../slides/capstone.html#what-next"
     },
     {

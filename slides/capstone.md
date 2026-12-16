@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "capstone"
 day: 5
 language: "en"
@@ -45,7 +45,7 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 
 #### [capstone#format] 8 minutes to present, 4 to answer
 
-*Format*
+*The defence*
 
 - **1 · The feature.** The request and your criteria. Show the repository, not slides.
 - **2 · One decision.** A design decision you took against the agent's first proposal, and its reason.
@@ -57,7 +57,7 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 
 #### [capstone#running-order] Who presents when
 
-*Running order*
+*Today's order*
 
 | # | Presenter | Project |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ AI Engineering Track · 4 teaching days + capstone day · 8 min talk and demo ·
 
 #### [capstone#final-prep] Final prep · 20 minutes
 
-*Before the first presentation*
+*Last check*
 
 Rehearse once, record a backup, try the demo on this screen.
 
@@ -84,7 +84,7 @@ Rehearse once, record a backup, try the demo on this screen.
 
 #### [capstone#review] What the presentations showed
 
-*Trainer review*
+*Looking back*
 
 - **Strongest patterns.** What several projects got right.
 - **Common gaps.** What most projects would fix next.
@@ -92,7 +92,7 @@ Rehearse once, record a backup, try the demo on this screen.
 
 #### [capstone#what-next] Keep going
 
-*After the course*
+*Next steps*
 
 - **The follow-up task:** within three weeks, one reviewed pull request to an open-source project or to a repository of your organisation, made the way you worked this week
 - **Take the measuring habit home:** one fault scenario for a service your team runs, with numbers before and after a change

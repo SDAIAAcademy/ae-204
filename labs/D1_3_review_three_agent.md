@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "1.3"
 language: "en"
 view: "trainee"
@@ -86,7 +86,7 @@ uv run ../lab.py check 1.3
 
 ### ✱ Stretch
 
-Switch to `pr/2` (`git switch --detach pr/2`) and run the scanner and the audit: `uv run bandit -r src -q` and `uv run pip-audit -r requirements.txt`. Note which of your findings each tool reports and which one neither reports. Go back with `git switch work/1.3`.
+Switch to `pr/2` (`git switch --detach pr/2`) and run two tools that session 4 introduces: `uv run bandit -r src -q` and `uv run pip-audit -r requirements.txt`. Note which of your findings each tool reports and which one neither reports. Go back with `git switch work/1.3`.
 
 ## Check yourself
 

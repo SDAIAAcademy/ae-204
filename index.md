@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-204/index.html"
@@ -242,4 +242,4 @@ One model-backed integration hardened end to end, on the booking assistant with 
 
 SDAIA Academy · AI Engineering Track · Software Engineering and Integration for AI Services
 
-Course version 2027.2.0 · engine 1.0.6 · built 2026-12-15 · commit c00b520
+Course version 2027.3.0 · engine 1.1.1 · built 2026-12-16 · commit 379425d

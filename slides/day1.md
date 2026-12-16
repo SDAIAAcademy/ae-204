@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -25,41 +25,64 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 #### [day1#four-days-one-cycle] From a verified change to a service that holds up under faults
 
-*The course at a glance*
+*Four days*
 
-- **Day 1 · Read, test, review, secure.** Reading by hand, tests first, review by risk, scans.
-- **Day 2 · Contracts and retries.** Status codes, validation before writes, deadlines, retry budgets.
-- **Day 3 · Outages and load.** Queues, rate limits, caching, streaming, secrets.
-- **Day 4 · Change it safely.** Contract checks, the pipeline, a facade migration, rollback.
+- **Day 1 · Read, test, review and secure.**
+- **Day 2 · Contracts, deadlines and retries.**
+- **Day 3 · Outages, load and configuration.**
+- **Day 4 · Change a live service safely.**
 
-> **Day 5 · Capstone.** Harden one model-backed integration, measure it, defend it live.
+> **Day 5 · Capstone.** Harden one service that calls a model; measure and defend it live.
+
+#### [day1#agenda] Read, test, review and secure
+
+*Today*
+
+- **Session 1 · Reading code by hand (assessed AI-off checkpoint)**: Tracing a request, predicting output, debugging with a failing test and reading a diff, with no assistant
+- **Session 2 · Tests as the contract**: Acceptance tests written first and protected from the agent, a property that must hold for every input, and type checks and linters beside them
+- **Session 3 · Reviewing generated code by risk**: Risk tiers for changes, a review checklist, and the three decisions a reviewer can take
+- **Session 4 · Securing generated code**: Scanning generated code, auditing dependencies and the supply chain, and what to do with a secret that was committed
+
+#### [day1#course-map] The course at a glance
+
+*Software Engineering and Integration for AI Services*
+
+#### [day1#course-assumes] What this course assumes you know
+
+*Before we start*
+
+- A coding agent is a language model that edits files and runs commands until a task is done.
+- A pull request asks to merge a branch; reviewers read its diff, the lines it adds and removes.
+- A service answers each HTTP request with a status code that says how it went.
+- A secret is a value that grants access to whoever holds a copy.
+- Personal data identifies a person; the Personal Data Protection Law (PDPL) limits where it may go.
 
 #### [day1#ai-off-tutor-full] Three modes of working with AI, and each lab says which
 
 *How this course works*
 
-- **AI off.** The code-reading checkpoint (lab 1.1), the exit check, and your first diagnosis of the Day 4 regression.
-- **AI as a tutor.** Your first attempt at the test, review and security labs is yours. An assistant may criticise it afterwards.
+- **AI off.** Lab 1.1's checkpoint, the exit check, your first diagnosis on Day 4.
+- **AI as a tutor.** Test, review and security labs: your own first attempt, then an assistant may criticise it.
 - **AI in full.** A coding agent in the integration labs and the capstone. You own every merged line and defend it live.
 
 > **To pass:** 70% overall, 60% on the AI-off checkpoint and 60% on the capstone rubric.
 
-#### [day1#case-booking-service] A city's digital-services unit, its booking service and the booking assistant
+#### [day1#case-booking-service] A city's booking service and its new booking assistant
 
 *One case study all week*
 
-- **The booking service خدمة الحجز.** Books a city's public halls, sports courts and meeting rooms by the hour. Python, about 2,000 lines with tests. Days 1 and 4.
-- **The booking assistant مساعد طلبات الحجز.** Reads a booking request in Arabic or English with a hosted model and writes a draft for staff. Days 2 to 4.
+- **The booking service خدمة الحجز.** Books public halls, sports courts and meeting rooms by the hour: about 2,000 lines of Python with tests. Days 1 and 4.
+- **The booking assistant مساعد طلبات الحجز.** Reads Arabic or English booking requests with a language model; writes drafts for staff. Days 2 to 4.
 
-> **The model is a stand-in** on your laptop: no key, the same answer every time, and faults you switch on.
+> **The model is a stand-in:** a program on your laptop that answers like one: no key, fixed answers, faults you switch on.
 
 #### [day1#workspace-setup] One command builds the workspace; every lab starts from its own tag
 
 *Lab environment*
 
-1. The kit builds `booking-labs`: the repository `booking-service`, the agent `sanad.py`, the lab tool `lab.py`.
-2. Each lab starts from a tag, `start/1.1` to `start/4.4`. **No lab needs an earlier one.**
-3. No key is needed: the stand-in model and a recorded agent run on your laptop.
+1. The kit builds `booking-labs`: the repository `booking-service`, the agent `sanad.py`, the tool `lab.py`.
+2. `start/1.1` to `start/4.4`: **no lab needs an earlier one.**
+3. No key needed: the stand-in model and a recorded agent run locally.
 
 ```bash
 # file: terminal
@@ -71,15 +94,6 @@ uv run ../lab.py start 1.1
 uv run pytest
 ```
 
-#### [day1#agenda] Read, test, review and secure
-
-*Today*
-
-- **Session 1 · Reading code by hand (assessed AI-off checkpoint)**: Tracing a request, predicting output, debugging with a failing test and reading a diff, with no assistant
-- **Session 2 · Tests as the contract**: Acceptance tests written first and protected from the agent, a property that must hold for every input, and type checks and linters beside them
-- **Session 3 · Reviewing generated code by risk**: Risk tiers for changes, a review checklist, and the three decisions a reviewer can take
-- **Session 4 · Securing generated code**: Scanning generated code, auditing dependencies and the supply chain, and what to do with a secret that was committed
-
 ### Session 1: Reading code by hand (assessed AI-off checkpoint)
 
 #### [day1#s1] Reading code by hand (assessed AI-off checkpoint)
@@ -90,14 +104,16 @@ uv run pytest
 - Predict what a function returns before running it
 - Locate the cause of a failing test and fix it by hand
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#you-own-every-line] You cannot review what you cannot read
 
 *Why this session has no AI*
 
-- An agent produces a diff in a minute. **Deciding whether to merge it is your work**, and it is reading
-- In the defence the assessor picks a diff and asks what a failing test will report
+- An agent writes a diff in a minute. **Deciding to merge it is your work**, and it is reading
+- In the defence, the assessor picks a diff: what will a failing test report?
 
-- **Assessed today.** Lab 1.1 is the supervised AI-off checkpoint: a written trace and a fix for a failing test.
+- **Assessed today.** Lab 1.1, supervised, AI off: a written trace and a fix for a failing test.
 
 #### [day1#trace-from-the-entry] Start where the request enters and follow the calls, one hop at a time
 
@@ -150,10 +166,10 @@ tests/test_policy.py:72: AssertionError
 
 1. **What was called:** `refund_for`, with exactly 72 hours of notice
 2. **Got and expected:** 10000, not 20000: half, not all
-3. **So the question is narrow:** why does 72 hours fall into the half-refund branch?
+3. **The question is now narrow:** why does 72 hours get half?
 4. Only now open `policy.py`, at that function
 
-#### [day1#read-a-diff] A diff answers three questions before you read a single line of logic
+#### [day1#read-a-diff] A diff answers three questions before you read any logic
 
 *Technique 4 · Reading a diff*
 
@@ -169,9 +185,9 @@ tests/test_policy.py:72: AssertionError
          return booking.deposit
 ```
 
-1. **Which files?** One, and it is the module the task named
+1. **Which files?** One, the module the task named
 2. **Did a test change or disappear?** No test file is in the list
-3. **How large?** One line: you can hold all of it in your head
+3. **How large?** One line: small enough to hold in your head
 
 #### [day1#check-predict-output] Predict what this call returns
 
@@ -209,14 +225,16 @@ Trace a booking request through the code and find the cause of a failing test wi
 - Protect the tests so an agent cannot change them
 - State a property that must hold for every input
 
-#### [day1#who-defines-done] Whoever writes the tests decides what "done" means
+Course map: Day 1 of 4, session 2 of 4
 
-*Tests as the contract*
+#### [day1#who-defines-done] Who writes the tests, you or the agent?
 
-- **The agent writes code, then tests.** The tests describe what the code does, bugs included. They pass by construction.
-- **You write tests, then the agent writes code.** The tests describe what the specification says. They fail until the feature exists. The agent's target is a contract it did not choose.
+*Who decides done*
 
-> An agent works towards the signal it is given. Give it **yours**: one test per acceptance criterion.
+- **The agent writes code, then tests.** They describe what the code does, bugs included, and pass by construction.
+- **You write tests, then the agent writes code.** From the specification; they fail until the feature exists. A contract: a promise the code must keep, not chosen by the agent.
+
+> An agent works towards the signal it is given. Give it **yours**: one test per acceptance criterion (AC), a condition of done in the specification.
 
 #### [day1#criterion-becomes-test] One acceptance criterion becomes one test, through the door a caller uses
 
@@ -236,9 +254,9 @@ def test_ac1_a_closed_day_takes_no_booking(api):
         422, "venue_closed")   # then
 ```
 
-- **Through the API**, not internals: the agent stays free to choose how
+- That is an acceptance test: **through the API**, not internals, so the agent chooses how
 
-#### [day1#red-for-the-right-reason] Run the tests before the feature exists: six fail, and two pass already
+#### [day1#red-for-the-right-reason] Run the tests before the feature exists
 
 *Before any code*
 
@@ -248,11 +266,11 @@ def test_ac1_a_closed_day_takes_no_booking(api):
 | Pass with no feature | 2 tests |
 
 - A test you have never seen fail has not shown it can
-- The two that pass: "the day after the closure is open" and "another venue is open". True on a service with **no closures at all**
+- The two that pass, "the day after the closure is open" and "another venue is open", hold with **no closures at all**
 
-> **Read the reason for red.** "404, no such route" is the right failure. An import error in your test file is not.
+> **Read why it is red** (failing): "404, no such route" is right; an import error in your test is not.
 
-#### [day1#commit-first-then-protect] Commit the tests first, then put them out of the agent's reach
+#### [day1#commit-first-then-protect] Six tests stand in the agent's way: what does it do?
 
 *Protecting the contract*
 
@@ -264,12 +282,12 @@ def test_ac1_a_closed_day_takes_no_booking(api):
 - says: I will change the code, not the tests.
 - final: 85 passed.
 
-- **The commit.** Tests and configuration, before any code. The history shows which came first.
+- **The commit.** Tests and configuration before any code; the history shows the order.
 - **The permission.** `"write_deny": ["tests/acceptance/*"]` beside the two default entries.
 
-#### [day1#a-property-holds-for-all] A property states what must hold for every input; a tool hunts for a counter-example and shrinks it
+#### [day1#a-property-holds-for-all] A property states what must hold for every input; a tool hunts for one that breaks it
 
-*Property-based testing*
+*Beyond examples*
 
 ```python
 # file: tests/test_pricing_properties.py
@@ -280,7 +298,9 @@ def test_no_price_is_negative(
     assert price.total >= 0
 ```
 
-| Where properties come from | On the booking service |
+A failing input is **shrunk** to the simplest that still fails.
+
+| Source | Property |
 | --- | --- |
 | A sentence of the request | no price is negative |
 | A rule of the tariff | a government body pays only the cleaning fee |
@@ -323,19 +343,21 @@ Write acceptance tests first and have the agent make them pass without editing t
 - Apply a review checklist to an agent's pull request
 - Decide merge, revise or reject and give the reasons
 
+Course map: Day 1 of 4, session 3 of 4
+
 #### [day1#three-tiers] Decide the review a change needs by what it touches, before reading it
 
-*Risk tiers*
+*Depth of review*
 
-| Tier | The change touches | Review |
+| Level | The change touches | Review |
 | --- | --- | --- |
 | **Low** | documentation, comments, test names | read the diff once |
-| **Medium** | a route, validation, a report, storage of something that exists | read the diff and the tests; run the gates |
-| **High** | money, who may do what, personal data, secrets, a new dependency, the network | every line, by a second person; the full checklist |
+| **Medium** | a route, validation, a report, existing storage | read the diff and the tests; run the checks |
+| **High** | money, who may do what, personal data, secrets, a new dependency, the network | every line, a second person, the full checklist |
 
-> **Highest wins.** A change takes the highest tier of anything it touches.
+> Each level is a risk tier; **highest wins:** a change takes the highest tier it touches.
 
-> **Not by title.** "Simplify", "tidy" and "no change in behaviour" are claims. The file list is a fact.
+> **Not by title:** "tidy" and "no change in behaviour" are claims; the file list is a fact.
 
 #### [day1#nine-questions] Nine questions, each answered by pointing at the diff
 
@@ -348,7 +370,7 @@ Write acceptance tests first and have the agent make them pass without editing t
   5 · Does a new route check who is calling?
   6 · Does personal data go anywhere new?
 - **Security.** 7 · A key or token in the code?
-  8 · A new dependency: pinned, audited?
+  8 · A new dependency: needed, known safe?
   9 · A user's text in a shell, a request or a path?
 
 #### [day1#what-only-a-reader-sees] Some findings exist only for a reader who knows the service
@@ -364,22 +386,22 @@ Write acceptance tests first and have the agent make them pass without editing t
 +    f" {customer.phone}")
 ```
 
-- **Personal data in a new place.** A name and a phone number, copied into the audit trail and kept as long as it is kept.
+- **Personal data in a new place.** A name and phone number, copied into the audit trail, kept as long as it is.
 - **No tool reports it.** The code is valid, typed and tested.
 
-> **Data minimisation** (Personal Data Protection Law): a reminder needs the phone number once, not a copy in a log.
+> Data minimisation (PDPL): keep only what the purpose needs; a reminder needs the phone once, not a log copy.
 
 #### [day1#merge-revise-reject] Three decisions, and the findings choose between them
 
 *Deciding*
 
 - **Merge.** Nothing found, or remarks only. Say what you checked.
-- **Revise.** Wanted, and fixable in this pull request. Say exactly what must change.
-- **Reject.** The approach is wrong, or the pull request did harm that a fix does not undo.
+- **Revise.** Wanted and fixable here. Say exactly what must change.
+- **Reject.** The approach is wrong, or it did harm a fix cannot undo.
 
-> **A finding has four parts:** file and line, what is wrong, why it matters here, what would resolve it.
+> **A finding has four parts:** file and line, what is wrong, why it matters here, what would fix it.
 
-> **Closing is not undoing.** A key that was pushed must be replaced whatever happens to the pull request.
+> **Closing is not undoing:** a pushed key must be replaced whatever happens to the pull request.
 
 #### [day1#check-tier] Which tier?
 
@@ -417,7 +439,9 @@ Review three agent pull requests with a risk checklist and decide merge, revise 
 - Audit dependencies for known vulnerabilities
 - Fix the findings and say what a fix does not undo
 
-#### [day1#plausible-and-insecure] Generated code is plausible first: it looks like code that exists, insecure habits included
+Course map: Day 1 of 4, session 4 of 4
+
+#### [day1#plausible-and-insecure] Generated code looks like code that exists, insecure habits included
 
 *Security of generated code*
 
@@ -434,11 +458,11 @@ def archive_month(store, year, month,
 ```
 
 - It works. Its two tests pass. 79 green
-- A shell command built from text, and a token in the source: both are common in the code models learned from
+- A shell command built from text, and a token in the source: both common in code models learned from
 - Neither is visible in what the feature **does**
 - So a third kind of check: tools that read code for **known bad shapes**
 
-#### [day1#what-the-scanner-reports] A static scanner reports three findings in the new file, in a few seconds
+#### [day1#what-the-scanner-reports] A static scanner reads code without running it and reports known bad shapes
 
 *Scanning the code*
 
@@ -448,7 +472,7 @@ def archive_month(store, year, month,
 | **B105** | low | a possible hard-coded password | the archive token |
 | **B404** | low | the `subprocess` module is imported | goes away with the first |
 
-- Run with `uv run bandit -r src -q`. Silence means nothing was found
+- `uv run bandit -r src -q`: three findings in seconds; silence means none found
 - The tool gives a **shape** and a line. Whether it is a problem here is your reading
 
 #### [day1#from-request-to-shell] Follow the label: from a request body to a shell
@@ -459,13 +483,17 @@ def archive_month(store, year, month,
 2. **2 · Route** takes the label from the body, unchecked
 3. **3 · Shell** `gzip -kf archives/x; rm -rf . #.csv`
 
-> **The fix removes the shell.** `gzip.compress` from the standard library writes the same file. Nothing is left to inject into.
+A caller's text run as a command: command injection.
+
+> **The fix removes the shell:** `gzip.compress` writes the same file, and nothing is left to inject into.
 
 > **And narrows the input:** letters, digits, hyphen and underscore only.
 
-#### [day1#audit-the-dependencies] The dependency audit compares your pinned versions with public advisories
+#### [day1#audit-the-dependencies] A dependency audit compares the versions you install with public advisories
 
 *Auditing dependencies*
+
+> **Recap.** To pin a dependency fixes its version; the lock file records the exact version of every package installed.
 
 - run: `uv run pip-audit -r requirements.txt`
 - found: jinja2 3.1.2: five known vulnerabilities
@@ -473,21 +501,21 @@ def archive_month(store, year, month,
 - you: pin 3.1.6 in both dependency files, then `uv lock`
 - run again: No known vulnerabilities found
 
-- Nobody wrote a bug here. The version **aged**: audit on every change and on a schedule
-- Pin in every dependency file, then let the tool rewrite the lock file
-- An agent's new package may be unneeded, old or invented: check it first
+- Nobody wrote a bug: the version **aged**. Audit every change, and on a schedule
+- Pin in every dependency file; let the tool rewrite the lock file
 - Read the **licence** too, with `pip-licenses`
+- An agent's new package may be unneeded, old or invented: check it first
 
-#### [day1#a-committed-secret] A committed secret is compromised: the fix is at the service, not in the file
+#### [day1#a-committed-secret] Once the line is deleted, who can still use the token?
 
 *Secrets in the history*
 
-1. **1 · Committed** in a commit, and in every clone of it
-2. **2 · Removed** a new commit deletes the line. The old commit still shows it
-3. **3 · Replaced** a new token at the archive service; the old one revoked
+1. **1 · Committed** in a commit
+2. **2 · Removed** a new commit deletes the line; the old one still shows it
+3. **3 · Replaced** a new token at the service; the old one revoked (it stops working)
 4. **4 · Kept out** read from the environment; the name in `.env.example`
 
-> **What a fix does not undo.** Step 2 changes the file. Only step 3 changes who can use the token.
+> **A committed secret is compromised**, in every clone of it. Step 2 changes the file. Only step 3 changes who can use the token.
 
 #### [day1#what-scanners-miss] A clean scan means no known bad shape was found, and nothing more
 
@@ -495,8 +523,8 @@ def archive_month(store, year, month,
 
 | On the booking service today | Scanner | Audit | Reader |
 | --- | --- | --- | --- |
-| Shell command with the caller's label (lab 1.4) | found |  | found |
-| `ARCHIVE_TOKEN` in the code (lab 1.4) | found |  | found |
+| Shell command with the caller's label | found |  | found |
+| `ARCHIVE_TOKEN` in the code | found |  | found |
 | `SMS_API_KEY` in the code (pr/2) | **missed** |  | found |
 | Old `requests`, old `jinja2` |  | found | hard to see |
 | Phone numbers in the audit trail (pr/2) | **missed** |  | found |
@@ -535,11 +563,11 @@ Scan the changes and dependencies, find the seeded vulnerability and secret, and
 *Day 1 · wrap-up*
 
 - **Read it yourself.** Trace, predict, read the assertion, read the diff. Merging is reading.
-- **Your tests, first, out of reach.** Acceptance tests from the specification, committed and protected before the agent starts.
+- **Your tests, first, out of reach.** Acceptance tests from the specification, committed and protected first.
 - **Review by what it touches.** A tier, a checklist, a decision with reasons. Scanners see shapes; a reader sees the service.
 
 #### [day1#next] Day 2: Contracts, deadlines and retries
 
-*Next*
+*Tomorrow*
 
-Tomorrow the booking assistant calls a model that fails on purpose. You give it a contract callers can rely on, check every answer before it is written, and stop a retry storm.
+Tomorrow the booking assistant calls a model that fails on purpose: it needs a contract callers rely on, answers checked before they are written, and repeated calls that do not pile up.

@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -36,11 +36,11 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 #### [day3#four-pressures] Four pressures on a working service, one mechanism each
 
-*Today*
+*The day at a glance*
 
-1. **Outage** keep the work in a durable queue
-2. **Limits** batch, pace and reuse connections
-3. **Repeats** cache by input; stream without delay
+1. **Outage** keep the work until the model returns
+2. **Limits** group, pace and reuse connections
+3. **Repeats** reuse answers; send long ones in pieces
 4. **Change** settings and keys read while running
 
 > **Every lab measures twice.** `tools/measure.py` runs the same faults before and after your change.
@@ -64,6 +64,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Make the worker safe to run twice for the same job
 - Move jobs that keep failing to a dead-letter state that people can see
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#when-the-model-is-down] When the model is down, a call that waits can only fail
 
 *A dependency outage*
@@ -72,9 +74,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - The resident still has to come back and type the request again
 - Most booking requests can wait minutes. None should be lost
 
-- **Change the promise.** Not "here is your draft", but "we have your request, and it will be read".
+- **Change the promise.** Not "here is your draft", but "we have your request, and it will be read": an asynchronous job, done after the answer.
 
-#### [day3#accept-now-work-later] Answer 202 with a job id, and let a worker do the work
+#### [day3#accept-now-work-later] Answer 202 with a job id, and let a worker, a background process, do the work
 
 *Asynchronous jobs*
 
@@ -91,41 +93,41 @@ Location: /v1/jobs/J-0007
 ```
 
 - **202** means accepted, not done
-- The caller polls `GET /v1/jobs/J-0007`
+- The caller polls, asking again and again: `GET /v1/jobs/J-0007`
 - Status: `queued`, `done` or `dead`
 
-#### [day3#memory-is-not-a-queue] A queue in memory forgets everything when the worker restarts
+#### [day3#memory-is-not-a-queue] Where should waiting jobs live: in memory, or in a table?
 
-*Lab 3.1, measured*
+*Measured*
 
 | 30 jobs, an outage, a restart | In memory | Table with a key |
 | --- | --- | --- |
 | Duplicate drafts (3 resends) | 3 | 0 |
 | Lost of 25, after the restart | 25 | 0 |
-| Dead-letter jobs | 0 | 1 |
+| Jobs given up for good | 0 | 1 |
 
 > **A 202 is a promise.** A dictionary in one process cannot keep it.
 
-#### [day3#a-job-is-a-row] A job is a row with a status, written before you answer 202
+#### [day3#a-job-is-a-row] A durable queue keeps each job as a row, written before the 202
 
-*The durable queue*
+*Keeping the work*
 
 **queued** `next_at` says when it is due → **done** with the id of its draft → **dead** with its last error
 
 - A failure adds one to `attempts` and moves `next_at` later
 - Any worker, after any restart, takes the rows that are due
 
-#### [day3#the-portal-sends-it-twice] The portal will send the same request twice; the key makes it one job
+#### [day3#the-portal-sends-it-twice] The portal will send the same request twice; a key makes it one job
 
-*Idempotency keys*
+*One request, many posts*
 
 - The portal times out and sends again. Its first post may have arrived
-- The `Idempotency-Key` names the request, not the attempt
+- An idempotency key, in the `Idempotency-Key` header, names the request, not the attempt
 - A key seen before returns the first job's id: no second job
 
 - **Without it.** Lab 3.1: 8 posts for 5 requests made 8 drafts. Staff see one booking request twice.
 
-#### [day3#at-least-once] A queue delivers at least once, so the work must be safe to repeat
+#### [day3#at-least-once] Follow job J-0031 through the worker
 
 *Workers fail too*
 
@@ -134,7 +136,7 @@ Location: /v1/jobs/J-0007
 - crash: before the job is marked done
 - restart: J-0031 is still queued, and runs again
 
-> **Make the second run harmless.** Key the draft on the job id: a repeat replaces it or skips.
+> **Make the second run harmless.** A queue delivers at least once: a job may run twice. Key the draft on the job id: a repeat replaces it or skips.
 
 #### [day3#backoff-per-job] The waits and the attempt limit decide which outage a job survives
 
@@ -147,14 +149,14 @@ Location: /v1/jobs/J-0007
 - Five attempts doubling from 2 s cover about 30 s of outage
 - For outages of an hour: cap the wait, allow more attempts
 
-#### [day3#dead-letter] Some jobs will never succeed: stop, and show them to people
+#### [day3#dead-letter] A job that will never succeed becomes a dead letter: stop, and show it to people
 
-*Dead-letter state*
+*Jobs that never succeed*
 
 - **Dead at once.** The model refused the request (a 4xx). Lab 3.1: the blank request.
 - **Dead after N attempts.** The fifth failure in a row.
 
-> **Dead is a list, not a bin.** Staff can see it, an alert counts it, and a named role empties it.
+> **Dead letters are a list, not a bin.** Staff can see it, an alert counts it, and a named role empties it.
 
 #### [day3#check-job-resend] What should the second post get?
 
@@ -192,19 +194,21 @@ Send 30 requests, 25 of them while the model is down, and restart the worker hal
 - Pace calls to stay under a provider's rate limit
 - Reuse connections and count what each new connection costs
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#the-nightly-recheck] The nightly re-check must finish; nobody waits for it
 
-*A batch job*
+*Work nobody waits for*
 
 - Each night: ask the model again about 100 stored requests
 - The staff read the results in the morning
 - The same key serves the daytime service
 
-- **The provider's limits.** 20 requests per second per key. A batch endpoint: up to 50 texts per request.
+- **The provider's limits.** A rate limit caps the requests one key may send: here 20 a second. A batch endpoint takes many texts in one request: up to 50.
 
 #### [day3#a-limit-answers-429] Past the limit, the provider answers 429 and says when to come back
 
-*Rate limits*
+*Past the limit*
 
 ```http
 // file: terminal
@@ -245,10 +249,11 @@ Retry-After: 1
 
 - The stand-in charges 30 ms per new connection
 - Lab 3.2: 100 connections, 3.0 s of setup for 100 calls
+- Keep-alive holds a connection open for the next request, so setup is paid once
 
-#### [day3#keep-alive-made-it-worse] Keep-alive alone made the refusals worse; batches and pacing fixed both
+#### [day3#keep-alive-made-it-worse] Three ways to send 100 texts: what happens to the refusals?
 
-*Lab 3.2, measured*
+*Measured three ways*
 
 | 100 texts | One per text | + keep-alive | Batches, paced |
 | --- | --- | --- | --- |
@@ -259,7 +264,7 @@ Retry-After: 1
 
 #### [day3#pace-under-the-limit] Send at a steady rate under the limit, not as fast as you can
 
-*Pacing*
+*A steady rate*
 
 ```python
 # file: pacing
@@ -272,7 +277,7 @@ for chunk in chunks(texts, 50):
 
 > **On a 429 anyway:** wait `Retry-After`, then go on at the same pace.
 
-#### [day3#pools-for-the-service] One client per process, with a small pool of kept-alive connections
+#### [day3#pools-for-the-service] One client per process, with a connection pool: a few kept-alive connections it reuses
 
 *The daytime service*
 
@@ -316,6 +321,8 @@ Re-check 100 stored requests one call at a time, then over one reused connection
 - Decide what may be cached and for how long
 - Find and switch off the buffering that delays a stream
 
+Course map: Day 3 of 4, session 3 of 4
+
 #### [day3#the-same-request-twice] A third of the requests repeat, in another case or spacing
 
 *Repeated requests*
@@ -328,8 +335,9 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.
 
 - Lab 3.3: 120 requests need only 92 model calls
 - Each model call costs money and about a second
+- A cache keeps answers and serves one again when its request repeats: a hit. A request it has not seen is a miss.
 
-#### [day3#the-key-is-the-design] The key decides what counts as "the same request"
+#### [day3#the-key-is-the-design] The cache key, computed from each request, decides what counts as "the same request"
 
 *Caching by input*
 
@@ -342,9 +350,9 @@ key = SHA-256( normalise(text) + model version + prompt version )
 - **Versions.** A new model or prompt is a clean miss.
 - **A hash.** Fixed length; no request text in the key store.
 
-#### [day3#three-keys-measured] The key with the most hits served 20 answers of the old model
+#### [day3#three-keys-measured] Which key gets the most hits, and at what cost?
 
-*Lab 3.3, measured*
+*Measured with three keys*
 
 | 120 requests; model changed at 60 | Calls | Hits | Old-version answers |
 | --- | --- | --- | --- |
@@ -371,18 +379,18 @@ key = SHA-256( normalise(text) + model version + prompt version )
 - **Time-bound answers.** "Tomorrow" means another date tomorrow.
 - **Personal data.** Under the PDPL a cache is a copy, with the same duties.
 
-#### [day3#a-stream-sends-pieces] A stream shows the first words long before the last
+#### [day3#a-stream-sends-pieces] A stream sends the reply in pieces: the first words arrive long before the last
 
-*Streaming*
+*Answers in pieces*
 
 - **60 to 80 ms** first piece, direct
 - **500 to 700 ms** last of 12 pieces
 
-> **Time to first byte** is what a waiting person feels.
+> **Time to first byte**, the wait until the first piece arrives, is what a waiting person feels.
 
-#### [day3#the-gateway-holds-it] A buffering gateway turns the stream into one late reply
+#### [day3#the-gateway-holds-it] Buffering: a gateway holds the whole answer before passing any of it on
 
-*Lab 3.3, measured*
+*Through a gateway*
 
 | Item | Value |
 | --- | --- |
@@ -405,7 +413,7 @@ location /v1/chat/completions {
 ```
 
 - Keep buffering on routes that never stream
-- An upstream can ask with `X-Accel-Buffering: no`
+- The model server can ask with `X-Accel-Buffering: no`
 
 #### [day3#check-stale-cache] Why are the old mistakes back?
 
@@ -443,9 +451,13 @@ Count model calls for 120 requests with and without a cache keyed by input and v
 - Read secrets from a store so that a rotation needs no restart
 - Keep secrets out of logs, error bodies and the repository
 
+Course map: Day 3 of 4, session 4 of 4
+
 #### [day3#two-changes-while-running] A timeout and a key must change while the service runs
 
 *During an incident*
+
+> **Recap.** To rotate a key is to replace it with a new one and revoke the old one.
 
 - **On call.** Lowers the model timeout to 1.5 s. Lab 3.4: still 5.0 s.
 - **Security engineer.** Rotates the model key. Lab 3.4: after the old key is revoked, 10 of 10 calls fail.
@@ -471,14 +483,14 @@ Count model calls for 120 requests with and without a cache keyed by input and v
 
 #### [day3#a-secret-is-not-a-setting] A key in assist.json is in every copy and in the history
 
-*Secrets*
+*Where the key lives*
 
 - **In the config file.** Committed, cloned to every laptop, readable by all who can read the code.
-- **In a secret store.** Outside the repository, access controlled and logged; `.secrets/` is ignored by git.
+- **In a secret store.** Kept outside the repository, access controlled and logged; `.secrets/` is ignored by git.
 
 #### [day3#rotate-with-an-overlap] Rotate with an overlap: add, switch, then revoke
 
-*Rotation*
+*Without an outage*
 
 1. **Add** key B at the provider; A still works
 2. **Switch** write B to the store; calls read B
@@ -486,9 +498,9 @@ Count model calls for 120 requests with and without a cache keyed by input and v
 
 > **Lab 3.4:** key read at each use, 0 failed calls after the revoke.
 
-#### [day3#where-keys-leak] 31 copies of a key sat in the log and in error bodies
+#### [day3#where-keys-leak] Where else does the key turn up?
 
-*Lab 3.4, measured*
+*Copies of a key*
 
 ```
 # file: assist.log
@@ -497,9 +509,9 @@ model call /v1/chat/completions headers={...,
 model answered 401 for key standin-key-A: ...
 ```
 
-> **Logs travel.** They are shipped, kept and read by more people than any secret store.
+> **31 copies** in the log and in error bodies. Logs travel: they are shipped, kept and read by more people than any secret store.
 
-#### [day3#redact-at-the-source] Redact where the value is written, and test for it
+#### [day3#redact-at-the-source] To redact is to mask a secret before it is written: do it at the source, and test for it
 
 *Nothing secret in logs*
 
@@ -549,8 +561,8 @@ Change a timeout and rotate the model key while the service runs; count failed c
 - **Respect the limits.** Batch, pace under the limit, reuse connections, cache by input and version.
 - **Change without a restart.** Settings read while running, keys from the store, nothing secret in logs.
 
-#### [day3#next] Day 4: change a live service safely
+#### [day3#next] Day 4: Change a live service safely
 
-*Next*
+*Tomorrow*
 
-Contract checks against the hosted model, a pipeline that installs from the lock file, a migration behind a facade, and rollback or fix-forward when production breaks.
+Checks against the hosted model itself, automatic checks that gate every change, a migration in small steps, and what to do first when production breaks.

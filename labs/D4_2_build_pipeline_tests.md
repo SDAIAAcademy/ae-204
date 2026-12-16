@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "4.2"
 language: "en"
 view: "trainee"
@@ -16,7 +16,7 @@ Day 4 · Session 2: Continuous integration as the gate
 
 ### Goal
 
-The booking service has no pipeline. Building on the pipelines of FN-102, build one that installs exactly the lock file and runs the linter, the type checks, the tests, a security scan and a dependency audit on every change, and show it failing on a vulnerable change and passing after the fix.
+The booking service has no pipeline. Build one that installs exactly the lock file and runs the linter, the type checks, the tests, a security scan and a dependency audit on every change, and show it failing on a vulnerable change and passing after the fix.
 
 ## What you need
 

@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -27,23 +27,25 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Review of Day 1*
 
-**Question:** An agent's pull request changes the late-cancellation rule and edits an existing test from 24 to 48 hours of notice. Tests and scan are green. What should the reviewer decide?
+**Question:** An agent's pull request changes the refund rule for short notice and edits an existing test from 24 to 48 hours of notice. Tests and scan are green. What should the reviewer decide?
 
-- A. Merge: the gate is green
-- B. Rerun the pipeline to rule out a flaky pass
+- A. Merge: every check is green
+- B. Rerun the checks to rule out a pass by chance
 - C. Revise, high tier: the contract moved and needs the product owner
 - D. Revise, low tier: one rule and one test changed
 
 #### [day2#meet-booking-assistant] The booking assistant turns a request in people's words into a draft booking
 
-*Today*
+*The service of Days 2 and 3*
 
 1. **Callers** the citizen portal and the staff app
 2. **The booking assistant** an HTTP service with a SQLite store
 3. **Hosted model** reads Arabic or English requests
 
-- **A stand-in model.** On your laptop, no key, the same answer every time, a real model's mistakes on a fixed share.
-- **Faults on purpose.** Slow, down, rate-limited, changed. `tools/measure.py` measures before and after.
+- **The stand-in again.** Fixed answers, and a real model's mistakes on a fixed share.
+- **Faults on purpose.** Slow, down, limited, changed. `tools/measure.py` measures before and after.
+
+> **Recap.** Its model client already has a timeout and a retry: a failed call that may pass is sent again.
 
 #### [day2#agenda] Contracts, deadlines and retries
 
@@ -64,6 +66,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Return error bodies with a request id and no stack trace or secret
 - Return the request id and the model and prompt versions with every answer
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#callers-branch-on-status] Callers write code against your status codes, not your intentions
 
 *The contract*
@@ -71,14 +75,14 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 | Class | Means | The caller's code does |
 | --- | --- | --- |
 | 2xx | Done | Uses the body |
-| 4xx | Your request is wrong | Shows what to fix; only a 429 is resent unchanged, after a wait |
-| 5xx | Our side failed | Tries later, or reports the request id |
+| 4xx | A client error: your request is wrong | Shows what to fix; only a 429 is resent unchanged, after a wait |
+| 5xx | A server error: our side failed | Tries later, or reports the fault |
 
 > **What goes wrong.** A 500 for a bad request invites useless retries; a 400 for an outage makes callers give up.
 
-#### [day2#everything-is-500] Today the booking assistant answers 500 to almost everything, with its stack trace
+#### [day2#everything-is-500] What the booking assistant answers today, case by case
 
-*Lab 2.1, before*
+*The starting point*
 
 | Case | Status today |
 | --- | --- |
@@ -89,7 +93,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 | Model down | 500, no Retry-After |
 | Model too slow | 500 |
 
-> **Measured.** 0 of 8 contract cases pass; valid answers carry no request id and no versions.
+> **Measured.** 0 of 8 contract cases pass; valid answers carry no ids and no versions.
 
 #### [day2#client-errors] Most 4xx answers say: change the request before you send it again
 
@@ -99,11 +103,13 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **422 Unprocessable Content.** Valid JSON that breaks a rule: the text is missing, empty or over 2,000 characters.
 - **404 Not Found.** No draft with that id.
 
-> **Check early.** Refuse a bad request before the model call: it costs nothing and tells the caller exactly what to fix.
+> **Check early.** Refuse a bad request before the model call: it costs nothing and tells the caller what to fix.
 
-#### [day2#server-faults] A 5xx says our side failed; only two of them say wait and try again
+#### [day2#server-faults] A 5xx says our side failed: which ones say try again?
 
-*Server faults*
+*Server errors*
+
+> **Recap.** A gateway stands between callers and another service and passes each request on, as the booking assistant does for the model.
 
 | Status | When the booking assistant answers it | Retry? |
 | --- | --- | --- |
@@ -155,7 +161,7 @@ except Exception:
 }
 ```
 
-- A code for programs, a sentence for people, the request id for support
+- A code for programs, a sentence for people, and a request id: one label per request, for support
 - The stack trace goes to the log, under that id
 - Never a trace, a path, SQL or a key in the body
 
@@ -205,16 +211,20 @@ Make the booking assistant's endpoint pass eight contract cases: client errors a
 - Repair once with the validation errors, then route what still fails to people
 - Record the request, model and prompt versions with every stored row
 
-#### [day2#the-write-is-the-boundary] AE-203 checked model output for one caller; here the database is the boundary
+Course map: Day 2 of 4, session 2 of 4
 
-*Recall, then go further*
+#### [day2#the-write-is-the-boundary] Check model output before it is written, not after it is read
 
-- **AE-203, client side.** A schema for the output, the validation error as a repair prompt, a person as the fallback.
-- **AE-204, service side.** The check guards every write, the rule lives in one place, every row records its versions.
+*Where the check sits*
 
-#### [day2#nine-invalid-rows] Today 9 of 120 drafts in the table are invalid, and nothing says so
+> **Recap.** A schema lists the fields of a piece of data, the type of each and the values allowed.
 
-*Lab 2.2, before*
+- **Checked after it is read.** Every reader of the table defends itself, and the wrong rows stay stored.
+- **Checked before it is written.** One check guards every write, the rule lives in one place, every row records its versions.
+
+#### [day2#nine-invalid-rows] How many of today's 120 drafts fail the schema?
+
+*The table today*
 
 | The model's mistake | Drafts | Example |
 | --- | --- | --- |
@@ -222,7 +232,7 @@ Make the booking assistant's endpoint pass eight contract cases: client errors a
 | Attendees in words | 4 | `"about 5"` |
 | Venue not found | 2 | `null` |
 
-> **And** all 120 rows lack the request id and the versions, so nobody can trace them.
+> **9 of 120, and nothing says so.** All 120 rows also lack the request id and the versions.
 
 #### [day2#bad-rows-fail-late] A bad row fails later, far from its cause
 
@@ -237,7 +247,7 @@ Make the booking assistant's endpoint pass eight contract cases: client errors a
 
 #### [day2#schema-in-one-place] One function decides what may be written
 
-*The schema*
+*The rule in code*
 
 ```python
 # file: src/booking/assist/schema.py
@@ -267,15 +277,15 @@ else:
     self.store.save_draft(text, customer, draft, **versions)
 ```
 
-#### [day2#one-repair-pays] One repair recovers 7 of 9; the other 2 go to people
+#### [day2#one-repair-pays] What does one repair call recover?
 
-*Lab 2.2, after*
+*Measured with one repair*
 
 - **0** invalid drafts written
-- **2** in the review queue
 - **129** model calls for 120 requests
+- **2** go to people
 
-> **Cost.** 9 repair calls, 7.5% more calls. Both missing venues stay missing: some mistakes a model repeats when told.
+> **Cost.** 9 repair calls, 7.5% more. 7 of 9 recovered; both missing venues stay missing: a model repeats some mistakes.
 
 #### [day2#review-queue] What still fails goes to people, with the reason
 
@@ -340,6 +350,8 @@ Run 120 booking requests through the extractor, count the invalid rows written t
 - Pass the deadline to the next service in a header
 - Stop work and writes that the caller can no longer use
 
+Course map: Day 2 of 4, session 3 of 4
+
 #### [day2#timeout-and-deadline] A timeout is per call; a deadline is for the whole request
 
 *Two different limits*
@@ -349,9 +361,9 @@ Run 120 booking requests through the extractor, count the invalid rows written t
 
 > **What goes wrong.** A chain of fixed timeouts keeps working long after its caller has gone.
 
-#### [day2#chain-outlives-caller] The portal gave up at 800 ms; the booking assistant wrote the draft at about 1,650 ms
+#### [day2#chain-outlives-caller] Follow one slow request through the chain
 
-*Lab 2.3, one slow request*
+*One slow request*
 
 - 0 ms: the portal sends the request, and waits 800 ms
 - 0 ms: the booking assistant calls the model with its own 5-second timeout
@@ -361,7 +373,7 @@ Run 120 booking requests through the extractor, count the invalid rows written t
 
 #### [day2#orphan-work] Work after the caller has gone is paid for and wasted
 
-*Lab 2.3, before*
+*The cost*
 
 - **6** of 24 callers got nothing in time
 - **6** drafts no caller received
@@ -371,13 +383,13 @@ Run 120 booking requests through the extractor, count the invalid rows written t
 
 #### [day2#pass-the-deadline-down] Pass the time left to the next hop, not your own timeout
 
-*Deadline propagation*
+*Across hops*
 
 1. **Portal** `X-Deadline-Ms: 800`
 2. **Booking assistant** 790 left, keeps 100 to answer
 3. **Model** `X-Deadline-Ms: 690`, stops at 690
 
-- Send a duration, not a clock time: two machines' clocks differ
+- This is deadline propagation. Send a duration, not a clock time: two machines' clocks differ
 - Each hop turns it into a moment on its own clock when the request arrives
 
 #### [day2#budget-from-time-left] Each call's timeout comes from the time left
@@ -413,15 +425,15 @@ result = self.extractor.run(
 
 #### [day2#no-write-after-deadline] Check the deadline again before you write
 
-*Cancellation*
+*Before the write*
 
 - Too little time left to write and reply: write nothing, answer 504
-- The model stops at the deadline it was given: cancellation travels down with the header
+- The model stops at the deadline it was given: cancellation, stopping work nobody will receive, travels down with the header
 - A Python thread cannot be killed from outside; each hop stops itself
 
-#### [day2#deadline-after] The same 24 requests: fast 504s instead of silence, and nothing orphaned
+#### [day2#deadline-after] The same 24 requests, with the deadline passed down
 
-*Lab 2.3, after*
+*Measured again*
 
 | Measure | Before | After |
 | --- | --- | --- |
@@ -466,20 +478,26 @@ Measure abandoned requests and orphan drafts when every hop keeps its own fixed 
 - Spread retries with exponential backoff and jitter
 - Cap retries with a budget and calculate the load they add
 
-#### [day2#retries-multiply] Three layers of 4 attempts make 64 model calls per request
+Course map: Day 2 of 4, session 4 of 4
 
-*Lab 2.4, before*
+#### [day2#retries-multiply] Every layer makes 4 attempts: how many model calls per request?
+
+*Many careful layers*
+
+> **Recap.** Retry only what may pass next time, and wait longer after each failure: exponential backoff doubles the wait.
 
 1. **Portal** 4 attempts
 2. **Booking assistant** 4 attempts each
 3. **Client** 4 attempts each
 4. **Model** 4 × 4 × 4 = 64
 
-> **Measured.** In an outage, 20 requests became 1,280 model calls: 64 times the load, at the moment the model is weakest.
+> **Measured.** In an outage, 20 requests became 1,280 model calls: 64 times the load, when the model is weakest.
 
-#### [day2#retry-what-may-pass] Retry what may pass next time; never what the model rejected
+A retry storm: retries pile onto a failing service and keep it down.
 
-*Which failures*
+#### [day2#retry-what-may-pass] Which of today's failures may pass next time?
+
+*The rule, applied*
 
 | Failure | Retry? |
 | --- | --- |
@@ -494,9 +512,9 @@ Measure abandoned requests and orphan drafts when every hop keeps its own fixed 
 *Before retrying a write*
 
 - **The danger.** A POST timed out. It may have succeeded. Sending it again may create a second draft.
-- **The precondition.** Reads are safe to repeat. A write is safe when the server recognises the repeat: an idempotency key, which Day 3 adds.
+- **The precondition.** An idempotent request changes nothing more when repeated. Reads are idempotent. A create is idempotent only when the server recognises the repeat, as Day 3 adds.
 
-#### [day2#backoff-and-jitter] Exponential backoff spaces retries; jitter spreads them apart
+#### [day2#backoff-and-jitter] Backoff spaces retries; jitter, a random share of each wait, spreads them apart
 
 *When to retry*
 
@@ -584,8 +602,8 @@ Measure how three layers of retries multiply the calls to a failing model, then 
 - **Check before you write.** A schema in one place, one repair, a review queue, versions on every row.
 - **One deadline, one retrier.** Pass the time left down; retry at one layer with backoff, jitter and a budget.
 
-#### [day2#next] Day 3: outages, load and configuration
+#### [day2#next] Day 3: Outages, load and configuration
 
-*Next*
+*Tomorrow*
 
-Tomorrow the model is down for minutes, not seconds, and requests wait in a durable queue. Then a rate limit, a cache, a gateway that holds back a stream, and a key rotated while the service runs.
+Tomorrow the model is down for minutes, not seconds, and requests must wait somewhere safe. Then limits on how often you may call, answers worth keeping, answers sent in pieces, and a key replaced while the service runs.

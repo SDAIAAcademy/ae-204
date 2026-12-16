@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "1.1"
 language: "en"
 view: "trainee"
@@ -56,7 +56,7 @@ uv run python -c "import sys; sys.path.insert(0, 'src'); from datetime import da
 
 Add the cause to your trace: the function, the line, and the sentence of the module's own documentation it contradicts.
 
-### Fix the cause and pin it with a unit test 5 min
+### Fix the cause and guard it with a unit test 5 min
 
 Fix the code, not the test: `tests/test_api.py` stays as it is. Then add one unit test next to the cause, in `tests/test_timeslots.py`, for the case the existing tests never tried.
 

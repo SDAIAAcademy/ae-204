@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "2.1"
 language: "en"
 view: "trainee"
@@ -47,7 +47,7 @@ In `service.py`:
 - In `handle`, map the model client's errors: `ModelUnavailable` to 503 with `Retry-After` taken from the error's `retry_after`, `ModelTimeout` to 504, `ModelRejected` to 502
 - Anything else is 500. Log the exception; put only an error code, a sentence and the request id in the body
 
-Write the tests as you go, in a new file `tests/assist/test_service.py`, with a stub model that answers or raises the error you give it, so they run without the stand-in:
+Write the tests as you go, in a new file `tests/assist/test_service.py`, with a fake model object that answers or raises the error you give it, so they run without the stand-in:
 
 ```python
 # file: tests/assist/test_service.py
@@ -103,7 +103,7 @@ The check wants all eight cases passing, at least four tests in `tests/assist/te
 
 ### ✱ Stretch
 
-Add the case of a model that answers 429: a test whose stub raises `ModelUnavailable("limited", 429, 1)`, or by hand with `uv run python tools/assist.py standin rate_per_s=1` and `uv run python tools/assist.py serve` in a second terminal. Decide what the booking assistant answers its own caller, 429 or 503, put the reason in the test's docstring, and make the test say so.
+Add the case of a model that answers 429: a test whose fake model raises `ModelUnavailable("limited", 429, 1)`, or by hand with `uv run python tools/assist.py standin rate_per_s=1` and `uv run python tools/assist.py serve` in a second terminal. Decide what the booking assistant answers its own caller, 429 or 503, put the reason in the test's docstring, and make the test say so.
 
 ## Check yourself
 

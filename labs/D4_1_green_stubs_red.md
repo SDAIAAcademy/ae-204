@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "4.1"
 language: "en"
 view: "trainee"
@@ -21,7 +21,7 @@ The booking assistant's tests run on stubs: replies of the hosted model recorded
 ## What you need
 
 - The workspace; the lab starts from `start/4.1`: the booking assistant, the stub tests in `tests/assist/` with their recordings, and a fixture in `tests/contract/conftest.py` that starts the hosted model as its provider runs it today
-- In this course the hosted model is the stand-in: it runs on your machine and needs no key. In production a contract check calls the provider, with a key from the pipeline's secrets
+- In this course the hosted model is the stand-in: it runs on your machine and needs no key. In production a contract check calls the provider, with a key from a secret store
 - AI policy: full. An agent may draft the check; the list of what it asserts is yours
 
 ### Run the stub tests 3 min

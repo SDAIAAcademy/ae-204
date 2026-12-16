@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -39,9 +39,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 *Where today sits*
 
 1. **Check the provider** the model can change under you: pin it and test the contract
-2. **Gate every change** one pipeline, from the lock file, that a red run blocks
+2. **Gate every change** automatic checks, run on an install from the lock file, that block on red
 3. **Migrate in slices** the old path and the new one side by side, compared
-4. **Stop the harm first** roll back, then find the cause
+4. **Stop the harm first** back to the last good release, then find the cause
 
 #### [day4#agenda] Change a live service safely
 
@@ -62,16 +62,18 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Check the hosted model against the contract before a version change
 - Pin the model version and refresh the stubs from real answers
 
-#### [day4#stubs-and-contract-checks] Stubs keep the tests fast; only the hosted model can say it has changed
+Course map: Day 4 of 4, session 1 of 4
+
+#### [day4#stubs-and-contract-checks] Two kinds of test, for two different questions
 
 *Testing a service that calls a model*
 
-- **Stub test.** Replays answers recorded once. Every push, under a second, no key. True on the day of the recording.
-- **Contract check.** Calls the hosted model, on a schedule and before a version change. Costs calls. True today.
+- **Recorded answers.** A stub replays answers recorded once. Every push, under a second, no key. True on the day of the recording.
+- **The hosted model itself.** A contract check calls the real model, on a schedule and before a version change. Costs calls. True today.
 
-#### [day4#green-on-stubs] The stubs stayed green while the provider changed the model
+#### [day4#green-on-stubs] The provider changed the model overnight: what did the tests see?
 
-*What happened overnight*
+*One night*
 
 - config: `"model": "latest"` in assist.json
 - provider: moves `latest` from m-2026-09 to m-2026-11
@@ -86,18 +88,18 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 ```
 ````
 
-#### [day4#an-alias-moves] An alias such as "latest" moves when the provider decides
+#### [day4#an-alias-moves] An alias such as "latest" names whatever version the provider serves today
 
 *Model versions*
 
-- An **alias** points at whatever the provider serves today
+- It moves when the provider decides
 - A **pinned version** changes only when you change it, in a reviewed commit
 - The pin lives in configuration, and every stored row records the version that answered (lab 2.2)
 - Providers retire old versions: a pin buys time to test, not forever
 
 #### [day4#what-a-contract-check-asserts] A contract check asserts the shape your code relies on, not the wording
 
-*The contract check*
+*What it checks*
 
 ```python
 # file: tests/contract/test_hosted_model.py
@@ -122,7 +124,7 @@ assert type(draft["hours"]) is int
 |  | Stub tests | Contract checks |
 | --- | --- | --- |
 | When | every push | nightly, and before a version change |
-| Calls | none | the hosted model, with a key from the pipeline's secrets |
+| Calls | none | the hosted model, with a key from a secret store |
 | Red means | our code changed | the provider changed, or is down |
 
 > **Down is not failed.** A check that could not reach the provider reports "not run", never "passed".
@@ -181,12 +183,15 @@ Run the stub tests, write a contract check that calls the hosted model, watch it
 - Order the stages so the first failure arrives fast
 - Show the pipeline failing on a vulnerable change and passing after the fix
 
-#### [day4#from-pipeline-to-gate] FN-102 gave you a pipeline; a live service needs it to be a gate
+Course map: Day 4 of 4, session 2 of 4
 
-*Continuous integration*
+#### [day4#from-pipeline-to-gate] A live service needs its checks to be a gate, not a report
 
-- Assumed from FN-102 (continuous integration): a workflow, triggers, a test step
-- New today: install from the lock file, order the checks, make them required, keep agents out of the file
+*The gate*
+
+> **Recap.** A pipeline runs a project's checks in order; continuous integration (CI) runs it on every change before it joins the main branch.
+
+- New today: install from the lock file, order the checks, make them required, keep agents out of the workflow file
 - Agents send more pull requests; the pipeline reads every one in full
 
 #### [day4#install-from-the-lock] Install exactly the lock file, or fail
@@ -233,10 +238,10 @@ jobs:
 | Audit | tens of seconds |
 
 - Cheap checks first: a typing slip should not wait for the audit
-- The job stops at the first red step
+- The run stops at the first red step
 - A pipeline people wait ten minutes for gets bypassed
 
-#### [day4#stopped-at-the-scan] The vulnerable change passes the tests and stops at the scan
+#### [day4#stopped-at-the-scan] Where does the gate stop the archive change of lab 1.4?
 
 *The gate at work*
 
@@ -248,13 +253,13 @@ jobs:
 
 #### [day4#a-gate-not-a-report] A pipeline is a gate only when a red run blocks the merge
 
-*Required checks*
+*Blocking the merge*
 
-- **Required.** A branch setting: named checks pass before any merge.
+- **Required.** A required check must pass before any merge: a branch setting.
 - **No way round.** No direct pushes to main, no step allowed to continue on error.
 - **Out of the agent's reach.** Agents may not write `.github/*`; a person reviews pipeline changes.
 
-> **A flaky check** gets ignored, then switched off. Fix or remove it within the week.
+> **Recap.** A flaky check fails by chance on unchanged code; ignored, it gets switched off, so fix or remove it within the week.
 
 #### [day4#check-pipeline-gate] What is wrong with this pipeline?
 
@@ -292,6 +297,8 @@ Build a pipeline with tests, type checks, a security scan and a dependency audit
 - Compare old and new outputs on retained real inputs
 - Move traffic slice by slice on measured agreement
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#the-legacy-parser] Every caller depends on a parser written for the English web form
 
 *A migration*
@@ -299,14 +306,14 @@ Build a pipeline with tests, type checks, a security scan and a dependency audit
 - **The legacy parser.** Old rules. Venue, date and hour in both languages; hours, attendees and purpose in English only.
 - **The model path.** Reads both languages, and makes its own mistakes (lab 2.2).
 
-> **A switch-over day** moves every caller at once, with no small way back.
+> **A switch-over day** moves every caller at once, with no small way back. Instead, a facade: one address in front of both paths.
 
-#### [day4#strangler-fig] Grow the new path around the old one, then retire the old
+#### [day4#strangler-fig] A strangler fig migration grows the new path around the old one, then retires the old
 
-*Strangler-style migration*
+*Four steps*
 
 1. **Facade** one address in front of both paths
-2. **Shadow** the new path runs on real traffic, nobody sees it
+2. **Shadow** shadow traffic: the new path runs on real requests, nobody sees it
 3. **Slices** traffic moves in small parts, on evidence
 4. **Retire** the old path, when nothing uses it
 
@@ -330,7 +337,7 @@ served = ("new"
 
 #### [day4#shadow-traffic] In shadow both paths run, and only one answers
 
-*Shadow traffic*
+*Both paths, one answer*
 
 - **Served.** The path the routing chose answers the caller, as today.
 - **Shadow.** The other path runs too. Its output is kept, never shown.
@@ -360,12 +367,14 @@ served = ("new"
 
 > **One number hides both stories:** 71 of 120 agree, 59%.
 
-#### [day4#disagreement-is-not-a-verdict] A disagreement says the paths differ, not which one is wrong
+#### [day4#disagreement-is-not-a-verdict] Where the paths disagree, which one is wrong?
 
 *Reading the disagreements*
 
 - **English: the new path's mistakes.** Seven rows: dates written day first, "about 5" attendees, a missing venue. Validation (lab 2.2) catches all three.
 - **Arabic: the old path's gap.** The legacy parser leaves hours, attendees and purpose empty. Here the new path is right.
+
+> A disagreement says the paths differ, not which one is wrong.
 
 ```bash
 # file: terminal
@@ -416,15 +425,19 @@ Route booking requests through a facade, run the model-backed extractor in shado
 - Write a test that reproduces a reported regression
 - Find the first bad commit with bisection
 
+Course map: Day 4 of 4, session 4 of 4
+
 #### [day4#ticket-0412] All 77 tests pass, and customers are being charged the wrong price
 
-*A regression in production*
+*A ticket arrives*
 
 **Contact centre, ticket 0412:** Customer C-02 booked the padel court for an hour and a half. The quote shows SAR 90.00; at SAR 90.00 an hour it should be SAR 135.00. Whole hours are right. The September invoices were right.
 
-#### [day4#roll-back-or-fix-forward] Stop the harm first: roll back when the cause is unknown
+> **Recap.** A regression: something that used to work has stopped working.
 
-*The first decision*
+#### [day4#roll-back-or-fix-forward] Stop the harm: roll back to the last good release, or fix forward with a new one?
+
+*Before any debugging*
 
 |  | Roll back | Fix forward |
 | --- | --- | --- |
@@ -461,7 +474,7 @@ def test_ninety_minutes_cost_ninety_minutes():
 
 #### [day4#halve-the-history] Bisection halves the history until one commit is left
 
-*Then debug · bisect*
+*Then debug · search*
 
 ```bash
 # file: terminal
@@ -472,7 +485,7 @@ git bisect reset
 
 > **The cost grows slowly.** Eleven commits take three or four test runs; a thousand take about ten.
 
-#### [day4#the-first-bad-commit] The first bad commit is a refactoring that named a variable
+#### [day4#the-first-bad-commit] What did the first bad commit change?
 
 *Then debug · read one commit*
 
@@ -487,7 +500,7 @@ git bisect reset
 - After: 90 // 60 = **1**, so 9000
 - Every pricing test used whole hours
 
-#### [day4#the-agents-diagnosis] Asked for the commit, the agent read the log and named the newest one
+#### [day4#the-agents-diagnosis] Asked for the commit, what did the agent do?
 
 *Then, the agent*
 
@@ -544,6 +557,6 @@ Decide between rollback and fix-forward for a pricing regression, reproduce it w
 
 #### [day4#next] Capstone: harden one model-backed integration, and show the numbers
 
-*Next*
+*Day 5*
 
 Take one of the three booking-assistant requests, or an approved open-source service. Measure it before and after under injected faults, report the results in your README, and defend it: eight minutes, then four of questions.
