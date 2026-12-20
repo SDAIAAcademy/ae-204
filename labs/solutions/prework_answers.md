@@ -54,4 +54,5 @@ line multiplied first and divided after. This is the regression of lab 4.4.
 ## Entry quiz
 
 Use three of the predict drills with changed numbers, one Parsons problem and D1 with another
-length. Ten minutes, on paper, no assistant.
+length. Ten minutes, on paper. It is a self-check: participants compare their own answers, and it
+carries no marks.

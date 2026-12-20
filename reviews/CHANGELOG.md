@@ -1,5 +1,13 @@
 # Changes
 
+## 2027.6.0 (2026-12-20)
+
+The course promises only what it holds. No lab code, check, data, checkpoint key or practice-question key changed.
+
+- Assessment: the exit check is no longer promised, because the course holds no paper for it. The assessed AI-off checkpoint of Day 1 (Lab 1.1, with its marking guide) stays and carries the whole 25% that it shared with the exit check; the capstone stays at 55% and the live defence at 20%. The pass rule does not change.
+- Corrected: the notes of `ai-off-tutor-full` (Day 1) no longer say that the weights and the policy come from the course definition, which does not hold them. The notes of the capstone `rubric` give the same three weights.
+- Pre-work: the entry quiz on the code-reading drills stays, as a self-check without marks.
+
 ## 2027.5.0 (2026-12-20)
 
 Corrections: statements that disagreed with the labs' own results or with a standard. No lab code, check, data, checkpoint key or practice-question key changed.
