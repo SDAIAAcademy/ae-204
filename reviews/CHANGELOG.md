@@ -1,5 +1,12 @@
 # Changes
 
+## 2027.4.0 (2026-12-20)
+
+Speaker notes only: four questions that the section slide had already answered now ask for something the room has not seen. No slide text, lab, data, checkpoint key or practice-question key changed.
+
+- Day 3 session 4: `a-secret-is-not-a-setting` asks what a place for the key must offer that a file in the repository cannot; `where-keys-leak` asks for a guess at the number of copies of a key.
+- Day 4 session 4: `ticket-0412` asks what goes wrong if the room debugs first; `roll-back-or-fix-forward` asks which conditions in the table the ticket meets, and which is missing.
+
 ## 2027.3.0 (2026-12-16)
 
 Pacing and terms: the slides now introduce each standard term where the course teaches or first needs it, recall what the prerequisites taught in one line, and reveal results after the room has predicted them. No lab step, data, solution, capstone brief, checkpoint key or practice-question key changed.

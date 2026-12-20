@@ -476,7 +476,7 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
     <div class="card c-coral"><h4>In the config file</h4><p class="small mb0">Committed, cloned to every laptop, readable by all who can read the code.</p></div>
     <div class="card c-teal frag"><h4>In a <dfn data-term="secret store|secret stores">secret store</dfn></h4><p class="small mb0">Kept outside the repository, access controlled and logged; <code>.secrets/</code> is ignored by git.</p></div>
   </div>
-  <aside class="notes"><p>Ask where the key should live instead. Press 1: a secret store. In the lab, the store is a folder with one file per secret, the way platforms mount secrets into a container; a vault service is the larger form. OWASP's Secrets Management Cheat Sheet adds the rest: least access, audit, rotation, and no secrets in code or images.</p><p>Sources: OWASP Secrets Management Cheat Sheet.</p></aside>
+  <aside class="notes"><p>Ask what a place for the key must offer that a file in the repository cannot. Press 1: a secret store, outside the repository, with access controlled and logged. In the lab, the store is a folder with one file per secret, the way platforms mount secrets into a container; a vault service is the larger form. OWASP's Secrets Management Cheat Sheet adds the rest: least access, audit, rotation, and no secrets in code or images.</p><p>Sources: OWASP Secrets Management Cheat Sheet.</p></aside>
 </section>
 
 <section class="slide" data-label="Rotation" id="rotate-with-an-overlap" data-lo="LO5">
@@ -500,7 +500,7 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
   'Authorization': 'Bearer standin-key-A'}
 model answered 401 for key standin-key-A: ...</code></pre>
   <div class="callout warn mt frag"><b>31 copies</b> in the log and in error bodies. Logs travel: they are shipped, kept and read by more people than any secret store.</div>
-  <aside class="notes"><p>Ask the room where a key ends up besides the store. Press 1: two lines of the log. Press 2: the count, and why logs matter. The first line is written for every call; the second is an error message that reaches the caller's body inside the stack trace that the start state's 500 answer still carries. The keys are synthetic. A real key in a log shared with a supplier is a security incident.</p></aside>
+  <aside class="notes"><p>Ask the room to guess how many copies of a key the start state of lab 3.4 leaves in the log and in error bodies. Press 1: two lines of the log. Press 2: the count, 31, and why logs matter. The first line is written for every call; the second is an error message that reaches the caller's body inside the stack trace that the start state's 500 answer still carries. The keys are synthetic. A real key in a log shared with a supplier is a security incident.</p></aside>
 </section>
 
 <section class="slide" data-label="Redact" id="redact-at-the-source" data-lo="LO5">

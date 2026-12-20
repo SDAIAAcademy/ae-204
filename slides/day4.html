@@ -411,7 +411,7 @@ served = ("new"
     <div class="msg user"><span class="who">Contact centre, ticket 0412</span>Customer C-02 booked the padel court for an hour and a half. The quote shows SAR 90.00; at SAR 90.00 an hour it should be SAR 135.00. Whole hours are right. The September invoices were right.</div>
   </div>
   <div class="callout recap mt frag"><b>Recap.</b> A <dfn data-term="regression|regressions">regression</dfn>: something that used to work has stopped working.</div>
-  <aside class="notes"><p>The ticket of lab 4.4, requests/ticket-0412.md. Let the room read it. Press 1: the name for it, one line (depth in AE-203). Eleven commits since the release v1.4.0: tidy-ups, documentation, two refactorings, none that says "change the price". Ask the room what they do first. Most say "read the pricing code" or "ask the agent". Both come later. The first decision is about the customers being charged now.</p></aside>
+  <aside class="notes"><p>The ticket of lab 4.4, requests/ticket-0412.md. Let the room read it. Press 1: the name for it, one line (depth in AE-203). Eleven commits since the release v1.4.0: tidy-ups, documentation, two refactorings, none that says "change the price". The section slide gave the order: roll back, then debug. Ask the room what goes wrong if they read the pricing code or ask the agent first. Bookings of an hour and a half stay short while they look, so the first decision is about the customers being charged now.</p></aside>
 </section>
 
 <section class="slide" data-label="First decision" id="roll-back-or-fix-forward" data-lo="LO6">
@@ -423,7 +423,7 @@ served = ("new"
     <tr class="frag"><td>Risk</td><td>good changes leave for a while</td><td>a rushed fix adds a second bug</td></tr>
   </table>
   <div class="callout tip mt frag"><b>Ticket 0412:</b> SAR 45 short on every 90-minute booking, cause unknown. Roll back to v1.4.0.</div>
-  <aside class="notes"><p>Press 1: when each fits. Press 2: the risk of each. Before press 3 ask the room to decide for ticket 0412. Press 3: roll back. The arithmetic: SAR 135 expected, SAR 90 charged, SAR 45 short on each booking of 90 minutes, and every hour of debugging adds more. Rolling back to the last release with right prices stops that now; debugging then happens without the clock running. Fix forward is right when the cause is already known and the change is one tested line, or when the old release cannot run any more, which is the next slide.</p></aside>
+  <aside class="notes"><p>Press 1: when each fits. Press 2: the risk of each. Before press 3 ask which facts of ticket 0412 meet the conditions for a rollback, and which condition for a fix forward is missing. Press 3: the facts, and the decision, roll back to v1.4.0. The arithmetic: SAR 135 expected, SAR 90 charged, SAR 45 short on each booking of 90 minutes, and every hour of debugging adds more. Rolling back to the last release with right prices stops that now; debugging then happens without the clock running. Fix forward is right when the cause is already known and the change is one tested line, or when the old release cannot run any more, which is the next slide.</p></aside>
 </section>
 
 <section class="slide" data-label="Unsafe rollback" id="when-rollback-is-unsafe" data-lo="LO6">
