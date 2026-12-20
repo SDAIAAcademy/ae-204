@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.4.0"
+version: "2027.5.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -623,7 +623,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **The stand-in again.** Fixed answers, and a real model's mistakes on a fixed share.
 - **Faults on purpose.** Slow, down, limited, changed. `tools/measure.py` measures before and after.
 
-> **Recap.** Its model client already has a timeout and a retry: a failed call that may pass is sent again.
+> **Recap.** Its model client starts the day with a timeout but no retry (sending a failed call again).
 
 #### [day2#agenda] Contracts, deadlines and retries
 
@@ -1328,7 +1328,7 @@ Location: /v1/jobs/J-0007
 
 *Jobs that never succeed*
 
-- **Dead at once.** The model refused the request (a 4xx). Lab 3.1: the blank request.
+- **Dead at once.** The model refused the request (a 4xx). Lab 3.1: the blank request, at its first 400.
 - **Dead after N attempts.** The fifth failure in a row.
 
 > **Dead letters are a list, not a bin.** Staff can see it, an alert counts it, and a named role empties it.
@@ -1498,7 +1498,7 @@ Re-check 100 stored requests one call at a time, then over one reused connection
 
 Course map: Day 3 of 4, session 3 of 4
 
-#### [day3#the-same-request-twice] A third of the requests repeat, in another case or spacing
+#### [day3#the-same-request-twice] A third of the requests repeat, some in another case or spacing
 
 *Repeated requests*
 
@@ -1559,7 +1559,7 @@ key = SHA-256( normalise(text) + model version + prompt version )
 *Answers in pieces*
 
 - **60 to 80 ms** first piece, direct
-- **500 to 700 ms** last of 12 pieces
+- **500 to 700 ms** last of 11 pieces
 
 > **Time to first byte**, the wait until the first piece arrives, is what a waiting person feels.
 
@@ -2103,7 +2103,7 @@ served = ("new"
 *Reading the disagreements*
 
 - **English: the new path's mistakes.** Seven rows: dates written day first, "about 5" attendees, a missing venue. Validation (lab 2.2) catches all three.
-- **Arabic: the old path's gap.** The legacy parser leaves hours, attendees and purpose empty. Here the new path is right.
+- **Arabic: the old path's gap.** The legacy parser leaves hours and attendees empty and calls every purpose "other". Here the new path is right.
 
 > A disagreement says the paths differ, not which one is wrong.
 
@@ -2175,7 +2175,7 @@ Course map: Day 4 of 4, session 4 of 4
 | When | users harmed, cause unknown, a good release exists | cause known, fix small and tested, or rollback unsafe |
 | Risk | good changes leave for a while | a rushed fix adds a second bug |
 
-> **Ticket 0412:** SAR 45 short on every 90-minute booking, cause unknown. Roll back to v1.4.0.
+> **Ticket 0412:** SAR 45 short on every 90-minute padel booking, cause unknown. Roll back to v1.4.0.
 
 #### [day4#when-rollback-is-unsafe] A rollback is safe only if the data can go back too
 

@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.4.0"
+version: "2027.5.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -45,7 +45,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **The stand-in again.** Fixed answers, and a real model's mistakes on a fixed share.
 - **Faults on purpose.** Slow, down, limited, changed. `tools/measure.py` measures before and after.
 
-> **Recap.** Its model client already has a timeout and a retry: a failed call that may pass is sent again.
+> **Recap.** Its model client starts the day with a timeout but no retry (sending a failed call again).
 
 #### [day2#agenda] Contracts, deadlines and retries
 

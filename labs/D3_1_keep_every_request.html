@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab 3.1 · Keep every request through an outage · Software Engineering and Integration for AI Services</title>
-<meta name="generator" content="SDAIA Academy engine 1.1.1">
+<meta name="generator" content="SDAIA Academy engine 1.1.2">
 <link rel="icon" href="../_engine/icon.svg">
 <link rel="alternate" type="text/markdown" href="D3_1_keep_every_request.md">
 <link rel="describedby" href="../llms.txt">
@@ -90,15 +90,15 @@ uv run ../lab.py check 3.1</code></pre>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>Before: 8 posts make 8 drafts (3 duplicates); 26 requests answered 202 during the outage; after the restart 0 of 25 complete, so 25 are lost; 0 dead-letter jobs (the blank job is retried forever and then lost too). After: 5 drafts, 0 duplicates, 26 answered 202, 25 of 25 completed after the model came back, 0 lost, 1 dead job: the blank request, which the model refuses with 400 at its first attempt.</p>
+    <p>Before: 8 posts make 8 drafts (3 duplicates); 26 requests answered 202 during the outage; after the restart 0 of 25 complete, so 25 are lost; 0 dead-letter jobs (the blank job is retried forever and then lost too). After: 5 drafts, 0 duplicates, 26 answered 202, 25 of 25 completed after the model came back, 0 lost, 1 dead job: the blank request. It fails four times with 503 during the outage, like the others; at the fifth attempt the model is back and refuses it with 400, so it is dead at once.</p>
     <p>The outage runs from virtual second 10 to 50. A job fails at 10, 15 (due at 12), 20 (due at 19) and 30 (due at 28), is due again at 46, and succeeds at 50 after four failures: the fifth attempt is the one that works. Check-yourself 3: 2 + 4 + 8 + 16 = 30 seconds between the first and the fifth attempt; for an hour, cap the wait (for example five minutes) and allow about twenty attempts.</p>
     <p>Common errors: setting <code>idem_key</code> in step 2, so the first resend raises an integrity error (leave it empty until step 3, or answer with the existing id); no commit after a write; <code>next_at</code> left unchanged, so a failed job is due again at once; <code>due</code> still returning dead jobs; returning <code>sqlite3.Row</code> from <code>get</code>, which the HTTP route cannot turn into JSON. The check runs the measurement and wants 0 lost, 0 duplicates and exactly 1 dead job, and the tests to pass. Solution: <code>labs/solutions/S3_1.py</code>, with the methods in <code>labs/solutions/files/3.1-jobs-methods.py</code>.</p>
   </details>
 </article>
 <nav class="pager"><a href="D2_4_stop_retry_storm.html" rel="prev">← Previous lab</a><a href="D3_2_nightly_recheck_requests.html" rel="next">Next lab →</a></nav>
 </main>
-<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering and Integration for AI Services<br><span class="muted">Course version 2027.4.0 · engine 1.1.1 · built 2026-12-20 · commit f05c876</span></div></footer>
-<script type="application/json" id="academy-data">{"v":1,"engine":"1.1.1","build":{"at":"2026-12-20T01:24:03Z","version":"2027.4.0","commit":"f05c876"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering and Integration for AI Services","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"3.1","title":"Keep every request through an outage","summary":"Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one.","minutes":25,"day":3,"unit":"Day 3","session":1,"deck":"../slides/day3.html#lab-3-1","prev":"D2_4_stop_retry_storm.html","next":"D3_2_nightly_recheck_requests.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Software Engineering and Integration for AI Services<br><span class="muted">Course version 2027.5.0 · engine 1.1.2 · built 2026-12-20 · commit 352d38f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.1.2","build":{"at":"2026-12-20T09:24:57Z","version":"2027.5.0","commit":"352d38f"},"course":{"id":"ae-204","code":"AE-204","title":"Software Engineering and Integration for AI Services","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-204/","repo":"SDAIAAcademy/ae-204","home":"../index.html"},"lab":{"id":"3.1","title":"Keep every request through an outage","summary":"Send 30 requests, 25 of them while the model is down, and restart the worker halfway; count lost and duplicated requests with an in-memory queue, then with a durable one.","minutes":25,"day":3,"unit":"Day 3","session":1,"deck":"../slides/day3.html#lab-3-1","prev":"D2_4_stop_retry_storm.html","next":"D3_2_nightly_recheck_requests.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
 <script src="../_engine/academy.js"></script>
 </body>
 </html>

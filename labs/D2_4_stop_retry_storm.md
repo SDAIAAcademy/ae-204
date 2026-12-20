@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.4.0"
+version: "2027.5.0"
 lab: "2.4"
 language: "en"
 view: "trainee"
@@ -67,11 +67,11 @@ git commit -m "Booking assistant: retry in one layer, with backoff, jitter and a
 uv run ../lab.py check 2.4
 ```
 
-The check wants exactly one layer with more than one attempt, at most 40 model calls in the outage, exactly 10 calls for the 10 rejected requests, at least 190 of 200 requests succeeding under partial failure, at most 40 retries in the busiest 10 ms, and every test green.
+The check wants exactly one layer with more than one attempt, at most 40 model calls in the outage, exactly 10 calls for the 10 rejected requests, at least 185 of 200 requests succeeding under partial failure, at most 40 retries in the busiest 10 ms, and every test green.
 
 ### ✱ Stretch
 
-Run the partial-failure scenario with a budget of 5% and of 20%, and explain the difference in successful requests. Note the outage calls for each too. Put your committed value back afterwards: one of the two fails the check.
+Run the partial-failure scenario with a budget of 5% and of 20%, and explain the difference in successful requests. Note the outage calls for each too. Put your committed value back afterwards.
 
 ## Check yourself
 

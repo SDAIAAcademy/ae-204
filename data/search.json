@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T01:24:03Z",
-    "version": "2027.4.0",
-    "commit": "f05c876"
+    "at": "2026-12-20T09:24:57Z",
+    "version": "2027.5.0",
+    "commit": "352d38f"
   },
   "lang": "en",
   "dir": "ltr",
@@ -411,7 +411,7 @@
       "n": 3,
       "session": 0,
       "title": "The booking assistant turns a request in people's words into a draft booking",
-      "text": "The service of Days 2 and 3 The booking assistant turns a request in people's words into a draft booking Callers the citizen portal and the staff app → The booking assistant an HTTP service with a SQLite store → Hosted model reads Arabic or English requests The stand-in again Fixed answers, and a real model's mistakes on a fixed share. Faults on purpose Slow, down, limited, changed. tools/measure.py measures before and after. Recap. Its model client already has a timeout and a retry: a failed call that may pass is sent again.",
+      "text": "The service of Days 2 and 3 The booking assistant turns a request in people's words into a draft booking Callers the citizen portal and the staff app → The booking assistant an HTTP service with a SQLite store → Hosted model reads Arabic or English requests The stand-in again Fixed answers, and a real model's mistakes on a fixed share. Faults on purpose Slow, down, limited, changed. tools/measure.py measures before and after. Recap. Its model client starts the day with a timeout but no retry (sending a failed call again).",
       "href": "../slides/day2.html#meet-booking-assistant"
     },
     {
@@ -960,7 +960,7 @@
       "n": 13,
       "session": 1,
       "title": "A job that will never succeed becomes a dead letter: stop, and show it to people",
-      "text": "Jobs that never succeed A job that will never succeed becomes a dead letter: stop, and show it to people Dead at once The model refused the request (a 4xx). Lab 3.1: the blank request. Dead after N attempts The fifth failure in a row. Dead letters are a list, not a bin. Staff can see it, an alert counts it, and a named role empties it.",
+      "text": "Jobs that never succeed A job that will never succeed becomes a dead letter: stop, and show it to people Dead at once The model refused the request (a 4xx). Lab 3.1: the blank request, at its first 400. Dead after N attempts The fifth failure in a row. Dead letters are a list, not a bin. Staff can see it, an alert counts it, and a named role empties it.",
       "href": "../slides/day3.html#dead-letter"
     },
     {
@@ -1094,8 +1094,8 @@
       "id": "the-same-request-twice",
       "n": 28,
       "session": 3,
-      "title": "A third of the requests repeat, in another case or spacing",
-      "text": "Repeated requests A third of the requests repeat, in another case or spacing Book V-07 on 2026-11-03 for 2 hours, 9 people. book v-07 on 2026-11-03 for 2 hours, 9 people. Lab 3.3: 120 requests need only 92 model calls Each model call costs money and about a second A cache keeps answers and serves one again when its request repeats: a hit. A request it has not seen is a miss.",
+      "title": "A third of the requests repeat, some in another case or spacing",
+      "text": "Repeated requests A third of the requests repeat, some in another case or spacing Book V-07 on 2026-11-03 for 2 hours, 9 people. book v-07 on 2026-11-03 for 2 hours, 9 people. Lab 3.3: 120 requests need only 92 model calls Each model call costs money and about a second A cache keeps answers and serves one again when its request repeats: a hit. A request it has not seen is a miss.",
       "href": "../slides/day3.html#the-same-request-twice"
     },
     {
@@ -1140,7 +1140,7 @@
       "n": 33,
       "session": 3,
       "title": "A stream sends the reply in pieces: the first words arrive long before the last",
-      "text": "Answers in pieces A stream sends the reply in pieces: the first words arrive long before the last 60 to 80 ms first piece, direct 500 to 700 ms last of 12 pieces Time to first byte , the wait until the first piece arrives, is what a waiting person feels.",
+      "text": "Answers in pieces A stream sends the reply in pieces: the first words arrive long before the last 60 to 80 ms first piece, direct 500 to 700 ms last of 11 pieces Time to first byte , the wait until the first piece arrives, is what a waiting person feels.",
       "href": "../slides/day3.html#a-stream-sends-pieces"
     },
     {
@@ -1572,7 +1572,7 @@
       "n": 31,
       "session": 3,
       "title": "Where the paths disagree, which one is wrong?",
-      "text": "Reading the disagreements Where the paths disagree, which one is wrong? English: the new path's mistakes Seven rows: dates written day first, \"about 5\" attendees, a missing venue. Validation (lab 2.2) catches all three. Arabic: the old path's gap The legacy parser leaves hours, attendees and purpose empty. Here the new path is right. A disagreement says the paths differ, not which one is wrong. uv run python tools/measure.py 4.3 --disagreements ar",
+      "text": "Reading the disagreements Where the paths disagree, which one is wrong? English: the new path's mistakes Seven rows: dates written day first, \"about 5\" attendees, a missing venue. Validation (lab 2.2) catches all three. Arabic: the old path's gap The legacy parser leaves hours and attendees empty and calls every purpose \"other\". Here the new path is right. A disagreement says the paths differ, not which one is wrong. uv run python tools/measure.py 4.3 --disagreements ar",
       "href": "../slides/day4.html#disagreement-is-not-a-verdict"
     },
     {
@@ -1626,7 +1626,7 @@
       "n": 37,
       "session": 4,
       "title": "Stop the harm: roll back to the last good release, or fix forward with a new one?",
-      "text": "Before any debugging Stop the harm: roll back to the last good release, or fix forward with a new one? Roll back Fix forward When users harmed, cause unknown, a good release exists cause known, fix small and tested, or rollback unsafe Risk good changes leave for a while a rushed fix adds a second bug Ticket 0412: SAR 45 short on every 90-minute booking, cause unknown. Roll back to v1.4.0.",
+      "text": "Before any debugging Stop the harm: roll back to the last good release, or fix forward with a new one? Roll back Fix forward When users harmed, cause unknown, a good release exists cause known, fix small and tested, or rollback unsafe Risk good changes leave for a while a rushed fix adds a second bug Ticket 0412: SAR 45 short on every 90-minute padel booking, cause unknown. Roll back to v1.4.0.",
       "href": "../slides/day4.html#roll-back-or-fix-forward"
     },
     {

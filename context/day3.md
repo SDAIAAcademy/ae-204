@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.4.0"
+version: "2027.5.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -153,7 +153,7 @@ Location: /v1/jobs/J-0007
 
 *Jobs that never succeed*
 
-- **Dead at once.** The model refused the request (a 4xx). Lab 3.1: the blank request.
+- **Dead at once.** The model refused the request (a 4xx). Lab 3.1: the blank request, at its first 400.
 - **Dead after N attempts.** The fifth failure in a row.
 
 > **Dead letters are a list, not a bin.** Staff can see it, an alert counts it, and a named role empties it.
@@ -323,7 +323,7 @@ Re-check 100 stored requests one call at a time, then over one reused connection
 
 Course map: Day 3 of 4, session 3 of 4
 
-#### [day3#the-same-request-twice] A third of the requests repeat, in another case or spacing
+#### [day3#the-same-request-twice] A third of the requests repeat, some in another case or spacing
 
 *Repeated requests*
 
@@ -384,7 +384,7 @@ key = SHA-256( normalise(text) + model version + prompt version )
 *Answers in pieces*
 
 - **60 to 80 ms** first piece, direct
-- **500 to 700 ms** last of 12 pieces
+- **500 to 700 ms** last of 11 pieces
 
 > **Time to first byte**, the wait until the first piece arrives, is what a waiting person feels.
 

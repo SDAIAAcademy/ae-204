@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.4.0"
+version: "2027.5.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -372,7 +372,7 @@ served = ("new"
 *Reading the disagreements*
 
 - **English: the new path's mistakes.** Seven rows: dates written day first, "about 5" attendees, a missing venue. Validation (lab 2.2) catches all three.
-- **Arabic: the old path's gap.** The legacy parser leaves hours, attendees and purpose empty. Here the new path is right.
+- **Arabic: the old path's gap.** The legacy parser leaves hours and attendees empty and calls every purpose "other". Here the new path is right.
 
 > A disagreement says the paths differ, not which one is wrong.
 
@@ -444,7 +444,7 @@ Course map: Day 4 of 4, session 4 of 4
 | When | users harmed, cause unknown, a good release exists | cause known, fix small and tested, or rollback unsafe |
 | Risk | good changes leave for a while | a rushed fix adds a second bug |
 
-> **Ticket 0412:** SAR 45 short on every 90-minute booking, cause unknown. Roll back to v1.4.0.
+> **Ticket 0412:** SAR 45 short on every 90-minute padel booking, cause unknown. Roll back to v1.4.0.
 
 #### [day4#when-rollback-is-unsafe] A rollback is safe only if the data can go back too
 
