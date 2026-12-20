@@ -1,5 +1,16 @@
 # Changes
 
+## 2027.5.0 (2026-12-20)
+
+Corrections: statements that disagreed with the labs' own results or with a standard. No lab code, check, data, checkpoint key or practice-question key changed.
+
+- Day 1: the notes of `from-request-to-shell` said the label deletes the working folder; `rm` refuses to remove "." itself, so they now say that a second command runs and that another label could delete files.
+- Day 2: the recap on `meet-booking-assistant` (and the notes of Day 1 `next`) gave the model client a retry; it has a timeout and sends each call once until session 4.
+- Day 3: the streamed reply has 11 pieces, not 12 (`a-stream-sends-pieces`, lab 3.3). A third of the requests repeat, and only some of those in another case or spacing (`the-same-request-twice`, lab 3.3). The blank request of lab 3.1 is dead at its first 400, which is its fifth attempt (`dead-letter`, lab 3.1).
+- Day 4: the legacy parser answers "other" for the purpose of an Arabic request and leaves only hours and attendees empty (`disagreement-is-not-a-verdict`). The SAR 45 of ticket 0412 holds for the padel court (`roll-back-or-fix-forward`, lab 4.4). The history since v1.4.0 also touches a docstring in `audit.py`, and the change in `auth.py` is a docstring (`when-rollback-is-unsafe`, lab 4.4).
+- Lab 2.4: the page now gives the threshold the check uses, 185 of 200, so a budget of 5% (189) passes too.
+- Pre-work answer D1 and a comment in `labs/kit/features.py`: the regression is the one of lab 4.4, not 4.2.
+
 ## 2027.4.0 (2026-12-20)
 
 Speaker notes only: four questions that the section slide had already answered now ask for something the room has not seen. No slide text, lab, data, checkpoint key or practice-question key changed.

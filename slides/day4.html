@@ -363,7 +363,7 @@ served = ("new"
   <h2>Where the paths disagree, which one is wrong?</h2>
   <div class="cols cols-2">
     <div class="card c-coral flat frag"><h4>English: the new path's mistakes</h4><p class="small mb0">Seven rows: dates written day first, "about 5" attendees, a missing venue. Validation (lab 2.2) catches all three.</p></div>
-    <div class="card c-navy flat frag"><h4>Arabic: the old path's gap</h4><p class="small mb0">The legacy parser leaves hours, attendees and purpose empty. Here the new path is right.</p></div>
+    <div class="card c-navy flat frag"><h4>Arabic: the old path's gap</h4><p class="small mb0">The legacy parser leaves hours and attendees empty and calls every purpose "other". Here the new path is right.</p></div>
   </div>
   <div class="callout tip mt frag">A disagreement says the paths differ, not which one is wrong.</div>
   <pre class="code s mt" data-file="terminal"><code class="language-bash">uv run python tools/measure.py 4.3 --disagreements ar</code></pre>
@@ -422,8 +422,8 @@ served = ("new"
     <tr class="frag"><td>When</td><td>users harmed, cause unknown, a good release exists</td><td>cause known, fix small and tested, or rollback unsafe</td></tr>
     <tr class="frag"><td>Risk</td><td>good changes leave for a while</td><td>a rushed fix adds a second bug</td></tr>
   </table>
-  <div class="callout tip mt frag"><b>Ticket 0412:</b> SAR 45 short on every 90-minute booking, cause unknown. Roll back to v1.4.0.</div>
-  <aside class="notes"><p>Press 1: when each fits. Press 2: the risk of each. Before press 3 ask which facts of ticket 0412 meet the conditions for a rollback, and which condition for a fix forward is missing. Press 3: the facts, and the decision, roll back to v1.4.0. The arithmetic: SAR 135 expected, SAR 90 charged, SAR 45 short on each booking of 90 minutes, and every hour of debugging adds more. Rolling back to the last release with right prices stops that now; debugging then happens without the clock running. Fix forward is right when the cause is already known and the change is one tested line, or when the old release cannot run any more, which is the next slide.</p></aside>
+  <div class="callout tip mt frag"><b>Ticket 0412:</b> SAR 45 short on every 90-minute padel booking, cause unknown. Roll back to v1.4.0.</div>
+  <aside class="notes"><p>Press 1: when each fits. Press 2: the risk of each. Before press 3 ask which facts of ticket 0412 meet the conditions for a rollback, and which condition for a fix forward is missing. Press 3: the facts, and the decision, roll back to v1.4.0. The arithmetic: SAR 135 expected, SAR 90 charged, SAR 45 short on each 90-minute booking of the padel court (at another hourly rate the gap differs), and every hour of debugging adds more. Rolling back to the last release with right prices stops that now; debugging then happens without the clock running. Fix forward is right when the cause is already known and the change is one tested line, or when the old release cannot run any more, which is the next slide.</p></aside>
 </section>
 
 <section class="slide" data-label="Unsafe rollback" id="when-rollback-is-unsafe" data-lo="LO6">
@@ -435,7 +435,7 @@ served = ("new"
     <li class="frag">Keep the last good build ready to deploy</li>
     <li class="frag">Ticket 0412 touched pricing code only: no data changed shape</li>
   </ul>
-  <aside class="notes"><p>Press 1: the database. Press 2: data already out. Press 3: the last good build. Press 4: ticket 0412. Expand-then-contract changes to a schema (add the new column, use it, remove the old one in a later release) keep rollback possible, and that is a design choice made before the incident. A feature switch is the fastest rollback of all, when the change sits behind one. For the booking service, the history since v1.4.0 touches the README, pricing, a docstring in store.py, comments in auth, docs and an example settings file: nothing in the data.</p></aside>
+  <aside class="notes"><p>Press 1: the database. Press 2: data already out. Press 3: the last good build. Press 4: ticket 0412. Expand-then-contract changes to a schema (add the new column, use it, remove the old one in a later release) keep rollback possible, and that is a design choice made before the incident. A feature switch is the fastest rollback of all, when the change sits behind one. For the booking service, the history since v1.4.0 touches the README, pricing, docstrings in store.py, auth.py and audit.py, docs and an example settings file: nothing in the data.</p></aside>
 </section>
 
 <section class="slide" data-label="Reproduce" id="reproduce-first" data-lo="LO1">

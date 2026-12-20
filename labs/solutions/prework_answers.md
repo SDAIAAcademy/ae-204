@@ -49,7 +49,7 @@ def test_create_refuses_overlap(service):
 
 **D1.** True for whole hours (120 minutes: 2 hours either way). False for any length with a
 half hour: 90 minutes gives `hours = 1`, so an hour and a half is charged as one hour. The old
-line multiplied first and divided after. This is the regression of lab 4.2.
+line multiplied first and divided after. This is the regression of lab 4.4.
 
 ## Entry quiz
 

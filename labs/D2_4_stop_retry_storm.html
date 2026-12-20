@@ -49,12 +49,12 @@ uv run pytest
 git add -A
 git commit -m "Booking assistant: retry in one layer, with backoff, jitter and a budget"
 uv run ../lab.py check 2.4</code></pre>
-    <p>The check wants exactly one layer with more than one attempt, at most 40 model calls in the outage, exactly 10 calls for the 10 rejected requests, at least 190 of 200 requests succeeding under partial failure, at most 40 retries in the busiest 10 ms, and every test green.</p>
+    <p>The check wants exactly one layer with more than one attempt, at most 40 model calls in the outage, exactly 10 calls for the 10 rejected requests, at least 185 of 200 requests succeeding under partial failure, at most 40 retries in the busiest 10 ms, and every test green.</p>
   </div>
 
   <div class="step stretch">
     <h3>✱ Stretch</h3>
-    <p>Run the partial-failure scenario with a budget of 5% and of 20%, and explain the difference in successful requests. Note the outage calls for each too. Put your committed value back afterwards: one of the two fails the check.</p>
+    <p>Run the partial-failure scenario with a budget of 5% and of 20%, and explain the difference in successful requests. Note the outage calls for each too. Put your committed value back afterwards.</p>
   </div>
 
   <h2>Check yourself</h2>
@@ -67,7 +67,7 @@ uv run ../lab.py check 2.4</code></pre>
   <details class="instructor">
     <summary>For the trainer</summary>
     <p>Before, with 4, 4 and 4 attempts: the outage sends 1,280 model calls for 20 requests (64 each); the 10 rejected requests cost 640 calls; under partial failure 200 of 200 succeed with 222 calls; the busiest 10 ms holds 100 retries, because every caller waits the same 100 ms. After the reference (portal 1, the booking assistant 1, client 3 with base 0.1 s, cap 2 s and full jitter, budget 10% with a minimum of 2): 22 calls in the outage, 10 for the rejected requests, 198 of 200 succeed with 220 calls, 18 in the busiest 10 ms.</p>
-    <p>Stretch, measured: with a 5% budget, the outage costs 22 calls and 189 of 200 requests succeed with 210 calls, which fails the check's 190; with 20%, the outage costs 24 calls and all 200 succeed with 222 calls. In the partial failure, about 20 first calls fail: a 5% budget allows about 10 retries, so about 10 requests that one retry would have saved are lost. A higher budget buys success when failures are rare and costs little in an outage, because the extra load can never exceed the ratio: 20% of 20 requests is 4 extra calls.</p>
+    <p>Stretch, measured: with a 5% budget, the outage costs 22 calls and 189 of 200 requests succeed with 210 calls, which still passes the check (185 or more); with 20%, the outage costs 24 calls and all 200 succeed with 222 calls. In the partial failure, about 20 first calls fail: a 5% budget allows about 10 retries, so about 10 requests that one retry would have saved are lost. A higher budget buys success when failures are rare and costs little in an outage, because the extra load can never exceed the ratio: 20% of 20 requests is 4 extra calls.</p>
     <p>Common errors: jitter added without exponential growth; a delay that calls <code>random</code> instead of the <code>rng</code> passed in, so runs do not repeat; retries moved to the portal: the measurement applies the budget at the client layer only, so a portal that retries needs at most 2 attempts to stay under 40 outage calls, which is a good moment to ask why the client is the better place; <code>retryable</code> written against status numbers instead of the client's error classes. Solution: <code>labs/solutions/S2_4.py</code>.</p>
   </details>
 </article>

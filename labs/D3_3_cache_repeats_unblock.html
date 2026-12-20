@@ -1,13 +1,13 @@
 <article class="lab" data-lab="3.3">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>A third of the booking requests repeat an earlier one, in another case or spacing, and every repeat is paid for again. Cache the model's answers by the normalised input and the model and prompt versions, so that no answer of an old model is served after a change. Then find why a streamed reply arrives all at once through the gateway, and fix it on that route only.</p>
+    <p>A third of the booking requests repeat an earlier one, some in another case or spacing, and every repeat is paid for again. Cache the model's answers by the normalised input and the model and prompt versions, so that no answer of an old model is served after a change. Then find why a streamed reply arrives all at once through the gateway, and fix it on that route only.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
     <li>The workspace; the lab starts from <code>start/3.3</code>: the booking service with the booking assistant, the cache module <code>src/booking/assist/cache.py</code> (<code>NoCache</code>, <code>DictCache</code>, <code>key_for</code>, <code>make_cache</code>) and the gateway <code>src/booking/assist/gateway.py</code> with its table <code>ROUTES</code></li>
-    <li>The measurement sends 120 requests and moves the model from m-2026-09 to m-2026-10 after the 60th; then it streams one reply of 12 pieces, 40 ms apart, directly and through the gateway</li>
+    <li>The measurement sends 120 requests and moves the model from m-2026-09 to m-2026-10 after the 60th; then it streams one reply of 11 pieces, 40 ms apart, directly and through the gateway</li>
     <li>AI policy: full. Use Sanad or your own coding agent if you like; you own and explain every line</li>
   </ul>
 

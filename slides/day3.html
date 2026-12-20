@@ -150,11 +150,11 @@ Location: /v1/jobs/J-0007
   <div class="kicker">Jobs that never succeed</div>
   <h2>A job that will never succeed becomes a <dfn data-term="dead letter|dead letters|dead-letter">dead letter</dfn>: stop, and show it to people</h2>
   <div class="cols cols-2">
-    <div class="card c-coral frag"><h4>Dead at once</h4><p class="small mb0">The model refused the request (a 4xx). Lab 3.1: the blank request.</p></div>
+    <div class="card c-coral frag"><h4>Dead at once</h4><p class="small mb0">The model refused the request (a 4xx). Lab 3.1: the blank request, at its first 400.</p></div>
     <div class="card c-navy frag"><h4>Dead after N attempts</h4><p class="small mb0">The fifth failure in a row.</p></div>
   </div>
   <div class="callout note mt frag"><b>Dead letters are a list, not a bin.</b> Staff can see it, an alert counts it, and a named role empties it.</div>
-  <aside class="notes"><p>Press 1: dead at once. Press 2: dead after the last attempt. Press 3: who sees the list. Retrying a 4xx forever is the queue version of yesterday's retry of a 400: it costs calls and never succeeds. The stretch of lab 3.1 asks who owns the dead-letter list. A good answer names a role and a time: the duty clerk reads it each morning.</p></aside>
+  <aside class="notes"><p>Press 1: dead at once. Press 2: dead after the last attempt. Press 3: who sees the list. In lab 3.1 the blank request first fails four times with 503, like every job in the outage; the 400 comes when the model is back. Retrying a 4xx forever is the queue version of yesterday's retry of a 400: it costs calls and never succeeds. The stretch of lab 3.1 asks who owns the dead-letter list. A good answer names a role and a time: the duty clerk reads it each morning.</p></aside>
 </section>
 
 <section class="slide" id="check-job-resend" data-lo="LO5">
@@ -313,7 +313,7 @@ for chunk in chunks(texts, 50):
 
 <section class="slide" data-label="Repeats" id="the-same-request-twice" data-lo="LO5">
   <div class="kicker">Repeated requests</div>
-  <h2>A third of the requests repeat, in another case or spacing</h2>
+  <h2>A third of the requests repeat, some in another case or spacing</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="two requests"><code>Book V-07 on 2026-11-03 for 2 hours, 9 people.
 book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
@@ -379,10 +379,10 @@ book  v-07 on 2026-11-03 for 2 hours,  9 people.</code></pre>
   <h2>A <dfn data-term="stream|streams|streaming|streamed">stream</dfn> sends the reply in pieces: the first words arrive long before the last</h2>
   <div class="cols cols-2">
     <div class="stat center frag"><div class="big">60 to 80 ms</div><div class="lbl">first piece, direct</div></div>
-    <div class="stat center frag"><div class="big">500 to 700 ms</div><div class="lbl">last of 12 pieces</div></div>
+    <div class="stat center frag"><div class="big">500 to 700 ms</div><div class="lbl">last of 11 pieces</div></div>
   </div>
   <div class="callout note mt frag"><b><dfn>Time to first byte</dfn></b>, the wait until the first piece arrives, is what a waiting person feels.</div>
-  <aside class="notes"><p>Press 1: the first piece. Press 2: the last piece. Press 3: time to first byte. The stand-in streams its reply as server-sent events: 12 pieces, 40 ms apart, each a "data:" line, ending with "data: [DONE]". The format is the HTML standard's EventSource; providers use the same shape for chat completions.</p><p>Sources: WHATWG HTML, server-sent events.</p></aside>
+  <aside class="notes"><p>Press 1: the first piece. Press 2: the last piece. Press 3: time to first byte. The stand-in streams its reply as server-sent events: 11 pieces, 40 ms apart, each a "data:" line, then a closing "data: [DONE]". The format is the HTML standard's EventSource; providers use the same shape for chat completions.</p><p>Sources: WHATWG HTML, server-sent events.</p></aside>
 </section>
 
 <section class="slide" data-label="Gateway" id="the-gateway-holds-it" data-lo="LO5">

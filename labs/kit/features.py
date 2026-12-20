@@ -626,7 +626,7 @@ JINJA_LOCK: list[Edit] = [
     ),
 ]
 
-# --------------------------------------------------------------------------- lab 4.2: a history with one regression
+# --------------------------------------------------------------------------- lab 4.4: a history with one regression
 
 HISTORY: list[tuple[str, str, list[Edit]]] = [
     (
