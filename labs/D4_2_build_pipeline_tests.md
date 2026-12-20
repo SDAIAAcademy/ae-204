@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.5.0"
+version: "2027.6.0"
 lab: "4.2"
 language: "en"
 view: "trainee"

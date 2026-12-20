@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.5.0"
+version: "2027.6.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -61,7 +61,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *How this course works*
 
-- **AI off.** Lab 1.1's checkpoint, the exit check, your first diagnosis on Day 4.
+- **AI off.** Lab 1.1's checkpoint and your first diagnosis on Day 4.
 - **AI as a tutor.** Test, review and security labs: your own first attempt, then an assistant may criticise it.
 - **AI in full.** A coding agent in the integration labs and the capstone. You own every merged line and defend it live.
 

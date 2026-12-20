@@ -1,8 +1,8 @@
 # Pre-work: code-reading drills
 
-About two hours, before Day 1, without an assistant and without running the code first. The
-entry quiz on Day 1 asks questions of the same kind. All of the code is from the booking service
-you work on during the course (`labs/kit/base/src/booking/`).
+About two hours, before Day 1, without an assistant and without running the code first. A
+short entry quiz on Day 1 asks questions of the same kind; it is a self-check and carries no
+marks. All of the code is from the booking service you work on during the course (`labs/kit/base/src/booking/`).
 
 How to do a drill: write your answer on paper, then run the code to check yourself. A wrong
 prediction is the useful result: find the line you misread.
