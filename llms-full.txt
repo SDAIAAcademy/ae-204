@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.6.0"
+version: "2027.7.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -668,7 +668,7 @@ Course map: Day 2 of 4, session 1 of 4
 | No text | 500 and a traceback |
 | Text of 2,500 characters (limit 2,000) | 201: accepted |
 | Unknown draft id | 500 and a traceback |
-| Model down | 500, no Retry-After |
+| Model down | 500, no `Retry-After` (seconds to wait) |
 | Model too slow | 500 |
 
 > **Measured.** 0 of 8 contract cases pass; valid answers carry no ids and no versions.
@@ -693,7 +693,7 @@ Course map: Day 2 of 4, session 1 of 4
 | --- | --- | --- |
 | 500 Internal Server Error | A bug of ours | No: we fix it |
 | 502 Bad Gateway | The model refused our call (expired key) | No: we fix it |
-| 503 Service Unavailable | The model is down or limits us | Yes, after Retry-After |
+| 503 Service Unavailable | The model is down or limits us | Yes, after the seconds in `Retry-After` |
 | 504 Gateway Timeout | The model did not answer in time | Yes, later |
 
 #### [day2#map-errors-once] Sort every failure into a status in one handler
@@ -716,15 +716,6 @@ except Exception:
     log.exception("request %s failed", request_id)
     status = 500
 ```
-
-#### [day2#retry-after] Retry-After turns the caller's guess into a schedule
-
-*503 with a schedule*
-
-- The header gives seconds, or a date: `Retry-After: 2`
-- The model sends one with its 429 or 503; pass its value on, do not invent your own
-- A well-behaved caller waits at least that long before the next attempt
-- Without it, every caller picks a number, and most pick one second
 
 #### [day2#error-bodies] An error body says what to do, and nothing about our insides
 
@@ -1062,7 +1053,7 @@ Course map: Day 2 of 4, session 4 of 4
 
 *Many careful layers*
 
-> **Recap.** Retry only what may pass next time, and wait longer after each failure: exponential backoff doubles the wait.
+> **Recap.** Retry only what may pass next time. Double the wait after each failure (exponential backoff), or wait the seconds that the `Retry-After` header gives.
 
 1. **Portal** 4 attempts
 2. **Booking assistant** 4 attempts each
@@ -1092,21 +1083,6 @@ A retry storm: retries pile onto a failing service and keep it down.
 - **The danger.** A POST timed out. It may have succeeded. Sending it again may create a second draft.
 - **The precondition.** An idempotent request changes nothing more when repeated. Reads are idempotent. A create is idempotent only when the server recognises the repeat, as Day 3 adds.
 
-#### [day2#backoff-and-jitter] Backoff spaces retries; jitter, a random share of each wait, spreads them apart
-
-*When to retry*
-
-```python
-# file: full jitter
-wait = min(cap, base * 2 ** (retry - 1))   # 100, 200, 400 ms ... cap 2 s
-sleep(random.uniform(0, wait))
-```
-
-| Item | Value |
-| --- | --- |
-| No jitter: retries in the busiest 10 ms | 100 |
-| Full jitter | 18 |
-
 #### [day2#one-layer-retries] Let one layer retry: the one that sees the failure
 
 *Where to retry*
@@ -1115,9 +1091,11 @@ sleep(random.uniform(0, wait))
 | --- | --- | --- |
 | Portal | 4 | 1 |
 | Booking assistant | 4 | 1 |
-| Model client | 4 | 3, with backoff and jitter |
+| Model client | 4 | 3, with backoff |
 
 The client sees the model's status and its Retry-After; the layers above see only "it failed".
+
+> **Jitter**: wait a random time between 0 and the backoff. Of 100 callers that fail together, 18 retry in the busiest 10 ms, not 100.
 
 #### [day2#retry-budget] A retry budget caps retries as a share of requests
 

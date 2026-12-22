@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:25:00Z",
-    "version": "2027.6.0",
-    "commit": "8f418f6"
+    "at": "2026-12-22T12:34:42Z",
+    "version": "2027.7.0",
+    "commit": "8251342"
   },
   "lang": "en",
   "dir": "ltr",
@@ -447,7 +447,7 @@
       "n": 7,
       "session": 1,
       "title": "What the booking assistant answers today, case by case",
-      "text": "The starting point What the booking assistant answers today, case by case Case Status today Body is not JSON 500 and a Python traceback No text 500 and a traceback Text of 2,500 characters (limit 2,000) 201: accepted Unknown draft id 500 and a traceback Model down 500, no Retry-After Model too slow 500 Measured. 0 of 8 contract cases pass; valid answers carry no ids and no versions.",
+      "text": "The starting point What the booking assistant answers today, case by case Case Status today Body is not JSON 500 and a Python traceback No text 500 and a traceback Text of 2,500 characters (limit 2,000) 201: accepted Unknown draft id 500 and a traceback Model down 500, no Retry-After (seconds to wait) Model too slow 500 Measured. 0 of 8 contract cases pass; valid answers carry no ids and no versions.",
       "href": "../slides/day2.html#everything-is-500"
     },
     {
@@ -465,7 +465,7 @@
       "n": 9,
       "session": 1,
       "title": "A 5xx says our side failed: which ones say try again?",
-      "text": "Server errors A 5xx says our side failed: which ones say try again? Recap. A gateway stands between callers and another service and passes each request on, as the booking assistant does for the model. Status When the booking assistant answers it Retry? 500 Internal Server Error A bug of ours No: we fix it 502 Bad Gateway The model refused our call (expired key) No: we fix it 503 Service Unavailable The model is down or limits us Yes, after Retry-After 504 Gateway Timeout The model did not answer in time Yes, later",
+      "text": "Server errors A 5xx says our side failed: which ones say try again? Recap. A gateway stands between callers and another service and passes each request on, as the booking assistant does for the model. Status When the booking assistant answers it Retry? 500 Internal Server Error A bug of ours No: we fix it 502 Bad Gateway The model refused our call (expired key) No: we fix it 503 Service Unavailable The model is down or limits us Yes, after the seconds in Retry-After 504 Gateway Timeout The model did not answer in time Yes, later",
       "href": "../slides/day2.html#server-faults"
     },
     {
@@ -479,17 +479,8 @@
     },
     {
       "deck": "day2",
-      "id": "retry-after",
-      "n": 11,
-      "session": 1,
-      "title": "Retry-After turns the caller's guess into a schedule",
-      "text": "503 with a schedule Retry-After turns the caller's guess into a schedule The header gives seconds, or a date: Retry-After: 2 The model sends one with its 429 or 503; pass its value on, do not invent your own A well-behaved caller waits at least that long before the next attempt Without it, every caller picks a number, and most pick one second",
-      "href": "../slides/day2.html#retry-after"
-    },
-    {
-      "deck": "day2",
       "id": "error-bodies",
-      "n": 12,
+      "n": 11,
       "session": 1,
       "title": "An error body says what to do, and nothing about our insides",
       "text": "What an error body holds An error body says what to do, and nothing about our insides { \"error\": \"text_too_long\", \"message\": \"2500 characters; the limit is 2000\", \"request_id\": \"req-5f2c91a04be3\" } A code for programs, a sentence for people, and a request id: one label per request, for support The stack trace goes to the log, under that id Never a trace, a path, SQL or a key in the body",
@@ -498,7 +489,7 @@
     {
       "deck": "day2",
       "id": "request-and-version-ids",
-      "n": 13,
+      "n": 12,
       "session": 1,
       "title": "Every answer carries a request id and the versions that produced it",
       "text": "Traceability Every answer carries a request id and the versions that produced it request_id The caller's X-Request-Id, or a new one; in header and body, and sent to the model. model_version The version that answered, from the model's reply: m-2026-09. prompt_version The instructions the booking assistant sent: p-3. Three weeks later draft 4117 is reported wrong: three ids find the log, the model and the prompt.",
@@ -507,7 +498,7 @@
     {
       "deck": "day2",
       "id": "check-expired-key",
-      "n": 14,
+      "n": 13,
       "session": 1,
       "title": "What should the booking assistant answer the staff app?",
       "text": "Checkpoint What should the booking assistant answer the staff app? The booking assistant's model key has expired, so the model answers 401. The staff app sends a valid request. What should the booking assistant answer? 502 Bad Gateway, with a request id; the details in the log 401 Unauthorized, so the cause is visible to the caller 422 Unprocessable Content, because the request was not processed 503 Service Unavailable with Retry-After: 2",
@@ -516,7 +507,7 @@
     {
       "deck": "day2",
       "id": "lab-2-1",
-      "n": 15,
+      "n": 14,
       "session": 1,
       "title": "A contract the callers can rely on",
       "text": "Lab 2.1 · 25 min A contract the callers can rely on Make the booking assistant's endpoint pass eight contract cases: client errors as 4xx, server faults as 5xx with Retry-After, no stack traces, and version identifiers in every answer. Open the lab Start the lab and run the contract cases 4 min Read each failure: status, body and headers 4 min Map each error to its status in the handler 8 min Add the request id and the version fields 5 min Run the cases again, check and commit 4 min ✱ Stretch: Add the case of a model that answers 429 to the booking assistant, and decide what it answers its own caller",
@@ -525,7 +516,7 @@
     {
       "deck": "day2",
       "id": "s2",
-      "n": 16,
+      "n": 15,
       "session": 2,
       "title": "Validating model output before it is written",
       "text": "Session 2 Validating model output before it is written Validate model output against a schema before any write Repair once with the validation errors, then route what still fails to people Record the request, model and prompt versions with every stored row 02 Day 1 Read, test, review and secure Day 2 Contracts, deadlines and retries You are here Day 3 Outages, load… Day 4 Change a live service safely Capstone",
@@ -534,7 +525,7 @@
     {
       "deck": "day2",
       "id": "the-write-is-the-boundary",
-      "n": 17,
+      "n": 16,
       "session": 2,
       "title": "Check model output before it is written, not after it is read",
       "text": "Where the check sits Check model output before it is written, not after it is read Recap. A schema lists the fields of a piece of data, the type of each and the values allowed. Checked after it is read Every reader of the table defends itself, and the wrong rows stay stored. Checked before it is written One check guards every write, the rule lives in one place, every row records its versions.",
@@ -543,7 +534,7 @@
     {
       "deck": "day2",
       "id": "nine-invalid-rows",
-      "n": 18,
+      "n": 17,
       "session": 2,
       "title": "How many of today's 120 drafts fail the schema?",
       "text": "The table today How many of today's 120 drafts fail the schema? The model's mistake Drafts Example Date written day first 3 \"06/12/2026\" Attendees in words 4 \"about 5\" Venue not found 2 null 9 of 120, and nothing says so. All 120 rows also lack the request id and the versions.",
@@ -552,7 +543,7 @@
     {
       "deck": "day2",
       "id": "bad-rows-fail-late",
-      "n": 19,
+      "n": 18,
       "session": 2,
       "title": "A bad row fails later, far from its cause",
       "text": "Why at the write A bad row fails later, far from its cause Model answers \"about 5\" → Drafts table accepts any JSON → Staff app lists the draft → Pricing fails on a number that is text Rule. Check at the last point you control before the write. After it, every reader of the table must defend itself.",
@@ -561,7 +552,7 @@
     {
       "deck": "day2",
       "id": "schema-in-one-place",
-      "n": 20,
+      "n": 19,
       "session": 2,
       "title": "One function decides what may be written",
       "text": "The rule in code One function decides what may be written KEYS = (\"venue_id\", \"date\", \"start_hour\", \"hours\", \"attendees\", \"purpose\") def check(draft) -> list[str]: \"\"\"Every problem with the draft; [] when it may be written.\"\"\" Exactly six keys: a missing one and an extra one both fail Types and ranges: hours a whole number, 1 to 12; True is not one A real date, YYYY-MM-DD; venue and purpose from closed lists",
@@ -570,7 +561,7 @@
     {
       "deck": "day2",
       "id": "validate-repair-review",
-      "n": 21,
+      "n": 20,
       "session": 2,
       "title": "Check, repair once, then write a draft or a review entry",
       "text": "Before every write Check, repair once, then write a draft or a review entry draft, problems = parse(content) # JSON, then schema.check if problems: # one more call, with the errors reply = self.client.chat(repair_messages(content, problems)) draft, problems = parse(content_of(reply)) if problems: self.store.save_review(text, customer, content, problems, **versions) else: self.store.save_draft(text, customer, draft, **versions)",
@@ -579,7 +570,7 @@
     {
       "deck": "day2",
       "id": "one-repair-pays",
-      "n": 22,
+      "n": 21,
       "session": 2,
       "title": "What does one repair call recover?",
       "text": "Measured with one repair What does one repair call recover? 0 invalid drafts written 129 model calls for 120 requests 2 go to people Cost. 9 repair calls, 7.5% more. 7 of 9 recovered; both missing venues stay missing: a model repeats some mistakes.",
@@ -588,7 +579,7 @@
     {
       "deck": "day2",
       "id": "review-queue",
-      "n": 23,
+      "n": 22,
       "session": 2,
       "title": "What still fails goes to people, with the reason",
       "text": "The path for the rest What still fails goes to people, with the reason The review row keeps the request, the raw answer and the problems Staff see \"venue_id must be one of V-01 to V-10\" beside the request The caller gets 201 with status review: accepted, not yet a draft Watch the review rate: a jump means a model or prompt change",
@@ -597,7 +588,7 @@
     {
       "deck": "day2",
       "id": "versions-on-every-row",
-      "n": 24,
+      "n": 23,
       "session": 2,
       "title": "Each row records the request, the model and the prompt that made it",
       "text": "Every stored row Each row records the request, the model and the prompt that made it request_id model_version prompt_version status R-0071 m-2026-09 p-3 draft R-0086 m-2026-09 p-3 review Then \"Did prompt p-4 raise the review rate?\" is a query, not an investigation.",
@@ -606,7 +597,7 @@
     {
       "deck": "day2",
       "id": "valid-is-not-right",
-      "n": 25,
+      "n": 24,
       "session": 2,
       "title": "Valid in shape is not right in content",
       "text": "Limits of a schema Valid in shape is not right in content Passes the schema 45 people in venue V-09, which holds 35. Every field has the right type and range. Caught by a business check Capacity, opening hours, closures: rules that need the booking service's data. They run after the schema.",
@@ -615,7 +606,7 @@
     {
       "deck": "day2",
       "id": "check-repair-load",
-      "n": 26,
+      "n": 25,
       "session": 2,
       "title": "How many calls, and how many review rows?",
       "text": "Checkpoint How many calls, and how many review rows? The booking assistant gets 400 requests a day. The model's first answer fails the schema for 24 of them. One repair call fixes 18 of those 24. How many model calls a day, and how many rows reach the review queue? 400 calls; 6 review rows 424 calls; 6 review rows 424 calls; 24 review rows 448 calls; 6 review rows",
@@ -624,7 +615,7 @@
     {
       "deck": "day2",
       "id": "lab-2-2",
-      "n": 27,
+      "n": 26,
       "session": 2,
       "title": "Nothing invalid reaches the table",
       "text": "Lab 2.2 · 25 min Nothing invalid reaches the table Run 120 booking requests through the extractor, count the invalid rows written today, then add validation, one repair and a review queue until none is written. Open the lab Run the 120 requests and count the invalid rows 4 min Write the schema check 7 min Add one repair call that sends the errors back 6 min Send what still fails to the review queue 4 min Measure again, check and commit 4 min ✱ Stretch: Find the requests whose drafts are valid in shape and still wrong for the venue, and say which check would catch them",
@@ -633,7 +624,7 @@
     {
       "deck": "day2",
       "id": "s3",
-      "n": 28,
+      "n": 27,
       "session": 3,
       "title": "Deadlines, timeouts and cancellation",
       "text": "Session 3 Deadlines, timeouts and cancellation Set each call's timeout from the time left before the caller's deadline Pass the deadline to the next service in a header Stop work and writes that the caller can no longer use 03 Day 1 Read, test, review and secure Day 2 Contracts, deadlines and retries You are here Day 3 Outages, load… Day 4 Change a live service safely Capstone",
@@ -642,7 +633,7 @@
     {
       "deck": "day2",
       "id": "timeout-and-deadline",
-      "n": 29,
+      "n": 28,
       "session": 3,
       "title": "A timeout is per call; a deadline is for the whole request",
       "text": "Two different limits A timeout is per call; a deadline is for the whole request Timeout How long one hop waits for one call. The booking assistant waits up to 5 seconds for the model. Deadline The moment the caller stops caring. The portal gives up after 800 milliseconds. What goes wrong. A chain of fixed timeouts keeps working long after its caller has gone.",
@@ -651,7 +642,7 @@
     {
       "deck": "day2",
       "id": "chain-outlives-caller",
-      "n": 30,
+      "n": 29,
       "session": 3,
       "title": "Follow one slow request through the chain",
       "text": "One slow request Follow one slow request through the chain 0 ms the portal sends the request, and waits 800 ms 0 ms the booking assistant calls the model with its own 5-second timeout 800 ms the portal gives up and shows \"try again\" 1,650 ms the model answers; the booking assistant writes a draft after nobody receives it",
@@ -660,7 +651,7 @@
     {
       "deck": "day2",
       "id": "orphan-work",
-      "n": 31,
+      "n": 30,
       "session": 3,
       "title": "Work after the caller has gone is paid for and wasted",
       "text": "The cost Work after the caller has gone is paid for and wasted 6 of 24 callers got nothing in time 6 drafts no caller received ~5.5 s of model time after give-up Under load this is how an overload feeds itself: capacity goes to requests that can no longer succeed.",
@@ -669,7 +660,7 @@
     {
       "deck": "day2",
       "id": "pass-the-deadline-down",
-      "n": 32,
+      "n": 31,
       "session": 3,
       "title": "Pass the time left to the next hop, not your own timeout",
       "text": "Across hops Pass the time left to the next hop, not your own timeout Portal X-Deadline-Ms: 800 → Booking assistant 790 left, keeps 100 to answer → Model X-Deadline-Ms: 690, stops at 690 This is deadline propagation. Send a duration, not a clock time: two machines' clocks differ Each hop turns it into a moment on its own clock when the request arrives",
@@ -678,7 +669,7 @@
     {
       "deck": "day2",
       "id": "budget-from-time-left",
-      "n": 33,
+      "n": 32,
       "session": 3,
       "title": "Each call's timeout comes from the time left",
       "text": "The rule Each call's timeout comes from the time left budget = min(own_timeout, time_left - margin) if budget < minimum_useful: answer 504 now # do not start what cannot finish Time left Margin Own timeout Budget 790 ms 100 ms 5,000 ms 690 ms 250 ms 100 ms 5,000 ms 150 ms: under 200, answer 504",
@@ -687,7 +678,7 @@
     {
       "deck": "day2",
       "id": "deadline-in-the-handler",
-      "n": 34,
+      "n": 33,
       "session": 3,
       "title": "Read the header, derive the timeout, send the rest on",
       "text": "In the handler Read the header, derive the timeout, send the rest on deadline = Deadline.from_header(headers.get(\"x-deadline-ms\")) budget = min(self.settings().timeout_s, deadline.left() - MARGIN_S) if budget < MIN_USEFUL_S: return 504, {}, {\"error\": \"deadline_exceeded\"} result = self.extractor.run( text, customer, timeout_s=budget, deadline=deadline, headers={\"X-Deadline-Ms\": str(int(budget * 1000))})",
@@ -696,7 +687,7 @@
     {
       "deck": "day2",
       "id": "no-write-after-deadline",
-      "n": 35,
+      "n": 34,
       "session": 3,
       "title": "Check the deadline again before you write",
       "text": "Before the write Check the deadline again before you write Too little time left to write and reply: write nothing, answer 504 The model stops at the deadline it was given: cancellation, stopping work nobody will receive, travels down with the header A Python thread cannot be killed from outside; each hop stops itself",
@@ -705,7 +696,7 @@
     {
       "deck": "day2",
       "id": "deadline-after",
-      "n": 36,
+      "n": 35,
       "session": 3,
       "title": "The same 24 requests, with the deadline passed down",
       "text": "Measured again The same 24 requests, with the deadline passed down Measure Before After Answered 201 18 18 Nothing in time / 504 6 / 0 0 / 6 Drafts no caller received 6 0 Model time after give-up ~5.5 s 0",
@@ -714,7 +705,7 @@
     {
       "deck": "day2",
       "id": "check-budget",
-      "n": 37,
+      "n": 36,
       "session": 3,
       "title": "What timeout should the model call get?",
       "text": "Checkpoint What timeout should the model call get? The portal sends X-Deadline-Ms: 900. The booking assistant spends 120 ms on checks before the model call. It keeps a margin of 100 ms, and its own model timeout is 5 seconds. What timeout should the model call get? 5,000 ms 800 ms 780 ms 680 ms",
@@ -723,7 +714,7 @@
     {
       "deck": "day2",
       "id": "lab-2-3",
-      "n": 38,
+      "n": 37,
       "session": 3,
       "title": "One deadline down the chain",
       "text": "Lab 2.3 · 25 min One deadline down the chain Measure abandoned requests and orphan drafts when every hop keeps its own fixed timeout, then pass the caller's deadline down the chain and measure again. Open the lab Run the chain with slow model calls 4 min Find the hop that outlives its caller 4 min Read the deadline header and derive the timeout 8 min Skip the call and the write when time has run out 5 min Measure again, check and commit 4 min ✱ Stretch: Give the model call a share of the time left instead of all of it, and measure what changes",
@@ -732,7 +723,7 @@
     {
       "deck": "day2",
       "id": "s4",
-      "n": 39,
+      "n": 38,
       "session": 4,
       "title": "Retries, backoff and retry budgets",
       "text": "Session 4 Retries, backoff and retry budgets Retry only failures that may pass on a later attempt Spread retries with exponential backoff and jitter Cap retries with a budget and calculate the load they add 04 Day 1 Read, test, review and secure Day 2 Contracts, deadlines and retries You are here Day 3 Outages, load… Day 4 Change a live service safely Capstone",
@@ -741,16 +732,16 @@
     {
       "deck": "day2",
       "id": "retries-multiply",
-      "n": 40,
+      "n": 39,
       "session": 4,
       "title": "Every layer makes 4 attempts: how many model calls per request?",
-      "text": "Many careful layers Every layer makes 4 attempts: how many model calls per request? Recap. Retry only what may pass next time, and wait longer after each failure: exponential backoff doubles the wait. Portal 4 attempts → Booking assistant 4 attempts each → Client 4 attempts each → Model 4 × 4 × 4 = 64 Measured. In an outage, 20 requests became 1,280 model calls: 64 times the load, when the model is weakest. A retry storm: retries pile onto a failing service and keep it down.",
+      "text": "Many careful layers Every layer makes 4 attempts: how many model calls per request? Recap. Retry only what may pass next time. Double the wait after each failure (exponential backoff), or wait the seconds that the Retry-After header gives. Portal 4 attempts → Booking assistant 4 attempts each → Client 4 attempts each → Model 4 × 4 × 4 = 64 Measured. In an outage, 20 requests became 1,280 model calls: 64 times the load, when the model is weakest. A retry storm: retries pile onto a failing service and keep it down.",
       "href": "../slides/day2.html#retries-multiply"
     },
     {
       "deck": "day2",
       "id": "retry-what-may-pass",
-      "n": 41,
+      "n": 40,
       "session": 4,
       "title": "Which of today's failures may pass next time?",
       "text": "The rule, applied Which of today's failures may pass next time? Failure Retry? 429, 500, 502, 503 from the model Yes, after Retry-After or a backoff 504, a timeout, a dropped connection Yes, if the deadline leaves room 400, 401, 404, 422 No: the same request gets the same answer Measured. 10 rejected requests cost 640 calls before the fix, 10 after.",
@@ -759,7 +750,7 @@
     {
       "deck": "day2",
       "id": "safe-to-repeat",
-      "n": 42,
+      "n": 41,
       "session": 4,
       "title": "Retry a write only when a repeat is harmless",
       "text": "Before retrying a write Retry a write only when a repeat is harmless The danger A POST timed out. It may have succeeded. Sending it again may create a second draft. The precondition An idempotent request changes nothing more when repeated. Reads are idempotent. A create is idempotent only when the server recognises the repeat, as Day 3 adds.",
@@ -767,26 +758,17 @@
     },
     {
       "deck": "day2",
-      "id": "backoff-and-jitter",
-      "n": 43,
-      "session": 4,
-      "title": "Backoff spaces retries; jitter, a random share of each wait, spreads them apart",
-      "text": "When to retry Backoff spaces retries; jitter, a random share of each wait, spreads them apart wait = min(cap, base * 2 ** (retry - 1)) # 100, 200, 400 ms ... cap 2 s sleep(random.uniform(0, wait)) No jitter: retries in the busiest 10 ms 100 Full jitter 18",
-      "href": "../slides/day2.html#backoff-and-jitter"
-    },
-    {
-      "deck": "day2",
       "id": "one-layer-retries",
-      "n": 44,
+      "n": 42,
       "session": 4,
       "title": "Let one layer retry: the one that sees the failure",
-      "text": "Where to retry Let one layer retry: the one that sees the failure Layer Before After Portal 4 1 Booking assistant 4 1 Model client 4 3, with backoff and jitter The client sees the model's status and its Retry-After; the layers above see only \"it failed\".",
+      "text": "Where to retry Let one layer retry: the one that sees the failure Layer Before After Portal 4 1 Booking assistant 4 1 Model client 4 3, with backoff The client sees the model's status and its Retry-After; the layers above see only \"it failed\". Jitter : wait a random time between 0 and the backoff. Of 100 callers that fail together, 18 retry in the busiest 10 ms, not 100.",
       "href": "../slides/day2.html#one-layer-retries"
     },
     {
       "deck": "day2",
       "id": "retry-budget",
-      "n": 45,
+      "n": 43,
       "session": 4,
       "title": "A retry budget caps retries as a share of requests",
       "text": "How many retries in total A retry budget caps retries as a share of requests Rule in the lab: retries at most 10% of requests, and at least 2 Outage: 20 requests make 22 calls, not 60 Partial failure, 1 call in 10: 198 of 200 succeed with 220 calls The price: 2 requests a retry could have saved",
@@ -795,7 +777,7 @@
     {
       "deck": "day2",
       "id": "calculate-the-load",
-      "n": 46,
+      "n": 44,
       "session": 4,
       "title": "Calculate what an outage sends to the model",
       "text": "Before you choose the numbers Calculate what an outage sends to the model 50 requests a second, model down Calls a second Three layers, 4 attempts each 3,200 One layer, 3 attempts 150 One layer, 3 attempts, 10% budget 55",
@@ -804,7 +786,7 @@
     {
       "deck": "day2",
       "id": "retry-within-deadline",
-      "n": 47,
+      "n": 45,
       "session": 4,
       "title": "A retry must fit before the caller's deadline",
       "text": "Retries meet deadlines A retry must fit before the caller's deadline Compare the wait with the time left before sleeping Retry-After 2 s with 600 ms left: answer 503 with Retry-After now The caller knows its own deadline; it decides whether to return",
@@ -813,7 +795,7 @@
     {
       "deck": "day2",
       "id": "check-retry-load",
-      "n": 48,
+      "n": 46,
       "session": 4,
       "title": "How many calls reach the failing model?",
       "text": "Checkpoint How many calls reach the failing model? The portal tries each request 4 times, the booking assistant 3 times and the model client 3 times. The model is down and 10 requests a second arrive. How many model calls a second reach it? 70 calls a second 100 calls a second 360 calls a second 640 calls a second",
@@ -822,7 +804,7 @@
     {
       "deck": "day2",
       "id": "lab-2-4",
-      "n": 49,
+      "n": 47,
       "session": 4,
       "title": "Stop the retry storm",
       "text": "Lab 2.4 · 25 min Stop the retry storm Measure how three layers of retries multiply the calls to a failing model, then retry at one layer with backoff, jitter and a budget, and measure again. Open the lab Run the outage and count the model calls 4 min Calculate the multiplier by hand 3 min Retry only retryable statuses, at one layer 6 min Add backoff with jitter and a retry budget 7 min Measure again, check and commit 5 min ✱ Stretch: Run the partial-failure scenario with a budget of 5% and of 20%, and explain the difference in successful requests",
@@ -831,7 +813,7 @@
     {
       "deck": "day2",
       "id": "wrap-up",
-      "n": 50,
+      "n": 48,
       "session": 4,
       "title": "Three things to keep",
       "text": "Day 2 · wrap-up Three things to keep Statuses are instructions 4xx: fix the request. 5xx: our fault; 503 says when. Ids in every answer. Check before you write A schema in one place, one repair, a review queue, versions on every row. One deadline, one retrier Pass the time left down; retry at one layer with backoff, jitter and a budget.",
@@ -840,7 +822,7 @@
     {
       "deck": "day2",
       "id": "next",
-      "n": 51,
+      "n": 49,
       "session": 4,
       "title": "Day 3: Outages, load and configuration",
       "text": "Tomorrow Day 3: Outages, load and configuration Tomorrow the model is down for minutes, not seconds, and requests must wait somewhere safe. Then limits on how often you may call, answers worth keeping, answers sent in pieces, and a key replaced while the service runs.",
