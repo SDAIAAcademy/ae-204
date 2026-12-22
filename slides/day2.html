@@ -64,7 +64,7 @@
     <tr><td>No text</td><td class="frag" data-frag="a">500 and a traceback</td></tr>
     <tr><td>Text of 2,500 characters (limit 2,000)</td><td class="frag" data-frag="a">201: accepted</td></tr>
     <tr><td>Unknown draft id</td><td class="frag" data-frag="a">500 and a traceback</td></tr>
-    <tr><td>Model down</td><td class="frag" data-frag="b">500, no Retry-After</td></tr>
+    <tr><td>Model down</td><td class="frag" data-frag="b">500, no <code>Retry-After</code> (seconds to wait)</td></tr>
     <tr><td>Model too slow</td><td class="frag" data-frag="b">500</td></tr>
   </table>
   <div class="callout note mt frag" data-frag="c"><b>Measured.</b> 0 of 8 contract cases pass; valid answers carry no ids and no versions.</div>
@@ -91,7 +91,7 @@
     <tr><th>Status</th><th>When the booking assistant answers it</th><th>Retry?</th></tr>
     <tr><td>500 Internal Server Error</td><td>A bug of ours</td><td class="frag" data-frag="a">No: we fix it</td></tr>
     <tr><td>502 Bad Gateway</td><td>The model refused our call (expired key)</td><td class="frag" data-frag="a">No: we fix it</td></tr>
-    <tr><td>503 Service Unavailable</td><td>The model is down or limits us</td><td class="frag" data-frag="b">Yes, after Retry-After</td></tr>
+    <tr><td>503 Service Unavailable</td><td>The model is down or limits us</td><td class="frag" data-frag="b">Yes, after the seconds in <code>Retry-After</code></td></tr>
     <tr><td>504 Gateway Timeout</td><td>The model did not answer in time</td><td class="frag" data-frag="b">Yes, later</td></tr>
   </table>
   <aside class="notes"><p>The recap line first: a gateway, one line. Ask which of the four statuses a caller should retry. Press 1: 500 and 502, ours to fix. Press 2: 503 and 504, worth a later attempt. 502 is a judgement call worth discussing: the caller's request was fine, so it is not a 4xx, and the model's 401 or 400 is about our configuration, so passing it through would mislead the caller. Some teams answer 500 here; what matters is that it is a 5xx and that the log under the request id says which.</p><p>Sources: RFC 9110, sections 15.6.1 to 15.6.5.</p></aside>
@@ -113,19 +113,7 @@ except ModelRejected:
 except Exception:
     log.exception("request %s failed", request_id)
     status = 500</code></pre>
-  <aside class="notes"><p>The kit's model client already sorts the model's answers into three exceptions by what a caller can do. The service maps those, plus its own checks, to statuses in one place. A route that returns statuses here and there drifts; one handler can be tested case by case.</p></aside>
-</section>
-
-<section class="slide" data-label="Retry-After" id="retry-after" data-lo="LO3">
-  <div class="kicker">503 with a schedule</div>
-  <h2>Retry-After turns the caller's guess into a schedule</h2>
-  <ul class="bullets">
-    <li class="frag">The header gives seconds, or a date: <code>Retry-After: 2</code></li>
-    <li class="frag">The model sends one with its 429 or 503; pass its value on, do not invent your own</li>
-    <li class="frag">A well-behaved caller waits at least that long before the next attempt</li>
-    <li class="frag">Without it, every caller picks a number, and most pick one second</li>
-  </ul>
-  <aside class="notes"><p>Press 1: the header's two forms. Press 2: pass the model's value on. Press 3: what a caller does with it. Press 4: what happens without it. The lab's stretch asks what the booking assistant should answer its caller when the model answers 429. The reference answers 503 with Retry-After: the portal did nothing wrong; the limit is the booking assistant's own quota with the provider. A 429 would tell the portal that it sends too much, which is true only when its own rate is the cause.</p><p>Sources: RFC 9110, section 10.2.3; RFC 6585, section 4.</p></aside>
+  <aside class="notes"><p>The kit's model client already sorts the model's answers into three exceptions by what a caller can do. The service maps those, plus its own checks, to statuses in one place. A route that returns statuses here and there drifts; one handler can be tested case by case.</p><p><code>wait_of(error)</code> passes on the wait that the model sent with its 429 or 503; do not invent your own, or every caller picks a number. The header gives seconds, or a date. The lab's stretch asks what to answer when the model answers 429. The reference answers 503 with Retry-After: the portal did nothing wrong; the limit is the booking assistant's own quota with the provider. A 429 would tell the portal that it sends too much, which is true only when its own rate is the cause.</p><p>Sources: RFC 9110, section 10.2.3; RFC 6585, section 4.</p></aside>
 </section>
 
 <section class="slide" data-label="Error bodies" id="error-bodies" data-lo="LO3">
@@ -449,7 +437,7 @@ result = self.extractor.run(
 <section class="slide" data-label="Multiply" id="retries-multiply" data-lo="LO4">
   <div class="kicker">Many careful layers</div>
   <h2>Every layer makes 4 attempts: how many model calls per request?</h2>
-  <div class="callout recap mb-s"><b>Recap.</b> Retry only what may pass next time, and wait longer after each failure: <dfn data-term="exponential backoff|backoff">exponential backoff</dfn> doubles the wait.</div>
+  <div class="callout recap mb-s"><b>Recap.</b> Retry only what may pass next time. Double the wait after each failure (<dfn data-term="exponential backoff|backoff">exponential backoff</dfn>), or wait the seconds that the <code>Retry-After</code> header gives.</div>
   <div class="flow">
     <div class="step c-teal"><b>Portal</b>4 attempts</div>
     <div class="arrow">→</div>
@@ -461,7 +449,7 @@ result = self.extractor.run(
   </div>
   <div class="callout warn mt frag" data-frag="b"><b>Measured.</b> In an outage, 20 requests became 1,280 model calls: 64 times the load, when the model is weakest.</div>
   <p class="small mt-s frag" data-frag="c">A <dfn data-term="retry storm|retry storms">retry storm</dfn>: retries pile onto a failing service and keep it down.</p>
-  <aside class="notes"><p>The recap line first: the retry rule for one call, one line (depth in AE-203). This session does not teach that rule again; it shows what happens when every layer applies it. Ask the room to multiply before the first press. Press 1: 64 calls per request. Press 2: the measured outage. Press 3: the name. Every layer of the chain made the same careful choice, and nobody looked at the product. A model recovering from an outage meets 64 times its normal traffic and falls over again.</p><p>Sources: Google SRE book, Addressing Cascading Failures; Amazon Builders' Library, Timeouts, retries and backoff with jitter.</p></aside>
+  <aside class="notes"><p>The recap line first: the retry rule for one call, one line. This session does not teach that rule again; it shows what happens when every layer applies it. Ask the room to multiply before the first press. Press 1: 64 calls per request. Press 2: the measured outage. Press 3: the name. Every layer of the chain made the same careful choice, and nobody looked at the product. A model recovering from an outage meets 64 times its normal traffic and falls over again.</p><p>Sources: Google SRE book, Addressing Cascading Failures; Amazon Builders' Library, Timeouts, retries and backoff with jitter.</p></aside>
 </section>
 
 <section class="slide" data-label="What to retry" id="retry-what-may-pass" data-lo="LO4">
@@ -487,18 +475,6 @@ result = self.extractor.run(
   <aside class="notes"><p>Ask what makes a repeat safe. Press 1: the precondition, and its name. The model call itself is safe to repeat: it reads and answers. The booking assistant's POST is not yet. Point forward to the Idempotency-Key header of the queue lab.</p><p>Sources: Idempotency keys for HTTP (IETF draft).</p></aside>
 </section>
 
-<section class="slide" data-label="Backoff" id="backoff-and-jitter" data-lo="LO4">
-  <div class="kicker">When to retry</div>
-  <h2>Backoff spaces retries; <dfn>jitter</dfn>, a random share of each wait, spreads them apart</h2>
-  <pre class="code" data-file="full jitter"><code class="language-python">wait = min(cap, base * 2 ** (retry - 1))   # 100, 200, 400 ms ... cap 2 s
-sleep(random.uniform(0, wait))</code></pre>
-  <div class="bars mt">
-    <div class="row frag"><span>No jitter: retries in the busiest 10 ms</span><div class="bar c-coral" style="--w:100%"></div><span class="val">100</span></div>
-    <div class="row frag"><span>Full jitter</span><div class="bar c-teal" style="--w:18%"></div><span class="val">18</span></div>
-  </div>
-  <aside class="notes"><p>Ask: 100 callers fail at the same moment; how many retry in the same 10 ms? Press 1: without jitter, all of them. Press 2: with full jitter, 18. 100 callers that fail together and wait the same 100 ms come back together, again and again. Full jitter picks a random wait between zero and the backoff, which also halves the average wait.</p><p>Sources: Amazon Builders' Library, Timeouts, retries and backoff with jitter.</p></aside>
-</section>
-
 <section class="slide" data-label="One layer" id="one-layer-retries" data-lo="LO4">
   <div class="kicker">Where to retry</div>
   <h2>Let one layer retry: the one that sees the failure</h2>
@@ -506,10 +482,11 @@ sleep(random.uniform(0, wait))</code></pre>
     <tr><th>Layer</th><th class="num">Before</th><th class="num">After</th></tr>
     <tr class="frag"><td>Portal</td><td class="num">4</td><td class="num">1</td></tr>
     <tr class="frag"><td>Booking assistant</td><td class="num">4</td><td class="num">1</td></tr>
-    <tr class="hl frag"><td>Model client</td><td class="num">4</td><td class="num">3, with backoff and jitter</td></tr>
+    <tr class="hl frag"><td>Model client</td><td class="num">4</td><td class="num">3, with backoff</td></tr>
   </table>
   <p class="small mt frag">The client sees the model's status and its Retry-After; the layers above see only "it failed".</p>
-  <aside class="notes"><p>Press 1 and 2: the layers above stop retrying. Press 3: the client keeps three attempts. Press 4: why the client. Some teams retry only at the top, where the caller decides. Either way: one layer. Layers above answer fast and pass the status up, which is what session 1's contract makes possible.</p></aside>
+  <div class="callout note mt-s frag"><b><dfn>Jitter</dfn></b>: wait a random time between 0 and the backoff. Of 100 callers that fail together, 18 retry in the busiest 10 ms, not 100.</div>
+  <aside class="notes"><p>Press 1 and 2: the layers above stop retrying. Press 3: the client keeps three attempts. Press 4: why the client. Before press 5 ask: 100 callers fail at the same moment and wait the same 100 ms; how many come back in the same 10 ms? Press 5: all of them, or 18 with full jitter, which draws each wait between zero and the backoff (100, 200, 400 ms, up to a cap of 2 s). Some teams retry only at the top, where the caller decides. Either way: one layer. Layers above answer fast and pass the status up, which is what session 1's contract makes possible.</p><p>Sources: Amazon Builders' Library, Timeouts, retries and backoff with jitter.</p></aside>
 </section>
 
 <section class="slide" data-label="Budget" id="retry-budget" data-lo="LO4">

@@ -1,5 +1,13 @@
 # Changes
 
+## 2027.7.0 (2026-12-22)
+
+The entry quiz exists, and Day 2 recalls the retry rule for one call in one line. No lab, lab result, session, outcome, checkpoint key or practice-question key changed.
+
+- Entry quiz: `labs/solutions/prework_answers.md` held a recipe. It now holds five questions with their answers (three "predict" drills with new numbers, one Parsons problem, one diff). The Day 1 notes of `course-assumes` say where it is. It stays a self-check without marks.
+- Day 2: the slides `retry-after` and `backoff-and-jitter` are gone, because AE-203 teaches the wait after one failed call. The recap line of `retries-multiply` now holds the whole rule: what to retry, exponential backoff and the Retry-After header. What a service should answer when its model limits it moved to the notes of `map-errors-once`.
+- Day 2: jitter is new in this course, so it stays. `one-layer-retries` defines it, with the measured effect (18 retries in the busiest 10 ms, not 100).
+
 ## 2027.6.0 (2026-12-20)
 
 The course promises only what it holds. No lab code, check, data, checkpoint key or practice-question key changed.

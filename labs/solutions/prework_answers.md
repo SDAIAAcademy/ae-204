@@ -53,6 +53,88 @@ line multiplied first and divided after. This is the regression of lab 4.4.
 
 ## Entry quiz
 
-Use three of the predict drills with changed numbers, one Parsons problem and D1 with another
-length. Ten minutes, on paper. It is a self-check: participants compare their own answers, and it
+Five questions, ten minutes, on paper, before session 1 of Day 1: three of the predict drills with
+changed numbers, one Parsons problem and D1 with another length. Copy the questions only, up to
+"Answers to the entry quiz". It is a self-check: participants compare their own answers, and it
 carries no marks.
+
+**Q1.** What does this print?
+
+```python
+def pct(amount: int, basis_points: int) -> int:
+    return (amount * basis_points + 5000) // 10000
+
+print(pct(20000, 1500), pct(333, 1000), pct(5, 5000))
+```
+
+**Q2.** What does this print, and how many times is the loop body entered?
+
+```python
+taken = [(15, 18), (8, 10)]          # start hour, end hour
+cursor, close, free = 8, 20, []
+for start, end in sorted(taken):
+    if start > cursor:
+        free.append((cursor, start))
+    cursor = max(cursor, end)
+if cursor < close:
+    free.append((cursor, close))
+print(free)
+```
+
+**Q3.** What does this print?
+
+```python
+def deposit_for(total: int) -> int:
+    return min(total, max(10000, (total * 2000 + 5000) // 10000))
+
+print(deposit_for(90000), deposit_for(8000), deposit_for(40000))
+```
+
+**Q4.** Put the lines in order and give each its indentation. One line does not belong. The rule here
+is: all of the deposit with 48 hours of notice or more, half with 12 hours or more, nothing after
+that; a government body always gets all of it.
+
+```python
+if notice > timedelta(hours=12):
+return deposit
+if is_government:
+return 0
+if notice >= timedelta(hours=12):
+def refund_for(deposit, is_government, notice):
+return deposit
+if notice >= timedelta(hours=48):
+return deposit // 2
+```
+
+**Q5.** The hourly rate is 20000 halalas. What does a booking of 150 minutes cost before this change,
+and after it? Name one length for which the change makes no difference.
+
+```diff
+-    base = venue.hourly_rate * slot.minutes // 60
++    hours = slot.minutes // 60
++    base = venue.hourly_rate * hours
+```
+
+### Answers to the entry quiz
+
+- **Q1.** `3000 33 3`. 33.3 rounds down to 33; 2.5 rounds up to 3.
+- **Q2.** `[(10, 15), (18, 20)]`; the loop body is entered twice. `sorted` puts (8, 10) first, and it
+  starts when the day opens, so there is no gap before it.
+- **Q3.** `18000 8000 10000`. A fifth of the total; never more than the total; at least 10000.
+- **Q4.** The distractor is `if notice > timedelta(hours=12):` (with `>`, exactly 12 hours would get
+  nothing). The test for a government body may also stand after the one for 48 hours, since both
+  return the whole deposit; it must stand before the one for 12 hours.
+
+```python
+def refund_for(deposit, is_government, notice):
+    if is_government:
+        return deposit
+    if notice >= timedelta(hours=48):
+        return deposit
+    if notice >= timedelta(hours=12):
+        return deposit // 2
+    return 0
+```
+
+- **Q5.** 50000 halalas before (2.5 hours), 40000 after (2 hours): SAR 100 too little. Any whole number
+  of hours makes no difference, for example 180 minutes: 60000 both times.
