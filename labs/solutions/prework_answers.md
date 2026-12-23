@@ -148,8 +148,8 @@ Nobody hands in a paper, and no score is recorded.
 |---|---|---|---|
 | Q1 or Q3 | `//` drops the remainder, so adding 5000 first rounds half up; `max` sets a floor, `min` a ceiling | P1, P5 | predicting output |
 | Q2 | Sort first, then walk from the opening hour and note each gap | P4 | the checkpoint on free slots |
-| Q4 | `>=` includes the exact value, `>` does not | S1 | the failing test |
-| Q5 | A minus line is the old code, a plus line the new; work out both with the same number | D1 | reading a diff |
+| Q4 | `>=` includes the exact value, `>` does not; test the longer notice first | S1 | the failing test |
+| Q5 | A minus line is the old code, a plus line the new; work out both with the same number: dividing first drops the half hour | D1 | reading a diff |
 
 Note who missed three or more: sit with them first when the room predicts and reads a diff in session 1,
 and point them to the drills in the table.
