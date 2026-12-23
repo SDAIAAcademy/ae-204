@@ -46,6 +46,12 @@ The roles: the product owner, the maintainer and tech lead, the security enginee
 
 How the labs work, the workspace, the stand-in model and the measuring tool are described in [`labs/README.md`](labs/README.md).
 
+## How the course runs
+
+- **Before Day 1:** the pre-work in [`labs/prework/`](labs/prework/README.md), about two hours of code-reading drills, and the setup of the workspace.
+- **Opening of Day 1:** the week, the case and a check of the workspace, then an entry quiz before session 1: five questions, ten minutes, on paper. It is a self-check and carries no marks; it shows the trainer what to recall before session 1. The ten minutes come from the setup, which is done before Day 1.
+- **Teaching days:** four days of four sessions; every session ends in a 25-minute lab on the case.
+- **Capstone day:** the defences.
 
 ## Capstone
 

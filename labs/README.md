@@ -6,11 +6,19 @@ The labs are done in a terminal, an editor and git. They need `git` and `uv`, a 
 
 ## Quick start
 
+Before Day 1, build the workspace and run its tests once; the first run downloads the tools:
+
 ```bash
 git clone https://github.com/SDAIAAcademy/ae-204
 cd ae-204
 uv run labs/kit/setup.py          # builds the workspace beside the course, in booking-labs
 cd ../booking-labs/booking-service
+uv run pytest                     # 77 passed
+```
+
+On Day 1, in `booking-labs/booking-service`, start the first lab:
+
+```bash
 uv run ../lab.py start 1.1        # a fresh branch work/1.1 from the tag start/1.1
 uv run pytest                     # 1 failed, 77 passed: that failing test is lab 1.1
 ```
@@ -114,6 +122,6 @@ uv run labs/solutions/run_all.py    # all sixteen
 
 ## Capstone and pre-work
 
-`capstone/` holds the brief, the README template and three requests for the booking assistant to choose from. `prework/` holds the code-reading drills (predict the output, Parsons problems) to do before Day 1.
+`capstone/` holds the brief, the README template and three requests for the booking assistant to choose from. `prework/` holds the code-reading drills (predict the output, Parsons problems) to do before Day 1, with the setup above. Day 1 opens with a ten-minute entry quiz on the same kinds of question, on paper, before session 1. It is a self-check and carries no marks.
 
 **Windows and long folder paths.** If a tool fails with "The filename or extension is too long", keep the virtual environment in a short folder: set `UV_PROJECT_ENVIRONMENT` to a short path before the first `uv run`.

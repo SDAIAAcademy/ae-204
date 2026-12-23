@@ -1,5 +1,14 @@
 # Changes
 
+## 2027.8.0 (2026-12-23)
+
+The entry quiz has its place in Day 1. No lab, session, outcome, checkpoint key, quiz question or practice-question key changed.
+
+- Entry quiz: ten minutes on paper at the end of the opening, before session 1. The setup slide (`workspace-setup`) announces it as a self-check without marks, and its notes say how to run it.
+- The ten minutes come from the setup: the pre-work and the Quick start now ask participants to build the workspace before Day 1, and the opening only checks it. Sessions and labs keep their times.
+- `labs/solutions/prework_answers.md` gains a table for the trainer: what to recall before session 1 for each missed question, and where session 1 uses it.
+- README: a short section on how the course runs. Day 1: a few words cut on `workspace-setup` and `read-a-diff` to make room.
+
 ## 2027.7.0 (2026-12-22)
 
 The entry quiz exists, and Day 2 recalls the retry rule for one call in one line. No lab, lab result, session, outcome, checkpoint key or practice-question key changed.

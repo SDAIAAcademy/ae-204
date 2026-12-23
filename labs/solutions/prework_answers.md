@@ -53,10 +53,10 @@ line multiplied first and divided after. This is the regression of lab 4.4.
 
 ## Entry quiz
 
-Five questions, ten minutes, on paper, before session 1 of Day 1: three of the predict drills with
-changed numbers, one Parsons problem and D1 with another length. Copy the questions only, up to
-"Answers to the entry quiz". It is a self-check: participants compare their own answers, and it
-carries no marks.
+Five questions, ten minutes, on paper, at the end of the opening of Day 1, before session 1: three of
+the predict drills with changed numbers, one Parsons problem and D1 with another length. Seven minutes
+to write, three to compare and recall. Copy the questions only, up to "Answers to the entry quiz".
+It is a self-check: participants compare their own answers, and it carries no marks.
 
 **Q1.** What does this print?
 
@@ -138,3 +138,18 @@ def refund_for(deposit, is_government, notice):
 
 - **Q5.** 50000 halalas before (2.5 hours), 40000 after (2 hours): SAR 100 too little. Any whole number
   of hours makes no difference, for example 180 minutes: 60000 both times.
+
+### What to recall before session 1
+
+Ask for a show of hands on each question. Where hands go up, say the recall to the room in one sentence.
+Nobody hands in a paper, and no score is recorded.
+
+| Missed | Recall before session 1 | Drill to repeat | Used in session 1 |
+|---|---|---|---|
+| Q1 or Q3 | `//` drops the remainder, so adding 5000 first rounds half up; `max` sets a floor, `min` a ceiling | P1, P5 | predicting output |
+| Q2 | Sort first, then walk from the opening hour and note each gap | P4 | the checkpoint on free slots |
+| Q4 | `>=` includes the exact value, `>` does not | S1 | the failing test |
+| Q5 | A minus line is the old code, a plus line the new; work out both with the same number | D1 | reading a diff |
+
+Note who missed three or more: sit with them first when the room predicts and reads a diff in session 1,
+and point them to the drills in the table.

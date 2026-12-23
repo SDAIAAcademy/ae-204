@@ -1,13 +1,19 @@
 # Pre-work: code-reading drills
 
 About two hours, before Day 1, without an assistant and without running the code first. A
-short entry quiz on Day 1 asks questions of the same kind; it is a self-check and carries no
-marks. All of the code is from the booking service you work on during the course (`labs/kit/base/src/booking/`).
+ten-minute entry quiz opens Day 1, before session 1, with questions of the same kind; it is a
+self-check and carries no marks. All of the code is from the booking service you work on during the course (`labs/kit/base/src/booking/`).
 
 How to do a drill: write your answer on paper, then run the code to check yourself. A wrong
 prediction is the useful result: find the line you misread.
 
     uv run labs/prework/drills.py        # prints the answer of every "predict" drill
+
+## Set up the workspace
+
+Do this before Day 1 too: the first morning has no time set aside for it. Follow the first part of the
+Quick start in [`labs/README.md`](../README.md), up to the line that prints `77 passed`. If a step fails, write down the
+message and send it to your trainer before the course.
 
 ## Part 1: predict the output
 
