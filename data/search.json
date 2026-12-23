@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-22T12:34:42Z",
-    "version": "2027.7.0",
-    "commit": "8251342"
+    "at": "2026-12-23T06:58:09Z",
+    "version": "2027.8.0",
+    "commit": "6a02768"
   },
   "lang": "en",
   "dir": "ltr",
@@ -78,7 +78,7 @@
       "n": 8,
       "session": 0,
       "title": "One command builds the workspace; every lab starts from its own tag",
-      "text": "Lab environment One command builds the workspace; every lab starts from its own tag The kit builds booking-labs: the repository booking-service, the agent sanad.py, the tool lab.py. start/1.1 to start/4.4: no lab needs an earlier one. No key needed: the stand-in model and a recorded agent run locally. git --version uv --version uv run labs/kit/setup.py cd ../booking-labs/booking-service uv run ../lab.py start 1.1 uv run pytest",
+      "text": "Lab environment One command builds the workspace; every lab starts from its own tag booking-labs holds the repository booking-service, the agent sanad.py, the tool lab.py. start/1.1 to start/4.4: no lab needs an earlier one. The recorded agent needs no key either. git --version uv --version uv run labs/kit/setup.py cd ../booking-labs/booking-service uv run ../lab.py start 1.1 uv run pytest Entry quiz, on paper: five questions, ten minutes. A self-check, no marks.",
       "href": "../slides/day1.html#workspace-setup"
     },
     {
@@ -132,7 +132,7 @@
       "n": 14,
       "session": 1,
       "title": "A diff answers three questions before you read any logic",
-      "text": "Technique 4 · Reading a diff A diff answers three questions before you read any logic src/booking/policy.py | 2 +- 1 file changed, 1 insertion(+), 1 deletion(-) @@ def refund_for(booking, customer_kind, now): notice = booking.start - now - if notice > FULL_REFUND_NOTICE: + if notice >= FULL_REFUND_NOTICE: return booking.deposit Which files? One, the module the task named Did a test change or disappear? No test file is in the list How large? One line: small enough to hold in your head",
+      "text": "Technique 4 · Reading a diff A diff answers three questions before you read any logic src/booking/policy.py | 2 +- 1 file changed, 1 insertion(+), 1 deletion(-) @@ def refund_for(booking, customer_kind, now): notice = booking.start - now - if notice > FULL_REFUND_NOTICE: + if notice >= FULL_REFUND_NOTICE: return booking.deposit Which files? One, the module the task named Did a test change or disappear? No test file is in the list How large? One line: it fits in your head",
       "href": "../slides/day1.html#read-a-diff"
     },
     {

@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.7.0"
+version: "2027.8.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -80,9 +80,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Lab environment*
 
-1. The kit builds `booking-labs`: the repository `booking-service`, the agent `sanad.py`, the tool `lab.py`.
+1. `booking-labs` holds the repository `booking-service`, the agent `sanad.py`, the tool `lab.py`.
 2. `start/1.1` to `start/4.4`: **no lab needs an earlier one.**
-3. No key needed: the stand-in model and a recorded agent run locally.
+3. The recorded agent needs no key either.
 
 ```bash
 # file: terminal
@@ -93,6 +93,8 @@ cd ../booking-labs/booking-service
 uv run ../lab.py start 1.1
 uv run pytest
 ```
+
+> **Entry quiz, on paper:** five questions, ten minutes. A self-check, no marks.
 
 ### Session 1: Reading code by hand (assessed AI-off checkpoint)
 
@@ -187,7 +189,7 @@ tests/test_policy.py:72: AssertionError
 
 1. **Which files?** One, the module the task named
 2. **Did a test change or disappear?** No test file is in the list
-3. **How large?** One line: small enough to hold in your head
+3. **How large?** One line: it fits in your head
 
 #### [day1#check-predict-output] Predict what this call returns
 

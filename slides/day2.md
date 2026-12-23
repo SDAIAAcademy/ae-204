@@ -1,7 +1,7 @@
 ---
 course: "Software Engineering and Integration for AI Services"
 code: "AE-204"
-version: "2027.7.0"
+version: "2027.8.0"
 deck: "day2"
 day: 2
 language: "en"

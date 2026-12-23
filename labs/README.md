@@ -6,19 +6,33 @@ The labs are done in a terminal, an editor and git. They need `git` and `uv`, a 
 
 ## Quick start
 
+You need [`git`](https://git-scm.com/downloads) and [`uv`](https://docs.astral.sh/uv/getting-started/installation/); `uv` brings Python itself. After installing them, open a new terminal.
+
+**Before Day 1**, build the workspace and run its tests once. The commands are the same in PowerShell, on macOS and on Linux:
+
 ```bash
 git clone https://github.com/SDAIAAcademy/ae-204
 cd ae-204
-uv run labs/kit/setup.py          # builds the workspace beside the course, in booking-labs
+uv run labs/kit/setup.py
 cd ../booking-labs/booking-service
-uv run ../lab.py start 1.1        # a fresh branch work/1.1 from the tag start/1.1
-uv run pytest                     # 1 failed, 77 passed: that failing test is lab 1.1
+uv run pytest
 ```
 
-Each lab page (opened from the course page or from the lab slide) gives the steps. When you are done:
+`setup.py` builds the workspace beside the course folder, in `booking-labs`. The first `uv run pytest` downloads the tools; its last line says `77 passed`.
+
+**On Day 1**, in `booking-labs/booking-service`, start the first lab:
 
 ```bash
-uv run ../lab.py check 1.1        # is the evidence of the lab there?
+uv run ../lab.py start 1.1
+uv run pytest
+```
+
+The first command makes a fresh branch `work/1.1` from the tag `start/1.1`. The second prints `1 failed, 77 passed`: that failing test is lab 1.1.
+
+Each lab page (opened from the course page or from the lab slide) gives the steps. When you are done, check that the evidence of the lab is there:
+
+```bash
+uv run ../lab.py check 1.1
 ```
 
 `lab.py start` refuses to throw work away: commit first, or pass `--discard`. `setup.py --only 2.1` builds one lab; `--to <folder>` puts the workspace somewhere else; `--force` replaces the `booking-service` folder of an existing workspace.
@@ -114,6 +128,6 @@ uv run labs/solutions/run_all.py    # all sixteen
 
 ## Capstone and pre-work
 
-`capstone/` holds the brief, the README template and three requests for the booking assistant to choose from. `prework/` holds the code-reading drills (predict the output, Parsons problems) to do before Day 1.
+`capstone/` holds the brief, the README template and three requests for the booking assistant to choose from. `prework/` holds the code-reading drills (predict the output, Parsons problems) to do before Day 1, with the setup above. The opening of Day 1 ends with a ten-minute entry quiz on the same kinds of question, on paper, before session 1. It is a self-check and carries no marks.
 
 **Windows and long folder paths.** If a tool fails with "The filename or extension is too long", keep the virtual environment in a short folder: set `UV_PROJECT_ENVIRONMENT` to a short path before the first `uv run`.
